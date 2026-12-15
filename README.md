@@ -97,3 +97,16 @@ Every report includes a Central Time date. The homepage defaults to the newest i
 Both categories are heuristic editorial triage, not independent clinical vetting. Users must check the original study for appropriate evidence before practice changes. A day with no treatment studies is legitimate.
 
 The site is an evolving archive beginning with the available curated reports. It does **not** retroactively recreate historical daily editions from dates when the site did not run.
+
+
+## Next Dose: clinical trial horizon watch
+
+The Next Dose section uses the public **ClinicalTrials.gov API v2** with six acute-care topic searches, locally screens **interventional drug/biological** studies, removes duplicate NCT IDs, and displays at most 12 selected active or planned trials. The daily GitHub Action refreshes \`trials.json\` without an API key and keeps the previous file if all registry searches fail.
+
+Each trial is linked to its official registration and displays investigational medications, recruitment status, phase, target enrollment and **registry-reported primary completion date**. Dates marked estimated may move, and trial completion is **not** a publication forecast or proof of treatment benefit. Search is selective, not exhaustive. The trial feed is not merged into the daily published-evidence archive.
+
+## Optional custom website address
+
+GitHub Pages hosting remains free; you separately register and renew a domain such as \`push-dose-evidence.com\` with a registrar. **Do not set a CNAME or DNS records until you own and confirm the exact domain.**
+
+After purchasing the domain, open repository **Settings → Pages**, set the **Custom domain** to the purchased name, and save. Add apex DNS A records at the domain registrar pointing to GitHub Pages: \`185.199.108.153\`, \`185.199.109.153\`, \`185.199.110.153\`, \`185.199.111.153\`. Optionally create \`www\` CNAME pointing to \`tszwajnos-create.github.io\`. Enable HTTPS when available. Use https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site as the authoritative setup guide. DNS propagation may take up to 24 hours.
