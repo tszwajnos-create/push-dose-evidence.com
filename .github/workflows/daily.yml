@@ -84,7 +84,7 @@ jobs:
         run: |
           git config user.name "Literature Bot"
           git config user.email "bot@users.noreply.github.com"
-          git add reports.json index.html archive_index.json catalog.json archive/ browse/ issues/
+          git add reports.json index.html archive_index.json catalog.json briefs.json archive/ browse/ issues/
           if [ -f data/historical.json ]; then git add data/historical.json; fi
           if [ -f trials.json ]; then git add trials.json; fi
           if git diff --cached --quiet; then
