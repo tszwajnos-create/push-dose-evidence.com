@@ -339,6 +339,19 @@ def build():
         if not output.exists() or output.read_text(encoding="utf8") != html_page:
             output.write_text(html_page, encoding="utf8")
 
+    # Small source-traced preview index for the interactive daily homepage.
+    # All values come from the exact MEDLINE abstracts in reports.json.
+    daily_briefs = {}
+    for report in reports:
+        for article in report.get("articles", []):
+            pmid = str(article.get("pmid") or "")
+            if pmid.isdigit():
+                daily_briefs[pmid] = evidence_briefs.brief(article)
+    (ROOT/"briefs.json").write_text(
+        json.dumps({"basis":"Indexed MEDLINE abstracts; automated quotes, not clinical appraisals",
+                    "briefs":daily_briefs}, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf8")
+
     studies = {}
     # Discoverable records include case reports even though the daily digest
     # excludes them from recommendations.
