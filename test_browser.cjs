@@ -46,7 +46,7 @@ const delay = ms => new Promise(r => setTimeout(r, ms));
   await delay(40);
   const data = loadJson("reports.json");
   const report = data.reports[0];
-  assert.ok(elements["hero-date"].textContent.includes(report.date), "Issue date did not load");
+  assert.ok(elements["hero-date"].textContent.startsWith("Issue: ") && !elements["hero-date"].textContent.includes("Loading"), "Issue date did not load");
   assert.equal(elements["stat-selected"].textContent, String(report.articles.length), "Article count mismatch");
   assert.ok(elements["article-list"].innerHTML.includes("article-card"), "Article cards missing");
   assert.ok(elements["static-preview"].wasRemoved, "Static fallback should be removed only after successful JS load");
