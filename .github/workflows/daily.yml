@@ -7,6 +7,9 @@ name: Daily Literature Update
     paths:
       - 'update.py'
       - 'test_update.py'
+      - 'render_static.py'
+      - 'test_static.py'
+      - 'test_browser.cjs'
       - 'generate_reviews.py'
       - 'update_trials.py'
       - 'test_trials.py'
@@ -38,7 +41,9 @@ jobs:
           python-version: '3.12'
 
       - name: Validate screening logic
-        run: python -m unittest -v test_update.py test_trials.py
+        run: |
+          python -m unittest -v test_update.py test_trials.py test_static.py
+          node test_browser.cjs
 
       - name: Retrieve and screen literature
         run: python update.py
@@ -54,6 +59,9 @@ jobs:
           PDE_AI_MAX_ARTICLES: '8'
         run: python generate_reviews.py
 
+      - name: Render static issue for resilience
+        run: python render_static.py
+
       - name: Check generated JSON
         run: |
           python -m json.tool reports.json > /dev/null
@@ -63,7 +71,7 @@ jobs:
         run: |
           git config user.name "Literature Bot"
           git config user.email "bot@users.noreply.github.com"
-          git add reports.json
+          git add reports.json index.html
           if [ -f trials.json ]; then git add trials.json; fi
           if git diff --cached --quiet; then
             echo "No changes to publish."

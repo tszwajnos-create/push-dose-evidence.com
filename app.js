@@ -294,6 +294,9 @@ function init(reports) {
   byId("topic-filter").innerHTML = '<option value="">All topics</option>' +
     [...topics].sort().map((t) => '<option value="' + htmlEscape(t) + '">' + htmlEscape(t) + '</option>').join("");
   render();
+  // Remove the static safety-net only after the complete issue has rendered.
+  // If app.js fails or the JSON request fails, readers still see real studies.
+  byId("static-preview")?.remove();
 }
 byId("search").addEventListener("input", (ev) => { state.search = ev.target.value; state.visible = 8; renderArticles(); });
 byId("date-filter").addEventListener("change", (ev) => selectIssue(ev.target.value));
@@ -326,7 +329,7 @@ try { if (localStorage.getItem("push-dose-theme") === "dark") document.body.clas
 fetch("./reports.json", { cache: "no-store" })
   .then((res) => { if (!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
   .then((data) => init(Array.isArray(data.reports) ? data.reports : []))
-  .catch(() => { byId("run-health").textContent = "Data unavailable"; byId("data-note").textContent = "Could not load reports.json. Check the latest GitHub Actions run or access the published GitHub Pages website."; byId("article-list").innerHTML = '<div class="empty-state">The article database is temporarily unavailable.</div>'; });
+  .catch((error) => { console.error("Literature report load/render error:", error); byId("run-health").textContent = "Data unavailable"; byId("data-note").textContent = "Could not load reports.json. Check the latest GitHub Actions run or access the published GitHub Pages website."; byId("article-list").innerHTML = '<div class="empty-state">The article database is temporarily unavailable.</div>'; });
 
 
 function renderNextDose(data) {
