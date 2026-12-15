@@ -13,12 +13,12 @@ permissions:
 
 concurrency:
   group: push-dose-publishing
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   backfill:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 25
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -32,8 +32,17 @@ jobs:
         run: python -u archive_pipeline.py
       - name: Generate dated issue pages and study-type library
         run: python build_archive.py
-      - name: Validate archive outputs
+      - name: Validate six-month coverage and archive outputs
         run: |
+          python - <<'PY'
+          import datetime as dt, json
+          from pathlib import Path
+          data=json.loads(Path('data/historical.json').read_text())
+          days=data.get('days',[])
+          assert len(days)>=180, f'Only {len(days)} historical dates generated'
+          assert days[0]['date']==data['start'] and days[-1]['date']==data['end']
+          print(f"Verified {len(days)} historical dates, {len(data.get('catalog',[]))} searchable studies")
+          PY
           python -m json.tool data/historical.json > /dev/null
           python -m json.tool archive_index.json > /dev/null
           python -m json.tool catalog.json > /dev/null
