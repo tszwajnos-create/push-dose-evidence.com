@@ -212,3 +212,51 @@ def render(article: dict) -> str:
         '</section>',
     ])
     return "\n".join(fragments)
+
+
+# Optional deeper AI draft. An external inference API key must be separately
+# configured by the site owner. These fields cannot be considered verified
+# merely because a model supplied them.
+AI_SECTIONS = [
+    ("Clinical question / PICO", "clinical_question"),
+    ("Study design and methods", "study_design"),
+    ("Population", "population"),
+    ("Intervention", "intervention"),
+    ("Comparator", "comparator"),
+    ("Primary endpoint", "primary_outcome"),
+    ("Secondary endpoints", "secondary_outcomes"),
+    ("Safety outcomes", "safety"),
+    ("Statistical interpretation", "statistics"),
+    ("Internal validity", "internal_validity"),
+    ("Strengths", "strengths"),
+    ("Limitations", "limitations"),
+    ("External validity", "external_validity"),
+    ("Pharmacist considerations", "pharmacist_implications"),
+    ("Provisional take-home", "take_home"),
+    ("Remaining uncertainty", "uncertainties"),
+]
+
+
+def render_ai_draft(article: dict) -> str:
+    review = article.get("journal_club") or {}
+    if not isinstance(review, dict):
+        return ""
+    if review.get("review_status") != "AI-generated draft: human verification required":
+        return ""
+    sections = []
+    for label, key in AI_SECTIONS:
+        value = review.get(key)
+        if not isinstance(value, str):
+            value = "Not reported in the available source."
+        sections.append('<section class="jc-field"><h4>' + html_escape(label) +
+                        '</h4><p>' + html_escape(value) + '</p></section>')
+    basis = html_escape(review.get("basis") or "Source basis not documented")
+    return (
+        '<div class="jc-ai-draft"><div class="jc-head"><h3>AI-assisted extended journal club</h3>'
+        '<span class="jc-status">Human review required</span></div>'
+        '<p class="jc-basis">Evidence basis: ' + basis +
+        '. The draft is generated from available source text and is not an '
+        'independently verified clinical evaluation. Confirm statistical '
+        'results and original endpoints before clinical use.</p>'
+        '<div class="jc-grid">' + "\n".join(sections) + '</div></div>'
+    )
