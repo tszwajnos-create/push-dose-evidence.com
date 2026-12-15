@@ -1,0 +1,175 @@
+"use strict";
+const byId = (id) => document.getElementById(id);
+const htmlEscape = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const clinicalTopics = [
+  ["Resuscitation", "✚"], ["Toxicology", "⚗"], ["Cardiology", "♥"],
+  ["Neurology", "◉"], ["Infectious disease", "◇"], ["Trauma", "✱"],
+  ["Sedation & RSI", "◌"], ["Endocrine", "◈"], ["Medication safety", "✓"],
+  ["Pediatrics", "✧"], ["Psychiatry", "◎"], ["Other EM pharmacotherapy", "●"]
+];
+const state = { reports: [], visible: 8, topic: "", search: "", date: "", priority: 0 };
+const publishedPage = "https://pubmed.ncbi.nlm.nih.gov/";
+function fmtNumber(value) {
+  return typeof value === "number" ? new Intl.NumberFormat("en-US").format(value) : "—";
+}
+function pct(value, max) {
+  return Math.min(100, Math.max(0, (Number(value) / Math.max(1, max)) * 100));
+}
+function scoreClass(value) {
+  return Number(value) >= 80 ? "high" : Number(value) >= 60 ? "medium" : "low";
+}
+function formatDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value))) return String(value || "Date unavailable");
+  return new Date(value + "T12:00:00Z").toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
+}
+function sourceLink(article) {
+  if (/^\d+$/.test(String(article.pmid || ""))) return publishedPage + encodeURIComponent(article.pmid) + "/";
+  if (/^10\.\d{4,9}\/\S+$/.test(String(article.doi || ""))) return "https://doi.org/" + encodeURIComponent(article.doi).replace("%2F", "/");
+  return "";
+}
+function selectedReport() {
+  return state.reports.find((report) => report.date === state.date) || state.reports[0] || null;
+}
+function allArticles() {
+  return selectedReport()?.articles || [];
+}
+function filteredArticles() {
+  const terms = state.search.trim().toLocaleLowerCase();
+  return allArticles().filter((article) => {
+    const haystack = [article.title, article.abstract, article.topic, article.journal, article.design].join(" ").toLocaleLowerCase();
+    return (!terms || haystack.includes(terms)) &&
+      (!state.topic || article.topic === state.topic) &&
+      (Number(article.score) >= state.priority);
+  });
+}
+function scoreVisual(score) {
+  const safe = Math.max(0, Math.min(100, Number(score) || 0));
+  return '<div class="score-donut" style="--score:' + safe + '%"><span>' + safe + '<small>OF 100</small></span></div>';
+}
+function articleDetails(article) {
+  const values = article.score_details;
+  let breakdown = "";
+  if (values) {
+    const items = [
+      ["ED relevance", values.ed_applicability, 30],
+      ["Pharmacotherapy", values.pharmacotherapy, 25],
+      ["Practice impact", values.practice_impact, 20],
+      ["Evidence", values.evidence_strength, 15],
+      ["Novelty proxy", values.novelty_proxy, 10]
+    ];
+    breakdown = '<h4>Automated screening score</h4><div class="score-breakdown">' +
+      items.map(([name, value, max]) => '<span>' + htmlEscape(name) + '<strong>' + htmlEscape(value) + ' / ' + max + '</strong></span>').join("") +
+      '</div><p>These are rule-based title/abstract triage scores, not verified measures of article quality, novelty, or clinical impact.</p>';
+  }
+  const excerpt = article.abstract ? htmlEscape(article.abstract) + (article.abstract_truncated ? "…" : "") : "No source abstract is available in this record.";
+  return '<details><summary class="expand-summary">Preview abstract and scoring ↓</summary><div class="article-details">' +
+    '<span class="detail-pill">Automated source preview · not full-text appraised</span>' +
+    '<h4 style="margin-top:14px">Abstract excerpt</h4><p>' + excerpt + '</p>' +
+    breakdown + '<p>Confirm dosing, patient selection, outcomes, numerical results and limitations in the original study before applying any findings to practice.</p></div></details>';
+}
+function makeArticleCard(article, position) {
+  const link = sourceLink(article);
+  const score = Math.max(0, Math.min(100, Number(article.score) || 0));
+  const legacy = !article.score_details;
+  const shortAbstract = String(article.abstract || "").slice(0, 220);
+  return '<article class="article-card"><div class="article-rank">' + String(position + 1).padStart(2, "0") + '</div><div>' +
+    '<div class="article-meta"><span class="badge ' + scoreClass(score) + '">' + score + '/100 · ' + (legacy ? "Legacy score" : "Screening score") + '</span>' +
+    '<span class="topic">' + htmlEscape(article.topic || "Unclassified") + '</span><span class="topic">· ' + htmlEscape(article.design || "Design unverified") + '</span></div>' +
+    '<h3>' + htmlEscape(article.title) + '</h3>' +
+    '<p class="journal">' + htmlEscape(article.journal || "Journal not supplied") + ' · ' + htmlEscape(formatDate(article.date)) + '</p>' +
+    '<p class="abstract-preview">' + (shortAbstract ? htmlEscape(shortAbstract) + (String(article.abstract).length > 220 ? "…" : "") : "Review the original paper for study details and outcomes.") + '</p>' +
+    '<div class="article-actions">' + (link ? '<a href="' + htmlEscape(link) + '" target="_blank" rel="noopener noreferrer">View original study ↗</a>' : "") +
+    (article.doi ? '<a href="https://doi.org/' + encodeURIComponent(article.doi).replace("%2F", "/") + '" target="_blank" rel="noopener noreferrer">DOI ↗</a>' : "") +
+    '</div>' + articleDetails(article) + '</div></article>';
+}
+function renderFeatured(report) {
+  const featured = report?.articles?.[0];
+  if (!featured) {
+    byId("featured").innerHTML = '<div class="empty-state"><h3>No qualifying new research today</h3><p>The automated screening found no new studies meeting the published selection criteria. Check the archive or original literature sources.</p></div>';
+    return;
+  }
+  const link = sourceLink(featured);
+  const desc = String(featured.abstract || "").slice(0, 330);
+  byId("featured").innerHTML = '<div class="feature-top"><span class="badge high">✚ FEATURED RESEARCH</span><span class="muted" style="font-size:11px">' +
+    htmlEscape(featured.topic) + '</span></div>' +
+    '<h3>' + htmlEscape(featured.title) + '</h3><p class="journal">' +
+    htmlEscape(featured.journal || "Journal not supplied") + ' · ' + htmlEscape(formatDate(featured.date)) + ' · ' + htmlEscape(featured.design || "Study type unverified") + '</p>' +
+    '<div class="feature-body">' + scoreVisual(featured.score) +
+    '<div class="feature-summary"><strong>Why it was selected</strong><p class="muted" style="margin:7px 0 0">An automated screening algorithm identified an emergency/critical care connection and potential pharmacotherapy relevance. The score does not establish clinical benefit.</p></div></div>' +
+    (desc ? '<p class="feature-summary muted">' + htmlEscape(desc) + (String(featured.abstract).length > 330 ? "…" : "") + '</p>' : "") +
+    '<div class="feature-actions">' +
+    (link ? '<a class="primary-link" href="' + htmlEscape(link) + '" target="_blank" rel="noopener noreferrer">Open original article ↗</a>' : "") +
+    '<a class="secondary-link" href="#archive">Explore reading list ↓</a></div>';
+}
+function renderTopics(articles) {
+  const counts = {};
+  articles.forEach((a) => { counts[a.topic || "Other EM pharmacotherapy"] = (counts[a.topic || "Other EM pharmacotherapy"] || 0) + 1; });
+  const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  byId("topic-chart").innerHTML = '<div class="mini-heading"><span class="kicker">THE SIGNAL</span><h3>Topics at a glance</h3></div>' +
+    (sorted.length ? sorted.slice(0, 6).map(([topic, n]) =>
+      '<div class="topic-bar-row"><span>' + htmlEscape(topic) + '</span><div class="topic-bar"><i style="width:' + pct(n, sorted[0][1]) + '%"></i></div><strong>' + n + '</strong></div>'
+    ).join("") : '<p class="muted">No selected articles for this day.</p>');
+  byId("radar-grid").innerHTML = clinicalTopics.filter(([topic]) => topic !== "Other EM pharmacotherapy")
+    .map(([topic, symbol]) => '<button class="radar-item" type="button" data-topic="' + htmlEscape(topic) + '"><span class="radar-icon" aria-hidden="true">' + symbol + '</span>' +
+      '<span><strong>' + htmlEscape(topic) + '</strong><small>' + (counts[topic] || 0) + ' selected today</small></span></button>').join("");
+  byId("radar-grid").querySelectorAll("[data-topic]").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.topic = button.getAttribute("data-topic");
+      byId("topic-filter").value = state.topic;
+      state.visible = 8;
+      renderArticles();
+      document.getElementById("archive").scrollIntoView({ behavior: "smooth" });
+    });
+  });
+}
+function renderArticles() {
+  const list = filteredArticles();
+  byId("results-label").textContent = fmtNumber(list.length) + " matching articles";
+  byId("article-list").innerHTML = list.length ? list.slice(0, state.visible).map((a, i) => makeArticleCard(a, i)).join("") :
+    '<div class="empty-state">No articles match these filters. Clear your search, select another date, or choose all topics.</div>';
+  byId("load-more").hidden = list.length <= state.visible;
+  byId("title-list").innerHTML = list.map((a) => "<li>" + htmlEscape(a.title) + "</li>").join("");
+}
+function render() {
+  const report = selectedReport();
+  const articles = report?.articles || [];
+  const legacy = !report || !report.screening_version;
+  byId("hero-date").textContent = report ? "Issue: " + formatDate(report.date) : "No reports available";
+  byId("stat-screened").textContent = report && typeof report.records_unique === "number" ? fmtNumber(report.records_unique) : "—";
+  byId("stat-selected").textContent = fmtNumber(articles.length);
+  byId("stat-high").textContent = fmtNumber(articles.filter((a) => Number(a.score) >= 80).length);
+  byId("stat-topics").textContent = fmtNumber(new Set(articles.map((a) => a.topic)).size);
+  byId("run-health").textContent = legacy ? "Legacy report · older screening" : "Automated screening · v2";
+  byId("data-note").textContent = report?.note || "No reports available yet.";
+  renderFeatured(report);
+  renderTopics(articles);
+  renderArticles();
+}
+function init(reports) {
+  state.reports = reports;
+  state.date = reports[0]?.date || "";
+  byId("date-filter").innerHTML = reports.map((r) => '<option value="' + htmlEscape(r.date) + '">' + htmlEscape(formatDate(r.date)) + '</option>').join("");
+  const topics = new Set(reports.flatMap((r) => (r.articles || []).map((a) => a.topic).filter(Boolean)));
+  byId("topic-filter").innerHTML = '<option value="">All topics</option>' +
+    [...topics].sort().map((t) => '<option value="' + htmlEscape(t) + '">' + htmlEscape(t) + '</option>').join("");
+  render();
+}
+byId("search").addEventListener("input", (ev) => { state.search = ev.target.value; state.visible = 8; renderArticles(); });
+byId("date-filter").addEventListener("change", (ev) => { state.date = ev.target.value; state.visible = 8; state.topic = ""; byId("topic-filter").value = ""; render(); });
+byId("topic-filter").addEventListener("change", (ev) => { state.topic = ev.target.value; state.visible = 8; renderArticles(); });
+byId("priority-filter").addEventListener("change", (ev) => { state.priority = Number(ev.target.value) || 0; state.visible = 8; renderArticles(); });
+byId("load-more").addEventListener("click", () => { state.visible += 12; renderArticles(); });
+byId("copy-titles").addEventListener("click", async () => {
+  const text = filteredArticles().map((a, i) => (i + 1) + ". " + a.title).join("\n");
+  try { await navigator.clipboard.writeText(text); byId("copy-titles").textContent = "Copied!"; }
+  catch { byId("copy-titles").textContent = "Copy not available"; }
+});
+byId("theme-button").addEventListener("click", () => {
+  document.body.classList.toggle("dark");
+  try { localStorage.setItem("push-dose-theme", document.body.classList.contains("dark") ? "dark" : "light"); } catch {}
+});
+try { if (localStorage.getItem("push-dose-theme") === "dark") document.body.classList.add("dark"); } catch {}
+fetch("./reports.json", { cache: "no-store" })
+  .then((res) => { if (!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
+  .then((data) => init(Array.isArray(data.reports) ? data.reports : []))
+  .catch(() => { byId("run-health").textContent = "Data unavailable"; byId("data-note").textContent = "Could not load reports.json. Check the latest GitHub Actions run or access the published GitHub Pages website."; byId("article-list").innerHTML = '<div class="empty-state">The article database is temporarily unavailable.</div>'; });
