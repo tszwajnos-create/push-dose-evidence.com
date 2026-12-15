@@ -212,3 +212,24 @@ body.dark .status-chip{background:#21463f;border-color:#346b60;color:#a4e1d4}
 .abstract-visual p{font-size:12px!important;color:var(--muted);line-height:1.6;margin:8px 0 0}
 .abstract-visual blockquote{font-size:12px;line-height:1.7;margin:12px 0;border-left:2px solid #87c4b7;padding:5px 12px;color:var(--ink)}
 @media(max-width:700px){.browse-quick-link{align-items:flex-start;flex-direction:column;gap:8px}.browse-quick-link a{white-space:normal}}
+
+
+/* Daily article evidence miniatures, extracted from original indexed text. */
+.mini-brief{background:#f3f8f7;border:1px solid #d5e6e0;border-radius:5px;padding:15px 18px;margin:15px 0 17px}
+.mini-brief-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin-bottom:9px}
+.mini-brief-head strong{font-size:12px;color:var(--ink)}
+.mini-brief-head small{font-size:10px;color:var(--muted)}
+.mini-brief>p,.mini-brief>small{display:block;font-size:11px;line-height:1.65;color:var(--muted);margin:8px 0 0}
+.mini-brief blockquote{margin:0;padding:9px 12px;border-left:3px solid #3c9283;font-size:12px;line-height:1.62;color:var(--ink)}
+.mini-brief-quote{border-top:1px solid #d5e6e0;margin-top:10px!important;padding-top:10px}
+.mini-ci-name{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:baseline;font-size:12px;color:#24454c}
+.mini-ci-name strong{font-weight:750}
+.mini-ci-name span{font-size:11px;color:#3d6d6e}
+.mini-ci-scale{position:relative;height:31px;margin:21px 8px 5px;border-top:1px solid #adc6c3}
+.mini-ci-null{position:absolute;top:-7px;width:1px;height:29px;border-left:2px dashed #8a9da2}
+.mini-ci-range{position:absolute;top:6px;height:4px;background:#298678}
+.mini-ci-point{position:absolute;top:0;width:15px;height:15px;border:3px solid #17756a;border-radius:50%;background:white;transform:translateX(-50%)}
+body.dark .mini-brief{background:#1b3438;border-color:#3d5c60}
+body.dark .mini-ci-name{color:#cce9e4}
+body.dark .mini-ci-name span{color:#a8ccca}
+body.dark .mini-brief-quote{border-color:#39595c}

@@ -10,6 +10,7 @@ const clinicalTopics = [
 const state = { reports: [], visible: 8, topic: "", search: "", date: "", priority: 0 };
 const publishedPage = "https://pubmed.ncbi.nlm.nih.gov/";
 let editorialVisuals = {};
+let sourceBriefs = {};
 function fmtNumber(value) {
   return typeof value === "number" ? new Intl.NumberFormat("en-US").format(value) : "—";
 }
@@ -105,6 +106,48 @@ function sourceMetrics(review) {
       '<small>AI-extracted values matched to this source quotation. Statistical interpretation requires human review.</small></div>';
   }).join("");
 }
+function briefPreview(article) {
+  const summary = sourceBriefs[String(article.pmid || "")];
+  if (!summary) return "";
+  const ratio = (summary.ratio_intervals || []).find(m =>
+    [m.lower,m.estimate,m.upper].every(x => Number.isFinite(Number(x)) && Number(x) > 0) &&
+    Number(m.lower) <= Number(m.estimate) && Number(m.estimate) <= Number(m.upper) &&
+    Number(m.upper) < 100
+  );
+  const title = '<div class="mini-brief-head"><strong>Results in the published abstract</strong>' +
+    '<small>Automated source excerpt · Verify in full text</small></div>';
+  if (ratio) {
+    const low = Number(ratio.lower), mid = Number(ratio.estimate), high = Number(ratio.upper);
+    const amin = Math.min(low,1) * .83, amax = Math.max(high,1) * 1.17;
+    const scale = n => ((n - amin) / (amax - amin)) * 100;
+    const p = scale(mid), a = scale(low), b = scale(high), n = scale(1);
+    if ([p,a,b,n].every(x=>Number.isFinite(x) && x>=0 && x<=100)) {
+      return '<div class="mini-brief">' + title +
+        '<div class="mini-ci-name"><strong>' + htmlEscape(ratio.kind) + ' ' + htmlEscape(ratio.estimate) + '</strong>' +
+        '<span>95% CI ' + htmlEscape(ratio.lower) + '–' + htmlEscape(ratio.upper) + '</span></div>' +
+        '<div class="mini-ci-scale" role="img" aria-label="' +
+        htmlEscape(ratio.kind + ' ' + ratio.estimate + ', 95 percent confidence interval ' + ratio.lower + ' to ' + ratio.upper) + '">' +
+        '<i class="mini-ci-null" style="left:' + n + '%"></i>' +
+        '<i class="mini-ci-range" style="left:' + a + '%;width:' + (b-a) + '%"></i>' +
+        '<i class="mini-ci-point" style="left:' + p + '%"></i></div>' +
+        '<p class="mini-brief-quote">' + htmlEscape(ratio.source_sentence) + '</p>' +
+        '<small>Exact abstract statement. Endpoint and clinical significance not independently verified.</small></div>';
+    }
+  }
+  const excerpts = Array.isArray(summary.statistical_quotes) && summary.statistical_quotes.length
+    ? summary.statistical_quotes : (summary.result_quotes || []);
+  const quote = excerpts[0];
+  if (!quote) {
+    return '<div class="mini-brief">' + title +
+      '<p>No interpretable comparative result with verified numeric data was found in the indexed excerpt. No effect estimate has been inferred.</p></div>';
+  }
+  return '<div class="mini-brief">' + title +
+    '<blockquote>' + htmlEscape(quote) + '</blockquote>' +
+    '<small>Source quotation, not an independently verified primary outcome or treatment conclusion.</small></div>';
+}
+function dailyVisual(article) {
+  return publishedFigure(article, { compact: true }) || briefPreview(article) || abstractSourceEvidence(article);
+}
 function abstractSourceEvidence(article) {
   const abstract = String(article.abstract || "");
   const parts = abstract.split(/(?<=[.!?])\s+(?=[A-Z])/);
@@ -166,7 +209,7 @@ function articleDetails(article) {
   return '<details class="study-expander"><summary class="expand-summary">Open study details and journal club ↓</summary><div class="article-details">' +
     '<span class="detail-pill">' + htmlEscape(article.review_status || "Automated source preview") + '</span>' +
     '<h4 style="margin-top:14px">Source abstract excerpt</h4><p>' + excerpt + '</p>' +
-    (publishedFigure(article) || abstractSourceEvidence(article)) + breakdown + journalClub(article) + '</div></details>';
+    breakdown + journalClub(article) + '</div></details>';
 }
 function makeArticleCard(article, position) {
   const link = sourceLink(article);
@@ -184,7 +227,7 @@ function makeArticleCard(article, position) {
       '<a href="issues/' + selectedReport().date + '/#pmid-' + encodeURIComponent(article.pmid) + '">Visual evidence and dated summary →</a>' : "") +
     (article.doi ? '<a href="https://doi.org/' + encodeURIComponent(article.doi).replace("%2F", "/") + '" target="_blank" rel="noopener noreferrer">DOI ↗</a>' : "") +
     (article.pdf_url && /^https:\/\//.test(article.pdf_url) ? '<a class="pdf-link" href="' + htmlEscape(article.pdf_url) + '" target="_blank" rel="noopener noreferrer">PDF ↗</a>' : article.full_text_url && /^https:\/\//.test(article.full_text_url) ? '<a class="pdf-link" href="' + htmlEscape(article.full_text_url) + '" target="_blank" rel="noopener noreferrer">Open full text ↗</a>' : "") +
-    '</div>' + articleDetails(article) + '</div></article>';
+    '</div>' + dailyVisual(article) + articleDetails(article) + '</div></article>';
 }
 function renderFeatured(report) {
   const featured = report?.articles?.find(a => editorialVisuals[String(a.pmid || "")]) || report?.articles?.[0];
@@ -202,7 +245,7 @@ function renderFeatured(report) {
     (published?.key_finding ?
       '<p class="feature-finding"><strong>Reported findings</strong>' + htmlEscape(published.key_finding) + '</p>' :
       '<p class="feature-finding"><strong>Why it is included</strong>Acute medication treatment question selected by title/abstract screening. Outcomes have not yet been independently reviewed.</p>') +
-    (publishedFigure(featured, { compact: true }) || abstractSourceEvidence(featured)) +
+    dailyVisual(featured) +
     '<div class="feature-actions">' +
     (link ? '<a class="primary-link" href="' + htmlEscape(link) + '" target="_blank" rel="noopener noreferrer">Read the study ↗</a>' : "") +
     '<a class="secondary-link" href="#archive">Browse the reading list ↓</a></div>';
@@ -374,6 +417,14 @@ function renderNextDose(data) {
       '</article>';
   }).join("") : '<div class="empty-state">No selected active medication trials in the current registry snapshot.</div>';
 }
+fetch("./briefs.json", { cache: "no-store" })
+  .then(r=>{ if (!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+  .then(data=>{
+    sourceBriefs = data && typeof data.briefs === "object" ? data.briefs : {};
+    if (state.reports.length) render();
+  })
+  .catch(() => { /* Use indexed abstracts already in reports.json. */ });
+
 fetch("./visuals.json", { cache: "no-store" })
   .then(res => { if (!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
   .then(data => {

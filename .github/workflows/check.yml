@@ -37,6 +37,7 @@ jobs:
           test -s app.js
           test -s archive/index.html
           test -s browse/index.html
+          test -s briefs.json
           test -s editorial/index.html
           grep -q 'journal-club-brief' issues/2026-12-14/index.html
           grep -q 'Not pharmacist verified' issues/2026-12-14/index.html
@@ -45,3 +46,4 @@ jobs:
           python -m json.tool visuals.json > /dev/null
           python -m json.tool archive_index.json > /dev/null
           python -m json.tool catalog.json > /dev/null
+          python -m json.tool briefs.json > /dev/null
