@@ -9,6 +9,7 @@ const clinicalTopics = [
 ];
 const state = { reports: [], visible: 8, topic: "", search: "", date: "", priority: 0 };
 const publishedPage = "https://pubmed.ncbi.nlm.nih.gov/";
+let editorialVisuals = {};
 function fmtNumber(value) {
   return typeof value === "number" ? new Intl.NumberFormat("en-US").format(value) : "—";
 }
@@ -49,6 +50,44 @@ function scoreVisual(score) {
   const safe = Math.max(0, Math.min(100, Number(score) || 0));
   return '<div class="score-donut" style="--score:' + safe + '%"><span>' + safe + '<small>OF 100</small></span></div>';
 }
+function publishedFigure(article, { compact = false } = {}) {
+  const evidence = editorialVisuals[String(article.pmid || "")];
+  if (!evidence || !Array.isArray(evidence.figures)) return "";
+  const source = /^https:\/\//.test(evidence.source_url || "") ? evidence.source_url : sourceLink(article);
+  const head = '<header class="figure-heading"><div><span class="figure-kicker">FROM THE PUBLICATION</span>' +
+    '<h4>Study outcomes</h4></div><span class="figure-review-status">Source-checked · Human review recommended</span></header>';
+  const sections = evidence.figures.map(fig => {
+    const endpoint = fig.primary ? 'Primary endpoint' : 'Secondary endpoint';
+    const label = '<div class="figure-subhead"><strong>' + htmlEscape(fig.title || "Study outcome") +
+      '</strong><span>' + endpoint + '</span></div>';
+    if (fig.type === "finding") {
+      return '<section class="figure-item">' + label +
+        '<p class="figure-interpretation">' + htmlEscape(fig.finding || "") + '</p>' +
+        '<div class="figure-finding-stats">' + htmlEscape(fig.label || "") +
+        (fig.p_value ? ' · p = ' + htmlEscape(fig.p_value) : '') + '</div>' +
+        (fig.note ? '<p class="figure-caption">' + htmlEscape(fig.note) + '</p>' : '') + '</section>';
+    }
+    if (fig.type !== "bars" || !Array.isArray(fig.groups)) return "";
+    const groups = fig.groups.filter(g => Number.isFinite(Number(g.value)) && Number(g.value) >= 0);
+    if (!groups.length) return "";
+    const maximum = Math.max(1, ...groups.map(g => Number(g.value)));
+    const bars = groups.map(g => {
+      const width = Math.round(1000 * Number(g.value) / maximum) / 10;
+      return '<div class="figure-bar-row"><div class="figure-bar-label">' + htmlEscape(g.label) + '</div>' +
+        '<div class="figure-bar-track"><span class="figure-bar-fill" style="width:' + width + '%"></span></div>' +
+        '<div class="figure-bar-value">' + htmlEscape(g.display || g.value) + '</div>' +
+        (!compact && g.detail ? '<div class="figure-bar-detail">' + htmlEscape(g.detail) + '</div>' : '') + '</div>';
+    }).join('');
+    return '<section class="figure-item">' + label + '<div class="figure-bars">' + bars + '</div>' +
+      (fig.p_value ? '<div class="figure-pvalue">Between-group p = ' + htmlEscape(fig.p_value) + '</div>' : '') +
+      (fig.note ? '<p class="figure-caption">' + htmlEscape(fig.note) + '</p>' : '') + '</section>';
+  }).join("");
+  return '<div class="published-visual' + (compact ? ' compact' : '') + '">' + head +
+    (!compact && evidence.study_meta ? '<p class="figure-study-meta">' + htmlEscape(evidence.study_meta) + '</p>' : '') +
+    sections + '<footer><span>' + htmlEscape(evidence.evidence_basis || "Original publication") +
+    '</span>' + (source ? '<a href="' + htmlEscape(source) + '" target="_blank" rel="noopener noreferrer">Check source ↗</a>' : '') +
+    '</footer></div>';
+}
 function sourceMetrics(review) {
   if (!Array.isArray(review.metrics) || !review.metrics.length) {
     return '<p class="muted">No outcome comparison passed the source-quotation verification gate. The primary publication should be consulted for numerical results.</p>';
@@ -69,7 +108,7 @@ function sourceMetrics(review) {
 function journalClub(article) {
   const review = article.journal_club;
   if (!review || !review.review_status) {
-    return '<div class="review-empty"><h4>Journal club appraisal not available yet</h4><p>This article passed automated title/abstract screening only. The full PICO, risks of bias, numerical outcomes, and practice implications have not been independently reviewed. When an AI inference API is connected, a source-labeled draft will appear here.</p></div>';
+    return '<div class="review-empty"><h4>Full critical appraisal</h4><p>Not yet available. The original paper should be reviewed before making a treatment recommendation.</p></div>';
   }
   const fields = [
     ["Clinical question / PICO", "clinical_question"],
@@ -115,7 +154,7 @@ function articleDetails(article) {
   return '<details class="study-expander"><summary class="expand-summary">Open study details and journal club ↓</summary><div class="article-details">' +
     '<span class="detail-pill">' + htmlEscape(article.review_status || "Automated source preview") + '</span>' +
     '<h4 style="margin-top:14px">Source abstract excerpt</h4><p>' + excerpt + '</p>' +
-    breakdown + journalClub(article) + '</div></details>';
+    publishedFigure(article) + breakdown + journalClub(article) + '</div></details>';
 }
 function makeArticleCard(article, position) {
   const link = sourceLink(article);
@@ -123,7 +162,7 @@ function makeArticleCard(article, position) {
   const legacy = !article.score_details;
   const shortAbstract = String(article.abstract || "").slice(0, 220);
   return '<article class="article-card"><div class="article-rank">' + String(position + 1).padStart(2, "0") + '</div><div>' +
-    '<div class="article-meta"><span class="badge ' + scoreClass(score) + '">' + score + '/100 · ' + (legacy ? "Legacy score" : "Screening score") + '</span>' +
+    '<div class="article-meta"><span class="editorial-design">' + htmlEscape(article.design || "Study type not confirmed") + '</span>' +
     '<span class="topic">' + htmlEscape(article.topic || "Unclassified") + '</span><span class="topic">· ' + htmlEscape(article.design || "Design unverified") + '</span></div>' +
     '<h3>' + htmlEscape(article.title) + '</h3>' +
     '<p class="journal">' + htmlEscape(article.journal || "Journal not supplied") + ' · ' + htmlEscape(formatDate(article.date)) + '</p>' +
@@ -134,23 +173,25 @@ function makeArticleCard(article, position) {
     '</div>' + articleDetails(article) + '</div></article>';
 }
 function renderFeatured(report) {
-  const featured = report?.articles?.[0];
+  const featured = report?.articles?.find(a => editorialVisuals[String(a.pmid || "")]) || report?.articles?.[0];
   if (!featured) {
-    byId("featured").innerHTML = '<div class="empty-state"><h3>No qualifying new research today</h3><p>The automated screening found no new studies meeting the published selection criteria. Check the archive or original literature sources.</p></div>';
+    byId("featured").innerHTML = '<div class="empty-state"><h3>No treatment studies selected for this issue</h3><p>There may be no new qualifying pharmacotherapy studies today. The issue archive and source literature remain available.</p></div>';
     return;
   }
   const link = sourceLink(featured);
-  const desc = String(featured.abstract || "").slice(0, 330);
-  byId("featured").innerHTML = '<div class="feature-top"><span class="badge high">✚ FEATURED RESEARCH</span><span class="muted" style="font-size:11px">' +
-    htmlEscape(featured.topic) + '</span></div>' +
-    '<h3>' + htmlEscape(featured.title) + '</h3><p class="journal">' +
-    htmlEscape(featured.journal || "Journal not supplied") + ' · ' + htmlEscape(formatDate(featured.date)) + ' · ' + htmlEscape(featured.design || "Study type unverified") + '</p>' +
-    '<div class="feature-body">' + scoreVisual(featured.score) +
-    '<div class="feature-summary"><strong>Why it was selected</strong><p class="muted" style="margin:7px 0 0">An automated screening algorithm identified an emergency/critical care connection and potential pharmacotherapy relevance. The score does not establish clinical benefit.</p></div></div>' +
-    (desc ? '<p class="feature-summary muted">' + htmlEscape(desc) + (String(featured.abstract).length > 330 ? "…" : "") + '</p>' : "") +
+  const published = editorialVisuals[String(featured.pmid || "")];
+  byId("featured").innerHTML =
+    '<div class="feature-top"><span class="feature-eyebrow">FEATURED STUDY</span><span class="feature-topic">' + htmlEscape(featured.topic) + '</span></div>' +
+    '<h3>' + htmlEscape(featured.title) + '</h3>' +
+    '<p class="journal">' + htmlEscape(featured.journal || "Journal not supplied") + ' · ' +
+      htmlEscape(formatDate(featured.date)) + ' · ' + htmlEscape(featured.design || "Study type not confirmed") + '</p>' +
+    (published?.key_finding ?
+      '<p class="feature-finding"><strong>Reported findings</strong>' + htmlEscape(published.key_finding) + '</p>' :
+      '<p class="feature-finding"><strong>Why it is included</strong>Acute medication treatment question selected by title/abstract screening. Outcomes have not yet been independently reviewed.</p>') +
+    publishedFigure(featured, { compact: true }) +
     '<div class="feature-actions">' +
-    (link ? '<a class="primary-link" href="' + htmlEscape(link) + '" target="_blank" rel="noopener noreferrer">Open original article ↗</a>' : "") +
-    '<a class="secondary-link" href="#archive">Explore reading list ↓</a></div>';
+    (link ? '<a class="primary-link" href="' + htmlEscape(link) + '" target="_blank" rel="noopener noreferrer">Read the study ↗</a>' : "") +
+    '<a class="secondary-link" href="#archive">Browse today's papers ↓</a></div>';
 }
 function renderTopics(articles) {
   const counts = {};
@@ -181,7 +222,6 @@ function selectIssue(date) {
   state.search = "";
   state.priority = 0;
   byId("search").value = "";
-  byId("priority-filter").value = "0";
   byId("topic-filter").value = "";
   byId("date-filter").value = date;
   render();
@@ -235,9 +275,8 @@ function render() {
   byId("hero-date").textContent = report ? "Issue: " + formatDate(report.date) : "No reports available";
   byId("stat-screened").textContent = report && typeof report.records_unique === "number" ? fmtNumber(report.records_unique) : "—";
   byId("stat-selected").textContent = fmtNumber(articles.length);
-  byId("stat-high").textContent = fmtNumber(articles.filter((a) => Number(a.score) >= 80).length);
   byId("stat-topics").textContent = fmtNumber(new Set(articles.map((a) => a.topic)).size);
-  byId("run-health").textContent = legacy ? "Legacy report · older screening" : "Automated screening · version " + report.screening_version;
+  byId("run-health").textContent = legacy ? "Older issue" : "Screened from MEDLINE";
   byId("data-note").textContent = report?.note || "No reports available yet.";
   renderFeatured(report);
   renderTopics(articles);
@@ -273,7 +312,6 @@ byId("next-issue").addEventListener("click", () => {
   if (index > 0) selectIssue(state.reports[index - 1].date);
 });
 byId("topic-filter").addEventListener("change", (ev) => { state.topic = ev.target.value; state.visible = 8; renderArticles(); });
-byId("priority-filter").addEventListener("change", (ev) => { state.priority = Number(ev.target.value) || 0; state.visible = 8; renderArticles(); });
 byId("load-more").addEventListener("click", () => { state.visible += 12; renderArticles(); });
 byId("copy-titles").addEventListener("click", async () => {
   const text = filteredArticles().map((a, i) => (i + 1) + ". " + a.title).join("\n");
@@ -319,6 +357,14 @@ function renderNextDose(data) {
       '</article>';
   }).join("") : '<div class="empty-state">No selected active medication trials in the current registry snapshot.</div>';
 }
+fetch("./visuals.json", { cache: "no-store" })
+  .then(res => { if (!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
+  .then(data => {
+    editorialVisuals = (data && typeof data.articles === "object" && data.articles) || {};
+    if (state.reports.length) render();
+  })
+  .catch(() => { /* Keep the literature view functional without curated figures. */ });
+
 fetch("./trials.json", { cache: "no-store" })
   .then(res => { if (!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
   .then(renderNextDose)
