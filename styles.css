@@ -200,3 +200,15 @@ body.dark .status-chip{background:#21463f;border-color:#346b60;color:#a4e1d4}
 .static-study p{color:var(--muted);font-size:11px;margin:0}
 .static-footer-note{margin:16px 0 0}
 @media(max-width:640px){.static-preview{padding:17px}.static-preview-head h2{font-size:21px}.static-study h3{font-size:16px}.static-study{grid-template-columns:25px 1fr;gap:6px}}
+
+/* The daily page links directly into the historical evidence archive. */
+.browse-quick-link{display:flex;justify-content:space-between;align-items:center;gap:20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:15px 18px;margin:27px 0 8px;font-size:13px;background:var(--paper)}
+.browse-quick-link strong{display:block;font-size:13px;color:var(--ink)}
+.browse-quick-link a{white-space:nowrap;font-size:12px;font-weight:750}
+.abstract-visual{border:1px solid var(--line);border-left:3px solid var(--teal);background:var(--paper);padding:17px 18px;margin:14px 0}
+.abstract-visual-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.abstract-visual-head strong{font-size:13px}
+.abstract-visual-head small{font-size:11px;color:var(--muted)}
+.abstract-visual p{font-size:12px!important;color:var(--muted);line-height:1.6;margin:8px 0 0}
+.abstract-visual blockquote{font-size:12px;line-height:1.7;margin:12px 0;border-left:2px solid #87c4b7;padding:5px 12px;color:var(--ink)}
+@media(max-width:700px){.browse-quick-link{align-items:flex-start;flex-direction:column;gap:8px}.browse-quick-link a{white-space:normal}}
