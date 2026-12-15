@@ -375,6 +375,7 @@ def build_report(existing: dict, today: dt.date) -> dict:
     report = {
         "date": str(today),
         "articles": chosen,
+        "secondary_articles": secondary,
         "note": note.strip(),
         "records_returned": fetched_records,
         "records_unique": len(checked),
