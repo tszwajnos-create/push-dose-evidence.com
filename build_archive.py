@@ -184,11 +184,12 @@ def shell(title, body, prefix):
         '<header class="archive-header"><div class="archive-shell"><a class="archive-brand" href="' +
         prefix + '">✚ Push Dose Evidence</a><nav><a href="' + prefix + '">Latest issue</a>'
         '<a href="' + prefix + 'archive/">Issue archive</a>'
-        '<a href="' + prefix + 'browse/">Study types</a></nav></div></header>'
+        '<a href="' + prefix + 'browse/">Study types</a>'
+        '<a href="' + prefix + 'editorial/">Editorial policy</a></nav></div></header>'
         '<main class="archive-shell">' + body + '</main>'
         '<footer class="archive-footer"><div class="archive-shell">Automated literature discovery and AI-assisted evidence presentation. '
         'Human verification required before clinical application. '
-        '<a href="' + prefix + '">Push Dose Evidence</a></div></footer></body></html>'
+        '<a href="' + prefix + 'editorial/">Editorial standards and corrections</a></div></footer></body></html>'
     )
 
 
