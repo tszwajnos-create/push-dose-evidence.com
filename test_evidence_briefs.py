@@ -49,7 +49,7 @@ class EvidenceBriefTests(unittest.TestCase):
         markup=evidence.render(bad)
         self.assertNotIn("<script>",markup)
         self.assertNotIn("<img",markup)
-        self.assertIn("&lt;img",markup)
+        self.assertNotIn("onerror",markup)
 
     def test_abstract_enrichment_preserves_original_on_failure(self):
         article={"pmid":"12345678","abstract":"Short abstract","abstract_truncated":True}
