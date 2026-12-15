@@ -18,9 +18,9 @@ jobs:
         with:
           python-version: '3.12'
       - name: Validate Python
-        run: python -m py_compile update.py test_update.py generate_reviews.py test_reviews.py
+        run: python -m py_compile update.py test_update.py generate_reviews.py test_reviews.py update_trials.py test_trials.py
       - name: Run screening tests
-        run: python -m unittest -v test_update.py test_reviews.py
+        run: python -m unittest -v test_update.py test_reviews.py test_trials.py
       - name: Validate browser JavaScript
         run: node --check app.js
       - name: Check website assets

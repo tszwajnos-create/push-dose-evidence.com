@@ -289,3 +289,40 @@ fetch("./reports.json", { cache: "no-store" })
   .then((res) => { if (!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
   .then((data) => init(Array.isArray(data.reports) ? data.reports : []))
   .catch(() => { byId("run-health").textContent = "Data unavailable"; byId("data-note").textContent = "Could not load reports.json. Check the latest GitHub Actions run or access the published GitHub Pages website."; byId("article-list").innerHTML = '<div class="empty-state">The article database is temporarily unavailable.</div>'; });
+
+
+function renderNextDose(data) {
+  const studies = Array.isArray(data.studies) ? data.studies : [];
+  byId("trial-summary").textContent = "Registry snapshot: " + formatDate(data.as_of) +
+    " · " + studies.length + " selected trials · " + (data.successful_queries || 0) + "/" +
+    (data.attempted_queries || 0) + " searches succeeded";
+  byId("trial-grid").innerHTML = studies.length ? studies.map(study => {
+    const status = String(study.status || "").replace(/_/g, " ").toLowerCase();
+    const phase = Array.isArray(study.phase) && study.phase.length ?
+      study.phase.join(" / ").replace(/PHASE/g, "Phase ").replace(/_/g, " ") : "Phase not listed";
+    const meds = (study.interventions || []).slice(0, 4).map(i => htmlEscape(i.name)).join(", ");
+    const complete = study.primary_completion_date ?
+      htmlEscape(study.primary_completion_date) +
+      (study.primary_completion_date_type === "ESTIMATED" ? " (estimated)" : " (registry date)") :
+      "Not listed";
+    const id = /^NCT\d{8}$/.test(study.nct_id || "") ? study.nct_id : "";
+    const url = id ? "https://clinicaltrials.gov/study/" + id : "";
+    return '<article class="trial-card"><div class="trial-card-top"><span class="trial-status">' +
+      htmlEscape(status) + '</span><small>' + htmlEscape(id) + '</small></div>' +
+      '<h3>' + htmlEscape(study.title) + '</h3>' +
+      '<p class="trial-meta">' + htmlEscape(study.topic || "EM research") + ' · ' + htmlEscape(phase) + '</p>' +
+      '<dl><div><dt>Investigational medications</dt><dd>' + (meds || "Not listed") + '</dd></div>' +
+      '<div><dt>Primary completion</dt><dd>' + complete + '</dd></div>' +
+      '<div><dt>Target enrollment</dt><dd>' + htmlEscape(study.enrollment ?? "Not listed") +
+      (study.enrollment_type === "ESTIMATED" ? " (estimated)" : "") + '</dd></div></dl>' +
+      (url ? '<a href="' + url + '" target="_blank" rel="noopener noreferrer">View registered trial ↗</a>' : "") +
+      '</article>';
+  }).join("") : '<div class="empty-state">No selected active medication trials in the current registry snapshot.</div>';
+}
+fetch("./trials.json", { cache: "no-store" })
+  .then(res => { if (!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
+  .then(renderNextDose)
+  .catch(() => {
+    byId("trial-summary").textContent = "Registry snapshot unavailable";
+    byId("trial-grid").innerHTML = '<div class="empty-state">Next Dose is not yet populated. The first ClinicalTrials.gov update may still be running. <a href="https://clinicaltrials.gov/" target="_blank" rel="noopener noreferrer">Explore the source registry ↗</a></div>';
+  });

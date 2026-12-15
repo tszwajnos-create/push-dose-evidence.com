@@ -8,6 +8,8 @@ name: Daily Literature Update
       - 'update.py'
       - 'test_update.py'
       - 'generate_reviews.py'
+      - 'update_trials.py'
+      - 'test_trials.py'
       - '.github/workflows/daily.yml'
   schedule:
     # 07:00 CST / 08:00 CDT. GitHub cron uses UTC and can be delayed.
@@ -36,10 +38,14 @@ jobs:
           python-version: '3.12'
 
       - name: Validate screening logic
-        run: python -m unittest -v test_update.py
+        run: python -m unittest -v test_update.py test_trials.py
 
       - name: Retrieve and screen literature
         run: python update.py
+
+      - name: Refresh Next Dose ClinicalTrials.gov watchlist
+        run: |
+          python update_trials.py || echo "::warning::ClinicalTrials.gov unavailable; keeping last verified trial snapshot."
 
       - name: Generate optional AI journal club drafts
         env:
@@ -49,13 +55,16 @@ jobs:
         run: python generate_reviews.py
 
       - name: Check generated JSON
-        run: python -m json.tool reports.json > /dev/null
+        run: |
+          python -m json.tool reports.json > /dev/null
+          if [ -f trials.json ]; then python -m json.tool trials.json > /dev/null; fi
 
       - name: Publish new daily report to repository
         run: |
           git config user.name "Literature Bot"
           git config user.email "bot@users.noreply.github.com"
           git add reports.json
+          if [ -f trials.json ]; then git add trials.json; fi
           if git diff --cached --quiet; then
             echo "No changes to publish."
           else
