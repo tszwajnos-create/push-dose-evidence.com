@@ -1,0 +1,106 @@
+"""Smoke tests for clinically focused rule-based literature triage."""
+import unittest
+import update
+
+
+def record(title, abstract="", pubtypes=None, pmid="12345678"):
+    return {
+        "title": title,
+        "abstractText": abstract,
+        "pmid": pmid,
+        "doi": "10.1000/example",
+        "firstPublicationDate": "2026-12-15",
+        "pubTypeList": {"pubType": pubtypes or ["Journal Article"]},
+    }
+
+
+class ScreeningTests(unittest.TestCase):
+    def test_thiamine_dka_rct_selected_and_classified(self):
+        a = update.score_article(record(
+            "Thiamine as adjunct therapy in diabetic ketoacidosis: a randomized controlled trial",
+            "Emergency department patients with diabetic ketoacidosis were randomized.",
+            ["Randomized Controlled Trial", "Journal Article"],
+        ))
+        self.assertIsNotNone(a)
+        self.assertEqual(a["topic"], "Endocrine")
+        self.assertGreaterEqual(a["score"], 80)
+
+    def test_opioid_analgesia_ed_selected(self):
+        a = update.score_article(record(
+            "Nebulized fentanyl for acute pain in older emergency department patients: a randomized trial",
+            "Patients received fentanyl compared with placebo.",
+            ["Randomized Controlled Trial"],
+        ))
+        self.assertIsNotNone(a)
+        self.assertEqual(a["topic"], "Sedation & RSI")
+
+    def test_tbi_diagnostic_biomarkers_excluded(self):
+        a = update.score_article(record(
+            "Blood biomarkers for CT decision-making in adults with mild traumatic brain injury",
+            "Meta-analysis of diagnostic accuracy and imaging.",
+            ["Meta-Analysis"],
+        ))
+        self.assertIsNone(a)
+
+    def test_case_report_excluded(self):
+        a = update.score_article(record(
+            "Ketamine treatment of emergency agitation: a case report",
+            "A patient arrived in the emergency department.",
+            ["Case Reports"],
+        ))
+        self.assertIsNone(a)
+
+    def test_adult_study_not_assigned_pediatrics(self):
+        self.assertEqual(
+            update.classify_topic(
+                "Anticoagulation reversal in adult trauma patients",
+                "Background: pediatric patients might require different care.",
+            ),
+            "Trauma",
+        )
+
+    def test_older_article_data_is_preserved(self):
+        original = {
+            "reports": [{
+                "date": "2026-12-14",
+                "articles": [{
+                    "pmid": "999",
+                    "doi": "",
+                    "title": "Older published article",
+                    "topic": "Resuscitation",
+                    "score": 80,
+                }],
+                "note": "Old report",
+            }]
+        }
+        previous = update.search_europe_pmc
+        try:
+            update.search_europe_pmc = lambda _: [
+                record(
+                    "Thiamine treatment during diabetic ketoacidosis in emergency care: randomized trial",
+                    "Emergency department randomized pharmacotherapy study",
+                    ["Randomized Controlled Trial"],
+                    pmid="456",
+                )
+            ]
+            current = update.build_report(original, update.dt.date(2026, 12, 15))
+            self.assertEqual(current["reports"][1], original["reports"][0])
+            self.assertEqual(len(current["reports"][0]["articles"]), 1)
+        finally:
+            update.search_europe_pmc = previous
+
+    def test_all_search_failures_do_not_overwrite(self):
+        original = {"reports": []}
+        previous = update.search_europe_pmc
+        try:
+            def fail(_):
+                raise ConnectionError("network unavailable")
+            update.search_europe_pmc = fail
+            with self.assertRaises(RuntimeError):
+                update.build_report(original, update.dt.date(2026, 12, 15))
+        finally:
+            update.search_europe_pmc = previous
+
+
+if __name__ == "__main__":
+    unittest.main()
