@@ -26,7 +26,7 @@ GitHub Pages is hosted from the **main** branch, root folder. Check the [Actions
   - Novelty proxy: 10
 - The displayed scores indicate which studies merit review, **not** clinical benefit, a validated quality scale, or real novelty.
 - Without an AI API key, the website does **not** automatically write critical appraisals or generate outcome graphics. It continues to search the literature and update article links at no API cost.
-- With an AI API key, the optional journal club generator requests an evidence-based draft for up to three selected articles per day; the analysis is **AI-generated and requires human verification**. It does not constitute a validated methodological assessment. Outcome charts only appear when the displayed numerical values and a direct source excerpt pass a mechanical provenance check. Mechanical checks do **not** establish clinical accuracy.
+- With an AI API key, the optional journal club generator requests an evidence-based draft for up to eight selected articles per day; the analysis is **AI-generated and requires human verification**. It does not constitute a validated methodological assessment. Outcome charts only appear when the displayed numerical values and a direct source excerpt pass a mechanical provenance check. Mechanical checks do **not** establish clinical accuracy.
 - Formal FDA monitoring and exhaustive publisher coverage are not yet implemented.
 - The charts show *article counts and screening scores*, **not clinical outcomes**.
 - The displayed abstracts are shortened source excerpts; review the publisher or PubMed record for original findings.
@@ -70,7 +70,7 @@ The report record can now contain:
 
 AI-generated reviews are **off by default**. Your existing ChatGPT subscription and GitHub connection do not automatically provide usage of the OpenAI API. If you opt in, create an API key in your own OpenAI API account, set a spending limit, and save it as the GitHub Actions repository secret \`OPENAI_API_KEY\` under **Settings → Secrets and variables → Actions → New repository secret**. Never paste keys in code, chat, or public files.
 
-The daily workflow uses the environment variable \`PDE_AI_MODEL\` (defaults to \`gpt-4.1-mini\`; can be set via Actions repository variables if available) and processes up to three new articles. API usage **may incur charges**. The AI draft is generated from an open-access full-text excerpt when Europe PMC supplies it, otherwise an abstract excerpt. Source limitations are shown on each review. If the API is unavailable, the daily report still publishes without reviews.
+The daily workflow uses the environment variable \`PDE_AI_MODEL\` (defaults to \`gpt-4.1-mini\`; can be set via Actions repository variables if available) and processes up to eight new articles. API usage **may incur charges**. The AI draft is generated from an open-access full-text excerpt when Europe PMC supplies it, otherwise an abstract excerpt. Source limitations are shown on each review. If the API is unavailable, the daily report still publishes without reviews.
 
 Structured journal club content: clinical question, design, population, intervention, comparator, primary and secondary outcomes, safety, statistics, internal and external validity, strengths, limitations, pharmacist implications, clinical takeaway and uncertainties.
 
