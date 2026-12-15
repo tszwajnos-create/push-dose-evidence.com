@@ -164,7 +164,7 @@ def evidence_card(a, idx, visuals):
         ('Source-checked publication figures' if extra else 'Indexed abstract only') +
         '</strong></div></div>' + evidence +
         '<details class="jc-expander"><summary>Read source-based journal club brief and effect estimates ↓</summary>' +
-        evidence_briefs.render(a) + '</details>' +
+        evidence_briefs.render(a) + evidence_briefs.render_ai_draft(a) + '</details>' +
         '<div class="paper-links"><a href="' + esc(link(a)) +
         '" target="_blank" rel="noopener noreferrer">PubMed record ↗</a>' + pdf_html +
         ('<a href="' + esc(a["full_text_url"]) + '" target="_blank" rel="noopener noreferrer">Open full text ↗</a>'
