@@ -8,7 +8,7 @@ def record(title, abstract="", pubtypes=None, pmid="12345678"):
         "title": title,
         "abstractText": abstract,
         "pmid": pmid,
-        "doi": "10.1000/example",
+        "doi": "10.1000/example." + pmid,
         "firstPublicationDate": "2026-12-15",
         "pubTypeList": {"pubType": pubtypes or ["Journal Article"]},
     }
@@ -113,6 +113,65 @@ class ScreeningTests(unittest.TestCase):
         self.assertIsNotNone(x)
         self.assertEqual(x["pdf_url"], "https://publisher.example.org/paper.pdf")
         self.assertEqual(x["full_text_url"], "https://europepmc.org/articles/PMC12345678")
+
+
+    def test_telemedicine_research_is_secondary(self):
+        lane, reason = update.editorial_lane({
+            "title": "Telemedicine follow-up and medication adherence after acute stroke",
+            "design": "Observational study",
+        })
+        self.assertEqual(lane, "secondary")
+
+    def test_named_drug_randomized_trial_is_primary(self):
+        lane, _ = update.editorial_lane({
+            "title": "Ketamine versus etomidate during intubation in critically ill adults: randomized trial",
+            "design": "Randomized trial",
+        })
+        self.assertEqual(lane, "primary")
+
+    def test_medication_discrepancies_are_secondary(self):
+        lane, _ = update.editorial_lane({
+            "title": "Pharmacist-led identification of medication discrepancies in emergency care",
+            "design": "Observational study",
+        })
+        self.assertEqual(lane, "secondary")
+
+    def test_elective_procedure_anesthesia_secondary(self):
+        lane, _ = update.editorial_lane({
+            "title": "Remimazolam versus propofol during elective surgery for atrial fibrillation",
+            "design": "Randomized trial",
+        })
+        self.assertEqual(lane, "secondary")
+
+    def test_archives_preserve_old_issue_and_new_lanes(self):
+        old = {"reports": [{
+            "date": "2026-12-13", "screening_version": 3,
+            "articles": [{"pmid": "9", "doi": "", "title": "Previously curated"}],
+            "secondary_articles": [{"pmid": "8", "doi": "", "title": "Previously secondary"}],
+        }]}
+        previous = update.search_europe_pmc
+        try:
+            update.search_europe_pmc = lambda _: [
+                record(
+                    "Ketamine versus etomidate for intubation in critically ill adults: a randomized trial",
+                    "Drug treatment was compared in emergency intubation.",
+                    ["Randomized Controlled Trial"],
+                    pmid="55555",
+                ),
+                record(
+                    "Pharmacist-led medication discrepancies in emergency department admissions",
+                    "Medication safety research in emergency care.",
+                    ["Observational Study"],
+                    pmid="66666",
+                )
+            ]
+            newer = update.build_report(old, update.dt.date(2026, 12, 14))
+            self.assertEqual(newer["reports"][1], old["reports"][0])
+            self.assertEqual(len(newer["reports"][0]["articles"]), 1)
+            self.assertEqual(newer["reports"][0]["articles"][0]["lane"], "primary")
+            self.assertEqual(len(newer["reports"][0]["secondary_articles"]), 1)
+        finally:
+            update.search_europe_pmc = previous
 
     def test_all_search_failures_do_not_overwrite(self):
         original = {"reports": []}

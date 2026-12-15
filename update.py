@@ -18,6 +18,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 REPORTS = HERE / "reports.json"
 LOCAL_TIME = ZoneInfo("America/Chicago")
 MAX_ARTICLES = 8
+MAX_SECONDARY = 10
 WINDOW_DAYS = 7
 
 TOPIC_SEARCHES = {
@@ -81,6 +82,62 @@ OUTPATIENT_EXCLUDE = re.compile(
     r"chronic disease management|chronic wound|"
     r"rehabilitation program|outpatient follow.up|primary care)\b", re.I
 )
+
+# Editorial lanes: a broad mention of drugs is not evidence that a study
+# compares treatments or can guide an acute prescribing decision.
+NON_THERAPEUTIC = re.compile(
+    r"\b(?:telemedicine|whatsapp|remote follow.up|post.stroke follow.up|"
+    r"medication adherence|self.management|discrepanc\w*|reconcil\w*|"
+    r"comorbidity ind\w*|risk tool|risk prediction|diagnostic accuracy|"
+    r"biomarker\w*|machine learning|screening program|"
+    r"quality improvement|workflow|patient engagement|"
+    r"utilization pattern|prescribing trend|secular trend|"
+    r"survey|implementation process|administrative|hospital.to.home)\b", re.I
+)
+NON_ED_PROCEDURE = re.compile(
+    r"\b(?:postoperative|post-operative|perioperative|pulsed field ablation|"
+    r"elective surgery|noncardiac surgery|surgical prophylaxis|"
+    r"elective procedure|anesthesia intensive care unit)\b", re.I
+)
+TREATMENT_QUESTION = re.compile(
+    r"\b(?:versus|vs\.?|compared with|comparison|comparative|"
+    r"randomi[sz]ed|efficacy|effectiveness|dose|dosing|infusion|"
+    r"administration|treatment|therapy|antidote|reversal|"
+    r"resistance|pharmacokinetic\w*|pharmacodynamic\w*|"
+    r"effect of|effects of|safety of|adverse event\w*|"
+    r"outcomes? of|adjunct|route|protocol|"
+    r"therapeutic target|medication use)\b", re.I
+)
+STRONG_DRUG = re.compile(
+    r"\b(?:thiamine|fentanyl|ketamine|etomidate|propofol|remimazolam|"
+    r"magnesium|epinephrine|norepinephrine|vasopressin|"
+    r"rocuronium|succinylcholine|metoprolol|diltiazem|"
+    r"amiodarone|adenosine|alteplase|tenecteplase|"
+    r"tranexamic acid|prothrombin complex|4f.pcc|naloxone|"
+    r"buprenorphine|cefepime|vancomycin|insulin|"
+    r"antibiotic\w*|antimicrobial\w*|anticoagula\w*|"
+    r"vasopressor\w*|sedati\w*|analgesi\w*|antidote\w*)\b", re.I
+)
+
+
+def editorial_lane(article: dict) -> tuple[str, str]:
+    """Return treatment-first vs broader research, with transparent rationale.
+
+    Rules use the title primarily; supporting articles remain discoverable
+    without crowding the home page. Human curation is still needed.
+    """
+    title = clean(article.get("title"))
+    design = clean(article.get("design"))
+    if NON_THERAPEUTIC.search(title):
+        return "secondary", "Care delivery, measurement, medication process, or non-treatment research."
+    if NON_ED_PROCEDURE.search(title):
+        return "secondary", "Primarily elective/perioperative rather than acute EM care."
+    if not STRONG_DRUG.search(title):
+        return "secondary", "No clearly named therapeutic agent or actionable drug class in the title."
+    if not TREATMENT_QUESTION.search(title) and "randomized trial" not in design.lower():
+        return "secondary", "No direct acute medication treatment/dosing question evident from the title."
+    return "primary", "Direct acute medication treatment, dosing, safety or intervention comparison to consider."
+
 CHILDREN = re.compile(r"\b(?:pediatric|paediatric|child(?:ren)?|infant|neonat\w*|adolescent)\b", re.I)
 HTML_TAGS = re.compile(r"<[^>]*>")
 WS = re.compile(r"\s+")
@@ -195,7 +252,10 @@ def score_article(record: dict) -> dict | None:
                 break
     pmcid = str(record.get("pmcid") or "").strip()
     is_open_access = str(record.get("isOpenAccess") or "").upper() == "Y"
+    lane, lane_reason = editorial_lane({"title": title, "design": design})
     return {
+        "lane": lane,
+        "lane_reason": lane_reason,
         "pdf_url": pdf_url,
         "full_text_url": ("https://europepmc.org/articles/" + pmcid) if pmcid else "",
         "is_open_access": is_open_access,
@@ -235,10 +295,10 @@ def search_europe_pmc(query: str) -> list[dict]:
 
 def build_report(existing: dict, today: dt.date) -> dict:
     start = today - dt.timedelta(days=WINDOW_DAYS - 1)
-    # V1 archive was unfiltered and incorrectly classified thousands of records.
-    # Preserve it in git history, but do not publish misleading legacy reports.
+    # Preserve each published issue and its article selections verbatim.
+    # Only the current issue is regenerated (for a code change or manual rerun).
     old_reports = [r for r in existing.get("reports", [])
-                   if r.get("date") != str(today) and r.get("screening_version") == 2]
+                   if r.get("date") != str(today) and r.get("screening_version", 0) >= 2]
     already_published = {
         str(v).lower()
         for r in old_reports
@@ -286,16 +346,22 @@ def build_report(existing: dict, today: dt.date) -> dict:
         key=lambda a: (a["score"], a["date"], a["title"].casefold()),
         reverse=True,
     )
-    # A new article can have a DOI and PMID; deduplicate both.
+    # Separate direct medication decisions from other relevant EM research.
+    # De-duplicate across both lanes before applying their independent caps.
     chosen = []
+    secondary = []
     used = set()
     for a in candidates:
         keys = [str(x).lower() for x in (a["pmid"], a["doi"]) if x]
         if any(k in used for k in keys):
             continue
-        chosen.append(a)
+        lane = a.get("lane", "secondary")
+        target, limit = (chosen, MAX_ARTICLES) if lane == "primary" else (secondary, MAX_SECONDARY)
+        if len(target) >= limit:
+            continue
+        target.append(a)
         used.update(keys)
-        if len(chosen) >= MAX_ARTICLES:
+        if len(chosen) >= MAX_ARTICLES and len(secondary) >= MAX_SECONDARY:
             break
 
     note = (
@@ -303,11 +369,13 @@ def build_report(existing: dict, today: dt.date) -> dict:
         "rolling window, maximum 100 results per topic. No full-text review "
         "or verified numerical outcome extraction. "
         + ("Partial search failures: " + ", ".join(failures) + ". " if failures else "")
-        + ("No eligible new articles passed the screening threshold." if not chosen else "")
+        + ("No new direct treatment-focused studies passed the screening threshold. " if not chosen else "")
+        + (f"Showing {len(chosen)} treatment-focused and {len(secondary)} broader research items." )
     )
     report = {
         "date": str(today),
         "articles": chosen,
+        "secondary_articles": secondary,
         "note": note.strip(),
         "records_returned": fetched_records,
         "records_unique": len(checked),
@@ -315,7 +383,7 @@ def build_report(existing: dict, today: dt.date) -> dict:
         "searches_succeeded": len(TOPIC_SEARCHES) - len(failures),
         "searches_attempted": len(TOPIC_SEARCHES),
         "failed_topics": failures,
-        "screening_version": 2,
+        "screening_version": 3,
     }
     return {"reports": sorted([report] + old_reports, key=lambda r: r["date"], reverse=True)}
 
@@ -331,7 +399,7 @@ def main() -> None:
     current = updated["reports"][0]
     print(
         f"{today}: screened {current['records_unique']} unique search results; "
-        f"published {len(current['articles'])}; successful searches "
+        f"published {len(current['articles'])} primary and {len(current['secondary_articles'])} secondary; successful searches "
         f"{current['searches_succeeded']}/{current['searches_attempted']}."
     )
 
