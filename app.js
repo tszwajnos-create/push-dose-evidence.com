@@ -294,6 +294,9 @@ function init(reports) {
   byId("topic-filter").innerHTML = '<option value="">All topics</option>' +
     [...topics].sort().map((t) => '<option value="' + htmlEscape(t) + '">' + htmlEscape(t) + '</option>').join("");
   render();
+  // Remove the static safety-net only after the complete issue has rendered.
+  // If app.js fails or the JSON request fails, readers still see real studies.
+  byId("static-preview")?.remove();
 }
 byId("search").addEventListener("input", (ev) => { state.search = ev.target.value; state.visible = 8; renderArticles(); });
 byId("date-filter").addEventListener("change", (ev) => selectIssue(ev.target.value));
