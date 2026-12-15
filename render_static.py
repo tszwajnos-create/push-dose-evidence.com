@@ -68,8 +68,24 @@ def build(index: str, data: dict) -> str:
         raise ValueError("No published reports to embed")
     latest = max(reports, key=lambda r: r.get("date", ""))
     replacement = START + "\n" + issue_html(latest) + "\n" + END
-    return re.sub(re.escape(START) + r".*?" + re.escape(END),
-                  lambda _: replacement, index, count=1, flags=re.S)
+    updated = re.sub(re.escape(START) + r".*?" + re.escape(END),
+                     lambda _: replacement, index, count=1, flags=re.S)
+    # Keep the page's first-view headings useful even if JavaScript is blocked.
+    values = {
+        "hero-date": "Issue: " + escape(latest.get("date", "")),
+        "stat-selected": str(len(latest.get("articles") or [])),
+        "stat-topics": str(len({a.get("topic") for a in latest.get("articles", []) if a.get("topic")})),
+        "stat-screened": str(latest.get("records_unique", "—")),
+        "run-health": "Latest issue ready",
+        "data-note": escape(latest.get("note", "MEDLINE research summary")),
+    }
+    for element_id, value in values.items():
+        pattern = r'(<[^>]+\\bid="' + re.escape(element_id) + r'"[^>]*>)(.*?)(</[^>]+>)'
+        updated, count = re.subn(pattern, lambda m, value=value: m.group(1) + value + m.group(3),
+                                 updated, count=1, flags=re.S)
+        if count != 1:
+            raise ValueError("Missing expected issue heading: " + element_id)
+    return updated
 
 
 def main() -> None:
