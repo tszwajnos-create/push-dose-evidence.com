@@ -7,6 +7,7 @@ name: Daily Literature Update
     paths:
       - 'update.py'
       - 'test_update.py'
+      - 'generate_reviews.py'
       - '.github/workflows/daily.yml'
   schedule:
     # 07:00 CST / 08:00 CDT. GitHub cron uses UTC and can be delayed.
@@ -39,6 +40,13 @@ jobs:
 
       - name: Retrieve and screen literature
         run: python update.py
+
+      - name: Generate optional AI journal club drafts
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          PDE_AI_MODEL: ${{ vars.PDE_AI_MODEL || 'gpt-4.1-mini' }}
+          PDE_AI_MAX_ARTICLES: '3'
+        run: python generate_reviews.py
 
       - name: Check generated JSON
         run: python -m json.tool reports.json > /dev/null
