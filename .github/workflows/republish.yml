@@ -1,0 +1,34 @@
+name: Republish automated literature site
+
+'on':
+  workflow_run:
+    workflows: ["Daily Literature Update", "Build Six-Month Archive"]
+    types: [completed]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pages: write
+  actions: read
+
+concurrency:
+  group: push-dose-pages-refresh
+  cancel-in-progress: false
+
+jobs:
+  republish:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Request branch-based GitHub Pages rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # GITHUB_TOKEN commits do not automatically start a GitHub Pages
+          # branch-based build. This separate workflow requests one explicitly.
+          sleep 15
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds"
+      - name: Publication note
+        run: |
+          echo "Requested a Pages rebuild from main." >> "$GITHUB_STEP_SUMMARY"

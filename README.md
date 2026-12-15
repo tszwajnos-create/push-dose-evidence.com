@@ -123,3 +123,24 @@ Currently source-checked figures:
 - PMID 43170458, nebulized fentanyl randomized trial: 30-minute mean VNRS decreases of 3.11, 3.26, 4.15 for doses 2, 3, and 4 mcg/kg; between-group p=0.080. Source: https://pubmed.ncbi.nlm.nih.gov/43170458/
 
 All information was **source-checked by an AI assistant, not independently verified by a pharmacist**. The figures are visual reading aids rather than treatment recommendations. Effect estimates, confidence intervals, denominators and outcomes must not be invented. Run `python -m unittest -v test_visuals.py` before publishing new curated figures.
+
+
+## Six-month retrospective archive and study-design library
+
+The website publishes permanent date-specific HTML pages at `/issues/YYYY-MM-DD/`, a browsable calendar at `/archive/`, and a separate study-type catalog at `/browse/`. The catalog supports randomized controlled trials, meta-analyses, systematic reviews, case reports, cohort/observational research, guidelines and other publications. The main daily digest stays focused on acute medication treatment decisions, while **case reports are only in the broader searchable library**.
+
+`archive_pipeline.py` retrieves up to six calendar months of Europe PMC MEDLINE publication metadata using weekly query windows and cursor pagination (with explicitly documented limits). It assigns papers to dates by **first online publication date**, not the day the website first displayed them. Retroactive records are marked `retrospective_reconstruction` and are never represented as historically published issues. Dates without eligible papers are included with a clear empty-state notice; we do not invent papers to fill dates.
+
+`build_archive.py` reads `data/historical.json` and `reports.json`, produces an independently linked page for each day, and writes the compact `archive_index.json` and broader `catalog.json`. The daily workflow updates the newest issue pages without re-running six months of searches. The backfill workflow runs once on deployment of `archive_pipeline.py` (or on manual dispatch) and commits historical data, dated pages and catalog results.
+
+### Infographic and evidence limitations
+
+Every dated treatment paper gets a **visual evidence summary** showing study design, topic, original abstract excerpt and source links. If directly available in the indexed abstract, p values and confidence intervals are displayed **only as verbatim source quotations** so the reader can check which endpoint they actually describe. If validated numerical treatment comparisons are not available, the page explicitly says so rather than constructing fictional bars or confidence intervals. Two individually source-checked studies have richer comparison charts in `visuals.json`. Future figures require data-grounding review; AI-assisted extraction is **not independent pharmacist validation**.
+
+ClinicalTrials.gov records remain in the separate Next Dose section and are not evidence of treatment benefit.
+
+### Deploying generated pages
+
+GitHub's default `GITHUB_TOKEN` commits do not automatically trigger a branch-based GitHub Pages build. The companion `Republish automated literature site` workflow requests a Pages rebuild when the daily updater or six-month backfill completes. This requires Pages write permission. Check the Actions runs for any permission or deployment errors.
+
+Run offline tests: `python -m unittest -v test_archive.py`; regenerate local pages with `python build_archive.py` (the six-month historical data file is optional, so it initially creates pages only for existing live issues).

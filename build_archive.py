@@ -1,0 +1,358 @@
+"""Publish permanent issue pages, calendar index and study-design catalog.
+
+Works offline from reports.json + an optional downloaded data/historical.json.
+The output is plain GitHub Pages HTML. Numbers are displayed only as literal
+source excerpts or from individually source-checked visuals.json.
+"""
+from __future__ import annotations
+import datetime as dt
+import html
+import json
+import pathlib
+import re
+from collections import Counter, defaultdict
+
+ROOT = pathlib.Path(__file__).resolve().parent
+REPORTS = ROOT / "reports.json"
+HISTORICAL = ROOT / "data" / "historical.json"
+VISUALS = ROOT / "visuals.json"
+ISSUES_DIR = ROOT / "issues"
+ARCHIVE_DIR = ROOT / "archive"
+BROWSE_DIR = ROOT / "browse"
+STAMP = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z])")
+PVAL = re.compile(r"(?i)\bp\s*(?:=|<|>)\s*(?:\d+(?:\.\d+)?|\.\d+)")
+CI = re.compile(r"(?i)(?:95%\s*(?:confidence interval|CI)\s*[:=(]?|CI\s*95%\s*[:=(]?)[^.;\n]{0,100}")
+LABELS = (
+    "Randomized controlled trial", "Meta-analysis", "Systematic review",
+    "Case report", "Observational study", "Guideline / consensus",
+    "Clinical trial (other)", "Review (other)", "Other research"
+)
+
+
+def esc(value):
+    return html.escape(str(value if value is not None else ""), quote=True)
+
+
+def load(path, fallback):
+    return json.loads(path.read_text(encoding="utf8")) if path.exists() else fallback
+
+
+def link(a):
+    pmid = str(a.get("pmid") or "")
+    return "https://pubmed.ncbi.nlm.nih.gov/" + pmid + "/" if pmid.isdigit() else "https://europepmc.org/"
+
+
+def type_of(a):
+    if a.get("study_type") in LABELS:
+        return a["study_type"]
+    kind = str(a.get("design") or "").lower()
+    title = str(a.get("title") or "").lower()
+    if "case report" in kind or "case report" in title:
+        return "Case report"
+    if "randomized" in kind or "randomised" in kind:
+        return "Randomized controlled trial"
+    if "meta-analysis" in kind:
+        return "Meta-analysis"
+    if "systematic review" in kind:
+        return "Systematic review"
+    if "guideline" in kind or "consensus" in kind:
+        return "Guideline / consensus"
+    if "observational" in kind or "cohort" in kind:
+        return "Observational study"
+    if "trial" in kind:
+        return "Clinical trial (other)"
+    if "review" in kind:
+        return "Review (other)"
+    return "Other research"
+
+
+def source_statements(abstract):
+    """Quote intact nearby text. These are not interpreted as effect estimates."""
+    if not abstract:
+        return []
+    parts = SENTENCE.split(str(abstract))
+    hits = []
+    for sentence in parts:
+        sentence = sentence.strip()
+        if (PVAL.search(sentence) or CI.search(sentence)) and 25 <= len(sentence) <= 500:
+            hits.append(sentence)
+        if len(hits) >= 2:
+            break
+    return hits
+
+
+def abstract_excerpt(a, limit=500):
+    abstract = str(a.get("abstract") or "").strip()
+    if not abstract:
+        return "No indexed abstract was available. Review the original publication."
+    end = min(len(abstract), limit)
+    if len(abstract) > limit:
+        split = abstract.rfind(" ", 0, limit)
+        end = split if split > limit // 2 else limit
+    return abstract[:end] + ("…" if end < len(abstract) else "")
+
+
+def curated_figures(a, visuals):
+    featured = visuals.get(str(a.get("pmid", "")))
+    if not featured:
+        return ""
+    out = ['<div class="evidence-figure"><div class="figure-kicker">SOURCE-TRACED OUTCOMES · HUMAN VERIFICATION REQUIRED</div>']
+    if featured.get("key_finding"):
+        out.append('<p class="evidence-takeaway">' + esc(featured["key_finding"]) + '</p>')
+    for figure in featured.get("figures", []):
+        endpoint = "PRIMARY ENDPOINT" if figure.get("primary") else "SECONDARY ENDPOINT"
+        out.append('<div class="figure-section"><div class="figure-title">' + esc(figure.get("title")) +
+                   '<small>' + endpoint + '</small></div>')
+        if figure.get("type") == "finding":
+            out.append('<p>' + esc(figure.get("finding")) + '</p>')
+        if figure.get("type") == "bars":
+            groups = figure.get("groups", [])
+            vals = [float(g.get("value", 0)) for g in groups if isinstance(g.get("value"), (float, int))]
+            highest = max([1] + vals)
+            for g in groups:
+                val = float(g.get("value", 0))
+                if val < 0:
+                    continue
+                width = min(100, 100 * val / highest)
+                out.append('<div class="evidence-bar"><span>' + esc(g.get("label")) +
+                           '</span><div class="evidence-bar-track"><i style="width:' + f"{width:.2f}" +
+                           '%"></i></div><strong>' + esc(g.get("display")) + '</strong></div>')
+        if figure.get("p_value"):
+            out.append('<p class="figure-stat">Reported p = ' + esc(figure["p_value"]) + '</p>')
+        if figure.get("note"):
+            out.append('<p class="figure-note">' + esc(figure["note"]) + '</p>')
+        out.append('</div>')
+    src = str(featured.get("source_url") or "")
+    if src.startswith("https://"):
+        out.append('<a href="' + esc(src) + '" target="_blank" rel="noopener noreferrer">Original source for the figures ↗</a>')
+    out.append('</div>')
+    return "\n".join(out)
+
+
+def evidence_card(a, idx, visuals):
+    """Every card has a visible evidence profile; not every paper has a bar chart."""
+    num = str(idx).zfill(2)
+    title = esc(a.get("title", "Untitled study"))
+    extra = curated_figures(a, visuals)
+    p_statements = source_statements(a.get("abstract", "")) if not extra else []
+    evidence = extra or (
+        '<div class="source-statements"><strong>Statistics quoted from the indexed abstract</strong>' +
+        ''.join('<blockquote>' + esc(s) + '</blockquote>' for s in p_statements) +
+        '<small>Exact abstract excerpts, not independently interpreted outcome comparisons. Confirm what each statistic measures.</small></div>'
+        if p_statements else
+        '<div class="source-statements"><strong>Numerical outcome graphic unavailable</strong>'
+        '<p>No interpretable comparative effect and uncertainty estimate was verified from the indexed excerpt. '
+        'No values have been inferred or invented.</p></div>'
+    )
+    pdf = str(a.get("pdf_url") or "")
+    pdf_html = ('<a href="' + esc(pdf) + '" target="_blank" rel="noopener noreferrer">Publisher PDF ↗</a>'
+                if pdf.startswith("https://") else '')
+    return (
+        '<article class="archive-paper" id="pmid-' + esc(str(a.get("pmid") or "")) + '"><div class="paper-number">' + num +
+        '</div><div class="paper-content"><div class="paper-byline">' +
+        esc(type_of(a)) + ' · ' + esc(a.get("topic") or "Clinical pharmacotherapy") + '</div>' +
+        '<h2>' + title + '</h2><p class="paper-citation">' + esc(a.get("journal", "")) +
+        ' · First published ' + esc(a.get("date") or "date not available") + '</p>' +
+        '<div class="evidence-summary"><strong>Study overview from the indexed abstract</strong>'
+        '<p>' + esc(abstract_excerpt(a)) + '</p></div>' +
+        '<div class="evidence-profile"><div><small>STUDY DESIGN</small><strong>' +
+        esc(type_of(a)) + '</strong></div><div><small>CLINICAL AREA</small><strong>' +
+        esc(a.get("topic") or "Emergency pharmacotherapy") +
+        '</strong></div><div><small>EVIDENCE BASIS</small><strong>' +
+        ('Source-checked publication figures' if extra else 'Indexed abstract only') +
+        '</strong></div></div>' + evidence +
+        '<div class="paper-links"><a href="' + esc(link(a)) +
+        '" target="_blank" rel="noopener noreferrer">PubMed record ↗</a>' + pdf_html +
+        ('<a href="' + esc(a["full_text_url"]) + '" target="_blank" rel="noopener noreferrer">Open full text ↗</a>'
+         if str(a.get("full_text_url") or "").startswith("https://") else '') +
+        '</div></div></article>'
+    )
+
+
+def shell(title, body, prefix):
+    return (
+        '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<meta name="description" content="Emergency medicine pharmacotherapy archive and visual research summaries.">'
+        '<title>' + esc(title) + ' | Push Dose Evidence</title>'
+        '<link rel="stylesheet" href="' + prefix + 'styles.css">'
+        '<link rel="stylesheet" href="' + prefix + 'archive.css"></head><body>'
+        '<header class="archive-header"><div class="archive-shell"><a class="archive-brand" href="' +
+        prefix + '">✚ Push Dose Evidence</a><nav><a href="' + prefix + '">Latest issue</a>'
+        '<a href="' + prefix + 'archive/">Issue archive</a>'
+        '<a href="' + prefix + 'browse/">Study types</a></nav></div></header>'
+        '<main class="archive-shell">' + body + '</main>'
+        '<footer class="archive-footer"><div class="archive-shell">Automated literature discovery and AI-assisted evidence presentation. '
+        'Human verification required before clinical application. '
+        '<a href="' + prefix + '">Push Dose Evidence</a></div></footer></body></html>'
+    )
+
+
+def issue_page(r, visuals, previous, following):
+    date = str(r["date"])
+    historical = r.get("issue_type") == "retrospective_reconstruction"
+    papers = r.get("articles", [])
+    others = r.get("secondary_articles", [])
+    label = "RETROSPECTIVE RECONSTRUCTION" if historical else "PUBLISHED DAILY ISSUE"
+    nav = '<div class="issue-page-nav">' + (
+        '<a href="../' + previous + '/">← ' + esc(previous) + '</a>' if previous else '<span></span>'
+    ) + '<a href="../../archive/">Browse all dates</a>' + (
+        '<a href="../' + following + '/">' + esc(following) + ' →</a>' if following else '<span></span>'
+    ) + '</div>'
+    body = (
+        '<div class="archive-intro"><p class="kicker">' + label + '</p>'
+        '<h1>' + esc(date) + '</h1><p>' +
+        ('Articles grouped by their first indexed publication date. This edition was reconstructed later and was not actually published by the website on that date.'
+         if historical else 'Preserved daily literature selection as published by the site.') +
+        '</p><div class="issue-count">' + str(len(papers)) + ' selected treatment studies · ' +
+        str(len(others)) + ' additional papers</div></div>' + nav +
+        ('<div class="paper-list">' + '\n'.join(evidence_card(a, i, visuals) for i, a in enumerate(papers, 1)) + '</div>'
+         if papers else '<div class="empty-issue"><h2>No eligible studies selected</h2><p>'
+         'A blank date means our limited automated search did not select a treatment study; '
+         'it does not prove that no relevant research was published.</p></div>') +
+        ('<details class="archive-secondary"><summary>Other research selected (' + str(len(others)) +
+         ')</summary>' + '\n'.join('<p><a target="_blank" rel="noopener noreferrer" href="' +
+                                esc(link(a)) + '">' + esc(a.get("title")) + '</a></p>' for a in others) +
+         '</details>' if others else '') +
+        '<p class="archive-disclaimer">Statistics and graphics are source-traced by automated or AI-assisted extraction; '
+        'they have not been independently verified by a pharmacist. Abstract excerpts are not complete clinical appraisals. '
+        'No results are inferred when source data are missing.</p>' + nav
+    )
+    return shell(date, body, "../../")
+
+
+def catalog_record(article):
+    return {
+        "pmid": str(article.get("pmid") or ""),
+        "title": str(article.get("title") or ""),
+        "date": str(article.get("date") or ""),
+        "topic": str(article.get("topic") or ""),
+        "journal": str(article.get("journal") or ""),
+        "study_type": type_of(article),
+        "source_url": link(article),
+        "abstract": str(article.get("abstract") or "")[:450],
+    }
+
+
+def archive_home(index):
+    dates = index["issues"]
+    months = defaultdict(list)
+    for record in dates:
+        months[record["date"][:7]].append(record)
+    blocks = []
+    for month in sorted(months, reverse=True):
+        # Every calendar date is clickable even if no study met screening.
+        items = ''.join(
+            '<a class="calendar-day ' + ('has-papers' if x["articles"] else 'no-papers') +
+            '" href="../issues/' + x["date"] + '/" title="' +
+            esc(x["date"] + ": " + str(x["articles"]) + " treatment articles") + '">' +
+            esc(x["date"][8:]) + '<small>' + str(x["articles"]) + '</small></a>'
+            for x in sorted(months[month], key=lambda r:r["date"])
+        )
+        blocks.append('<section class="archive-month" id="month-' + month +
+                      '"><h2>' + esc(month) + '</h2><div class="calendar-days">' + items + '</div></section>')
+    body = (
+        '<div class="archive-intro"><p class="kicker">ISSUE ARCHIVE</p><h1>Browse by date</h1>'
+        '<p>Explore past emergency medicine pharmacotherapy reports. Dates reconstructed from the last six months '
+        'are clearly distinguished from editions genuinely published by this website.</p></div>'
+        '<div class="archive-picker"><label for="archive-date">Go to date</label>'
+        '<input type="date" id="archive-date" min="' + esc(index["oldest"]) + '" max="' +
+        esc(index["newest"]) + '"><button type="button" id="archive-open">Open issue</button>'
+        '<span id="archive-note" aria-live="polite"></span></div>'
+        '<div class="archive-months">' + "\n".join(blocks) + '</div>'
+        '<script src="../archive.js" defer></script>'
+    )
+    return shell("Issue archive", body, "../")
+
+
+def browse_home(catalog):
+    counts = Counter(x["study_type"] for x in catalog)
+    options = ''.join('<option value="' + esc(kind) + '">' + esc(kind) +
+                      ' (' + str(counts[kind]) + ')</option>' for kind in LABELS)
+    recent = sorted(catalog, key=lambda x:(x["date"],x["title"]), reverse=True)[:15]
+    fallback = ''.join('<article class="browse-item"><h2><a target="_blank" rel="noopener noreferrer" href="' +
+                       esc(x["source_url"]) + '">' + esc(x["title"]) + '</a></h2><p>' +
+                       esc(x["date"]) + ' · ' + esc(x["study_type"]) + ' · ' +
+                       esc(x["journal"]) + '</p></article>' for x in recent)
+    body = (
+        '<div class="archive-intro"><p class="kicker">STUDY-TYPE LIBRARY</p><h1>Browse the literature</h1>'
+        '<p>Search across randomized trials, meta-analyses, systematic reviews, case reports, '
+        'observational studies and guidelines. This broader library is separate from the curated daily treatment digest.</p></div>'
+        '<form class="browse-filters" id="browse-form">'
+        '<label>Study type<select id="study-type"><option value="">All study types</option>' + options +
+        '</select></label><label>Clinical topic<select id="study-topic"><option value="">All topics</option></select></label>'
+        '<label>Search title or medication<input type="search" id="study-search" placeholder="e.g. ketamine, magnesium"></label>'
+        '<label>From<input type="date" id="study-from"></label><label>To<input type="date" id="study-to"></label>'
+        '<button type="reset" id="study-reset">Reset</button></form>'
+        '<p id="study-result-count" class="archive-stat">Showing recent examples; loading searchable index…</p>'
+        '<div id="study-results" class="browse-results">' + fallback + '</div>'
+        '<button type="button" id="study-more" class="archive-load-more" hidden>Load more results</button>'
+        '<p class="archive-disclaimer">Search results reflect a selective, limited MEDLINE retrieval, '
+        'not an exhaustive systematic search. Case reports appear here for reference, not as comparative treatment evidence.</p>'
+        '<script src="../browse.js" defer></script>'
+    )
+    return shell("Search by study design", body, "../")
+
+
+def build():
+    reports = load(REPORTS, {"reports":[]}).get("reports", [])
+    historical = load(HISTORICAL, {"days":[], "catalog":[]})
+    visuals = load(VISUALS, {"articles":{}}).get("articles", {})
+    bydate = {x["date"]:x for x in historical.get("days", []) if STAMP.fullmatch(x.get("date", ""))}
+    # Real published issues take precedence over retrospective reconstructions.
+    bydate.update({x["date"]:x for x in reports if STAMP.fullmatch(x.get("date", ""))})
+    all_dates = sorted(bydate)
+    if not all_dates:
+        raise ValueError("No dated issues available")
+    ISSUES_DIR.mkdir(exist_ok=True)
+    ARCHIVE_DIR.mkdir(exist_ok=True)
+    BROWSE_DIR.mkdir(exist_ok=True)
+
+    index = {
+        "oldest": all_dates[0], "newest": all_dates[-1],
+        "coverage": historical.get("search_note", "Live daily issues only; historical backfill is pending."),
+        "backfilled": bool(historical.get("days")),
+        "issues": [
+            {"date":date, "articles":len(bydate[date].get("articles", [])),
+             "other":len(bydate[date].get("secondary_articles", [])),
+             "reconstructed":bydate[date].get("issue_type") == "retrospective_reconstruction"}
+            for date in reversed(all_dates)
+        ],
+    }
+    (ROOT/"archive_index.json").write_text(
+        json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
+    archive_html = archive_home(index)
+    (ARCHIVE_DIR/"index.html").write_text(archive_html, encoding="utf8")
+
+    for n, date in enumerate(all_dates):
+        target = ISSUES_DIR / date
+        target.mkdir(exist_ok=True)
+        before = all_dates[n-1] if n else None
+        after = all_dates[n+1] if n+1 < len(all_dates) else None
+        html_page = issue_page(bydate[date], visuals, before, after)
+        output = target / "index.html"
+        if not output.exists() or output.read_text(encoding="utf8") != html_page:
+            output.write_text(html_page, encoding="utf8")
+
+    studies = {}
+    # Discoverable records include case reports even though the daily digest
+    # excludes them from recommendations.
+    for a in historical.get("catalog", []):
+        if str(a.get("pmid") or "").isdigit():
+            studies[str(a["pmid"])] = catalog_record(a)
+    for report in reports:
+        for a in report.get("articles", []) + report.get("secondary_articles", []):
+            if str(a.get("pmid") or "").isdigit():
+                studies[str(a["pmid"])] = catalog_record(a)
+    catalog = sorted(studies.values(), key=lambda a:(a["date"],a["title"]), reverse=True)
+    (ROOT/"catalog.json").write_text(
+        json.dumps({"updated_on":all_dates[-1], "studies":catalog,
+                    "source":"Selective, non-exhaustive Europe PMC MEDLINE research index"},
+                   ensure_ascii=False, separators=(",", ":")), encoding="utf8")
+    (BROWSE_DIR/"index.html").write_text(browse_home(catalog), encoding="utf8")
+    print(f"Generated {len(all_dates)} permanent date pages and {len(catalog)} searchable studies.")
+
+
+if __name__ == "__main__":
+    build()

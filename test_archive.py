@@ -1,0 +1,76 @@
+"""Offline checks for six-month archive accuracy and date navigation."""
+import datetime as dt
+import unittest
+import archive_pipeline as pipeline
+import build_archive as pages
+
+
+def paper(title, pmid, kinds, date="2026-08-10", abstract=""):
+    return {
+        "title": title,
+        "pmid": pmid,
+        "doi": "10.1000/" + pmid,
+        "journalTitle": "Journal of Emergency Pharmacy",
+        "firstPublicationDate": date,
+        "abstractText": abstract,
+        "pubTypeList": {"pubType": kinds},
+    }
+
+
+class HistoricalArchiveTests(unittest.TestCase):
+    def test_exact_six_calendar_months(self):
+        self.assertEqual(pipeline.shift_months(dt.date(2026, 12, 15), -6), dt.date(2026, 6, 15))
+        self.assertEqual(pipeline.shift_months(dt.date(2026, 8, 31), -6), dt.date(2026, 2, 28))
+
+    def test_case_reports_are_browsable_but_not_treatment_recommendations(self):
+        record = paper("Ketamine for acute agitation in the emergency department: a case report",
+                       "12345678", ["Case Reports"])
+        self.assertEqual(pipeline.study_type(record), "Case report")
+        entry = pipeline.catalog_entry(record)
+        self.assertIsNotNone(entry)
+        self.assertEqual(entry["study_type"], "Case report")
+        self.assertIsNone(pipeline.update.score_article(record))
+
+    def test_dates_are_never_invented(self):
+        record = paper("Ketamine versus etomidate in emergency intubation: randomized trial",
+                       "12345679", ["Randomized Controlled Trial"], date="2026-08")
+        self.assertIsNone(pipeline.publication_day(record))
+
+    def test_historic_daily_issue_is_constructed_from_actual_date(self):
+        records = [
+            paper("Ketamine versus etomidate in emergency intubation: randomized trial",
+                  "12345679", ["Randomized Controlled Trial"],
+                  abstract="Both treatments were compared in emergency intubation."),
+            paper("Magnesium for acute migraine in emergency department: a randomized trial",
+                  "12345680", ["Randomized Controlled Trial"]),
+            paper("Ketamine for acute agitation in the emergency department: a case report",
+                  "12345681", ["Case Reports"]),
+        ]
+        result = pipeline.select(records, dt.date(2026,8,10), dt.date(2026,8,11))
+        self.assertEqual(len(result["days"]),2)
+        self.assertEqual(result["days"][0]["issue_type"], "retrospective_reconstruction")
+        self.assertTrue(all(a["date"] == "2026-08-10" for a in result["days"][0]["articles"]))
+        self.assertIn("Case report", {a["study_type"] for a in result["catalog"]})
+
+    def test_no_fabricated_p_values_or_ci(self):
+        article = {"title":"Acute resuscitation medication trial",
+                   "abstract":"A clinical trial was conducted without numerical results.",
+                   "pmid":"12345671","design":"Randomized trial","topic":"Resuscitation"}
+        doc = pages.evidence_card(article, 1, {})
+        self.assertIn("Numerical outcome graphic unavailable",doc)
+        self.assertNotIn("p = 0.",doc)
+        article["abstract"] = "The primary endpoint was compared. Relative risk 0.82 (95% CI 0.70 to 0.95), p = 0.012."
+        doc = pages.evidence_card(article, 1,{})
+        self.assertIn("p = 0.012",doc)
+        self.assertIn("95% CI 0.70 to 0.95",doc)
+
+    def test_page_has_bookmarkable_issue_links(self):
+        page=pages.issue_page({"date":"2026-08-10","articles":[],"secondary_articles":[],
+                               "issue_type":"retrospective_reconstruction"}, {}, "2026-08-09", "2026-08-11")
+        self.assertIn("../2026-08-09/",page)
+        self.assertIn("../2026-08-11/",page)
+        self.assertIn("reconstructed later",page)
+
+
+if __name__ == "__main__":
+    unittest.main()
