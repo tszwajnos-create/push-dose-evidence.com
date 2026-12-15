@@ -149,7 +149,7 @@ def evidence_card(a, idx, visuals):
     pdf_html = ('<a href="' + esc(pdf) + '" target="_blank" rel="noopener noreferrer">Publisher PDF ↗</a>'
                 if pdf.startswith("https://") else '')
     return (
-        '<article class="archive-paper"><div class="paper-number">' + num +
+        '<article class="archive-paper" id="pmid-' + esc(str(a.get("pmid") or "")) + '"><div class="paper-number">' + num +
         '</div><div class="paper-content"><div class="paper-byline">' +
         esc(type_of(a)) + ' · ' + esc(a.get("topic") or "Clinical pharmacotherapy") + '</div>' +
         '<h2>' + title + '</h2><p class="paper-citation">' + esc(a.get("journal", "")) +
