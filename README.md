@@ -159,3 +159,8 @@ The optional extended journal-club drafts remain **disabled until an `OPENAI_API
 An editorial standards and corrections page is at `/editorial/`. It clarifies retrospective date provenance, sourcing, the difference between source extraction and clinical judgment, and a public corrections pathway.
 
 Run `python -m unittest -v test_evidence_briefs.py` for provenance tests. It checks exact text-derived CI intervals, rejects inverted/mismatched ratios, tests missing outcome handling and prevents unsafe text rendering.
+
+
+## Daily issue visual evidence miniatures
+
+The dated archive builder writes `briefs.json` for all selected articles in the stored live reports. The daily homepage loads this lightweight summary and displays a source-quoted result or a published OR/RR/HR plus its 95% CI immediately in the article card. Source-extracted values are not labeled as primary outcomes or treatment recommendations unless independently confirmed. The two manually source-checked figures in `visuals.json` take precedence over automatic extracts. `briefs.json` is regenerated and committed by the daily workflow together with permanent archive pages. If unavailable, ordinary indexed-abstract snippets remain as fallback.
