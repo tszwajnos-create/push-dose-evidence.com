@@ -2,6 +2,12 @@ name: Daily Literature Update
 
 'on':
   workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths:
+      - 'update.py'
+      - 'test_update.py'
+      - '.github/workflows/daily.yml'
   schedule:
     # 07:00 CST / 08:00 CDT. GitHub cron uses UTC and can be delayed.
     - cron: '0 13 * * *'
