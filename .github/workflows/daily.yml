@@ -3,25 +3,52 @@ name: Daily Literature Update
 'on':
   workflow_dispatch: {}
   schedule:
+    # 07:00 CST / 08:00 CDT. GitHub cron uses UTC and can be delayed.
     - cron: '0 13 * * *'
 
 permissions:
   contents: write
 
+concurrency:
+  group: push-dose-daily
+  cancel-in-progress: false
+
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: true
 
-      - name: Update literature
-        run: python3 update.py
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
 
-      - name: Save updated articles
+      - name: Validate screening logic
+        run: python -m unittest -v test_update.py
+
+      - name: Retrieve and screen literature
+        run: python update.py
+
+      - name: Check generated JSON
+        run: python -m json.tool reports.json > /dev/null
+
+      - name: Publish new daily report to repository
         run: |
           git config user.name "Literature Bot"
           git config user.email "bot@users.noreply.github.com"
           git add reports.json
-          git diff --cached --quiet || git commit -m "Daily literature update"
-          git push
+          if git diff --cached --quiet; then
+            echo "No changes to publish."
+          else
+            git commit -m "Daily literature update"
+            git push
+          fi
+
+      - name: Publication note
+        run: |
+          echo "The report commit updates GitHub data. GitHub Pages deployment must be confirmed independently." >> "$GITHUB_STEP_SUMMARY"
