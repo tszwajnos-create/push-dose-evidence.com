@@ -45,7 +45,7 @@ jobs:
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           PDE_AI_MODEL: ${{ vars.PDE_AI_MODEL || 'gpt-4.1-mini' }}
-          PDE_AI_MAX_ARTICLES: '3'
+          PDE_AI_MAX_ARTICLES: '8'
         run: python generate_reviews.py
 
       - name: Check generated JSON
