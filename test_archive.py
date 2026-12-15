@@ -22,6 +22,15 @@ class HistoricalArchiveTests(unittest.TestCase):
         self.assertEqual(pipeline.shift_months(dt.date(2026, 12, 15), -6), dt.date(2026, 6, 15))
         self.assertEqual(pipeline.shift_months(dt.date(2026, 8, 31), -6), dt.date(2026, 2, 28))
 
+    def test_retrieval_windows_cover_six_months_without_gaps(self):
+        start, end = dt.date(2026, 6, 15), dt.date(2026, 12, 14)
+        windows = list(pipeline.weeks(start, end))
+        self.assertEqual(windows[0][0], start)
+        self.assertEqual(windows[-1][1], end)
+        self.assertLessEqual(len(windows), 15)
+        for previous, current in zip(windows, windows[1:]):
+            self.assertEqual(previous[1] + dt.timedelta(days=1), current[0])
+
     def test_case_reports_are_browsable_but_not_treatment_recommendations(self):
         record = paper("Ketamine for acute agitation in the emergency department: a case report",
                        "12345678", ["Case Reports"])
