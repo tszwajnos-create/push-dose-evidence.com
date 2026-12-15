@@ -18,9 +18,9 @@ jobs:
         with:
           python-version: '3.12'
       - name: Validate Python
-        run: python -m py_compile update.py test_update.py generate_reviews.py test_reviews.py update_trials.py test_trials.py test_visuals.py test_static.py archive_pipeline.py build_archive.py test_archive.py
+        run: python -m py_compile update.py test_update.py generate_reviews.py test_reviews.py update_trials.py test_trials.py test_visuals.py test_static.py archive_pipeline.py build_archive.py test_archive.py evidence_briefs.py enrich_abstracts.py test_evidence_briefs.py
       - name: Run screening tests
-        run: python -m unittest -v test_update.py test_reviews.py test_trials.py test_visuals.py test_static.py test_archive.py
+        run: python -m unittest -v test_update.py test_reviews.py test_trials.py test_visuals.py test_static.py test_archive.py test_evidence_briefs.py
       - name: Generate static archive and study-type pages
         run: python build_archive.py
       - name: Validate browser JavaScript
@@ -37,6 +37,9 @@ jobs:
           test -s app.js
           test -s archive/index.html
           test -s browse/index.html
+          test -s editorial/index.html
+          grep -q 'journal-club-brief' issues/2026-12-14/index.html
+          grep -q 'Not pharmacist verified' issues/2026-12-14/index.html
           test -s issues/2026-12-14/index.html
           python -m json.tool reports.json > /dev/null
           python -m json.tool visuals.json > /dev/null
