@@ -33,7 +33,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -91,7 +91,10 @@ jobs:
             echo "No changes to publish."
           else
             git commit -m "Daily literature update"
-            git push
+            # Reconcile source/code changes that arrived while searches ran.
+            git fetch origin main
+            git -c rebase.autoStash=true rebase -X theirs origin/main
+            git push origin HEAD:main
           fi
 
       - name: Publication note
