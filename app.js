@@ -191,7 +191,7 @@ function renderFeatured(report) {
     publishedFigure(featured, { compact: true }) +
     '<div class="feature-actions">' +
     (link ? '<a class="primary-link" href="' + htmlEscape(link) + '" target="_blank" rel="noopener noreferrer">Read the study ↗</a>' : "") +
-    '<a class="secondary-link" href="#archive">Browse today's papers ↓</a></div>';
+    '<a class="secondary-link" href="#archive">Browse the reading list ↓</a></div>';
 }
 function renderTopics(articles) {
   const counts = {};
