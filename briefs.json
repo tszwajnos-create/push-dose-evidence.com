@@ -1,0 +1,149 @@
+{
+  "basis": "Indexed MEDLINE abstracts; automated quotes, not clinical appraisals",
+  "briefs": {
+    "43149506": {
+      "title": "Clinical Pharmacist-Led PADIS-Guided Analgesia, Sedation, and Delirium Management Is Associated With Fewer Opioid-Related Adverse Events in a Resource-Limited Intensive Care Unit: A Prospective Sequential Controlled Study.",
+      "basis": "Indexed abstract",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/43149506/",
+      "statistical_quotes": [
+        "Results At least one opioid-related adverse event occurred in 30.4% of control and 10.7% of intervention patients (p = 0.018); the association persisted after adjustment for illness severity (odds ratio 0.28, 95% confidence interval [CI] 0.10-0.77).",
+        "Delirium occurred in 51.8% and 26.8%, respectively (p = 0.011)."
+      ],
+      "result_quotes": [
+        "The primary outcome was at least one opioid-related adverse event.",
+        "Cumulative opioid exposure did not differ, but all intervention patients received a non-opioid analgesic versus 73.2% of controls (p Conclusion Introducing a clinical pharmacist making PADIS-guided recommendations was associated with fewer opioid-related adverse events and less delirium, and with shorter ventilation and ICU stay.",
+        "These changes accompanied greater non-opioid analgesic use and lower benzodiazepine exposure, not a reduction in opioid dose."
+      ],
+      "ratio_intervals": [],
+      "review_status": "Automated source excerpt; not a clinical appraisal",
+      "human_verified": false
+    },
+    "43151981": {
+      "title": "Clinical Characteristics, Antimicrobial Susceptibility Profiles, and Outcomes of Neonatal <i>Acinetobacter johnsonii</i> Sepsis: A Retrospective Case Series.",
+      "basis": "Indexed abstract",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/43151981/",
+      "statistical_quotes": [],
+      "result_quotes": [],
+      "ratio_intervals": [],
+      "review_status": "Automated source excerpt; not a clinical appraisal",
+      "human_verified": false
+    },
+    "43165098": {
+      "title": "Ketamine in Status Epilepticus: From Rescue Therapy to Early Combination Treatment.",
+      "basis": "Indexed abstract",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/43165098/",
+      "statistical_quotes": [],
+      "result_quotes": [
+        "The randomized Ket-Mid trial showed improved early clinical seizure control with ketamine-midazolam versus midazolam alone in treatment-naïve children with prolonged generalized convulsive SE.",
+        "Prospective trials should evaluate earlier ketamine-based combination therapy in patients at high risk of refractoriness, particularly those with prolonged SE or acute-primary CNS etiologies."
+      ],
+      "ratio_intervals": [],
+      "review_status": "Automated source excerpt; not a clinical appraisal",
+      "human_verified": false
+    },
+    "43167635": {
+      "title": "Head-to-head comparison of routinely ordered inflammatory markers, interleukin-6 and lactate for 28-day mortality in high-acuity ICU sepsis: a predominantly vasopressor-treated cohort.",
+      "basis": "Indexed abstract",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/43167635/",
+      "statistical_quotes": [
+        "Using first values, CRP (AUC 0.504, 95% CI 0.439 to 0.567) and PCT (0.549, 0.486 to 0.614) discriminated at or near chance.",
+        "NLR had a below-chance point estimate (0.438, 0.371 to 0.501), but its 95% CI included 0.50.",
+        "Adding first IL-6 and lactate to the partially window-aligned clinical model increased AUC from 0.782 to 0.808 (likelihood-ratio p = 0.0004; DeLong p = 0.057)."
+      ],
+      "result_quotes": [
+        "We compared their discrimination of 28-day mortality with interleukin-6 (IL-6) and lactate in the same patients.",
+        "Discrimination was compared by area under the receiver-operating-characteristic curve (AUC; DeLong test) overall, within severity strata and by admission source.",
+        "Results 28-day mortality was 52.6%."
+      ],
+      "ratio_intervals": [],
+      "review_status": "Automated source excerpt; not a clinical appraisal",
+      "human_verified": false
+    },
+    "43167898": {
+      "title": "Thiamine as adjunct therapy in diabetic ketoacidosis (DKAT): a double-blind, randomized, placebo-controlled trial.",
+      "basis": "Indexed abstract",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/43167898/",
+      "statistical_quotes": [
+        "There was no significant difference in serial bicarbonate levels over 24 h between the two groups (p = 0.343).",
+        "ICU length of stay was significantly lower in the thiamine group with a median of 1.2 (interquartile range [IQR], 0.9-1.7) vs. 1.5 (IQR, 1.0-2.1) days; adjusted geometric mean difference, 0.7 (95% CI, 0.5-0.9), p = 0.008."
+      ],
+      "result_quotes": [
+        "The primary outcome was the change in bicarbonate level over 24 h.",
+        "The primary outcome was analyzed using a linear mixed-effects model.",
+        "There was no significant difference in serial bicarbonate levels over 24 h between the two groups (p = 0.343)."
+      ],
+      "ratio_intervals": [],
+      "review_status": "Automated source excerpt; not a clinical appraisal",
+      "human_verified": false
+    },
+    "43167986": {
+      "title": "Hemodynamic Effects of Ketamine vs Etomidate During Tracheal Intubation of Critically Ill Adults.",
+      "basis": "Indexed abstract",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/43167986/",
+      "statistical_quotes": [],
+      "result_quotes": [
+        "Rationale The Randomized Trial of Sedative Choice for Intubation (RSI) found that ketamine increased cardiovascular collapse-a composite of hypotension, vasopressor receipt, or cardiac arrest-during emergency tracheal intubation compared with etomidate.",
+        "Whether this difference reflects greater hypotension rather than vasopressor administration alone, varies according to patients' baseline hemodynamic characteristics, or can be mitigated by lower ketamine doses is unknown.",
+        "Objectives To compare the hemodynamic effects of ketamine versus etomidate during emergency tracheal intubation and evaluate whether baseline patient characteristics or induction medication dose modify these effects."
+      ],
+      "ratio_intervals": [],
+      "review_status": "Automated source excerpt; not a clinical appraisal",
+      "human_verified": false
+    },
+    "43168464": {
+      "title": "Safety and efficacy of acute reperfusion therapies in patients with acute ischemic stroke pretreated with oral anticoagulants.",
+      "basis": "Indexed abstract",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/43168464/",
+      "statistical_quotes": [],
+      "result_quotes": [
+        "New studies of tenecteplase versus alteplase yield conflicting signals."
+      ],
+      "ratio_intervals": [],
+      "review_status": "Automated source excerpt; not a clinical appraisal",
+      "human_verified": false
+    },
+    "43170458": {
+      "title": "Nebulized Fentanyl for Acute Musculoskeletal Pain in Older Emergency Department Patients: A Randomized, Triple-Blind, Three-Dose Comparison Trial.",
+      "basis": "Indexed abstract",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/43170458/",
+      "statistical_quotes": [
+        "Mean (SD) change in VNRS at 30 min was -3.11 (±1.81), -3.26 (±2.21), and -4.15 (±2.21) in the 2, 3, and 4 μg/kg groups, respectively (p = 0.080)."
+      ],
+      "result_quotes": [
+        "We compared the analgesic efficacy and safety of nebulized fentanyl at 2, 3, and 4 μg/kg in older ED patients with acute traumatic musculoskeletal pain.",
+        "The primary outcome was change in VNRS from baseline to 30 min.",
+        "Mean (SD) change in VNRS at 30 min was -3.11 (±1.81), -3.26 (±2.21), and -4.15 (±2.21) in the 2, 3, and 4 μg/kg groups, respectively (p = 0.080)."
+      ],
+      "ratio_intervals": [],
+      "review_status": "Automated source excerpt; not a clinical appraisal",
+      "human_verified": false
+    },
+    "43175213": {
+      "title": "Association Between Metabolic Score for Insulin Resistance and Sepsis-Associated Acute Kidney Injury.",
+      "basis": "Indexed abstract",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/43175213/",
+      "statistical_quotes": [],
+      "result_quotes": [
+        "Background: Sepsis-associated acute kidney injury (SA-AKI) is a serious complication with high morbidity and mortality.",
+        "This study aimed to investigate the association between the Metabolic Score for Insulin Resistance (METS-IR) and the risk of SA-AKI, and to evaluate its predictive performance.",
+        "The predictive performance of METS-IR was compared with that of the triglyceride-glucose (TyG) index and the triglycerides (TG)/high-density lipoprotein cholesterol ratio (TG/HDL-C) using receiver operating characteristic (ROC) analysis."
+      ],
+      "ratio_intervals": [],
+      "review_status": "Automated source excerpt; not a clinical appraisal",
+      "human_verified": false
+    },
+    "43182136": {
+      "title": "Can optimized beta-lactam dosing prevent gram-negative antimicrobial resistance in critically ill patients?",
+      "basis": "Indexed abstract",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/43182136/",
+      "statistical_quotes": [],
+      "result_quotes": [
+        "Introduction Beta-lactam antimicrobial resistance (AMR) increases morbidity and mortality in critically ill patients.",
+        "Expert opinion Standard fixed dosing methods may result in subtherapeutic or potentially toxic exposures."
+      ],
+      "ratio_intervals": [],
+      "review_status": "Automated source excerpt; not a clinical appraisal",
+      "human_verified": false
+    }
+  }
+}
