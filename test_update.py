@@ -63,6 +63,7 @@ class ScreeningTests(unittest.TestCase):
         original = {
             "reports": [{
                 "date": "2026-12-14",
+                "screening_version": 2,
                 "articles": [{
                     "pmid": "999",
                     "doi": "",
@@ -88,6 +89,30 @@ class ScreeningTests(unittest.TestCase):
             self.assertEqual(len(current["reports"][0]["articles"]), 1)
         finally:
             update.search_europe_pmc = previous
+
+
+    def test_outpatient_adherence_study_excluded(self):
+        a = update.score_article(record(
+            "Medication adherence after stroke in emergency care: post-stroke follow-up",
+            "Patients received medication adherence counseling during community follow-up."
+        ))
+        self.assertIsNone(a)
+
+    def test_direct_pdf_url_from_metadata(self):
+        a = record(
+            "Thiamine treatment in emergency diabetic ketoacidosis: randomized trial",
+            "Patients with DKA in emergency care received thiamine.",
+            ["Randomized Controlled Trial"],
+        )
+        a["pmcid"] = "PMC12345678"
+        a["isOpenAccess"] = "Y"
+        a["fullTextUrlList"] = {"fullTextUrl": [
+            {"documentStyle": "pdf", "url": "https://publisher.example.org/paper.pdf"}
+        ]}
+        x = update.score_article(a)
+        self.assertIsNotNone(x)
+        self.assertEqual(x["pdf_url"], "https://publisher.example.org/paper.pdf")
+        self.assertEqual(x["full_text_url"], "https://europepmc.org/articles/PMC12345678")
 
     def test_all_search_failures_do_not_overwrite(self):
         original = {"reports": []}
