@@ -21,8 +21,8 @@ import update
 ROOT = pathlib.Path(__file__).resolve().parent
 DEST = ROOT / "data" / "historical.json"
 TZ = ZoneInfo("America/Chicago")
-MAX_PAGES = 4
-PAGE_SIZE = 500
+MAX_PAGES = 1
+PAGE_SIZE = 300
 PER_DAY = 6
 OTHER_PER_DAY = 4
 CATALOG_PER_DAY = 45
@@ -52,7 +52,7 @@ def shift_months(date: dt.date, months: int) -> dt.date:
 def weeks(start: dt.date, end: dt.date):
     current = start
     while current <= end:
-        stop = min(current + dt.timedelta(days=6), end)
+        stop = min(current + dt.timedelta(days=13), end)
         yield current, stop
         current = stop + dt.timedelta(days=1)
 
@@ -75,17 +75,19 @@ def query_week(start: dt.date, end: dt.date) -> tuple[list[dict], bool]:
             "https://www.ebi.ac.uk/europepmc/webservices/rest/search?" + params,
             headers={"User-Agent": "PushDoseEvidence-historical-archive/1.0"},
         )
-        for attempt in range(3):
+        for attempt in range(2):
             try:
-                with urllib.request.urlopen(req, timeout=100) as resp:
+                with urllib.request.urlopen(req, timeout=30) as resp:
                     response = json.load(resp)
                 break
             except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError):
-                if attempt == 2:
+                if attempt == 1:
                     raise
-                time.sleep(2 * (attempt + 1))
+                time.sleep(1.2 * (attempt + 1))
         rows = response.get("resultList", {}).get("result", [])
         all_rows.extend(rows)
+        if int(response.get("hitCount") or 0) > len(all_rows):
+            limited = True
         nextcursor = response.get("nextCursorMark")
         if not nextcursor or nextcursor in seen_cursors or nextcursor == cursor or len(rows) < PAGE_SIZE:
             break
@@ -217,12 +219,14 @@ def build(today: dt.date) -> dict:
     if len(errors) == len(list(weeks(start, end))):
         raise RuntimeError("Every historical query failed: not overwriting archive.")
     selected = select(all_results, start, end)
+    if not selected['catalog'] and not any(day['articles'] for day in selected['days']):
+        raise RuntimeError('No clinical studies were retrieved; preserving current archive.')
     return {
         "start": str(start),
         "end": str(end),
         "generated_on": str(today),
         "source": "Europe PMC / MEDLINE first-publication date",
-        "search_note": "Six-calendar-month retrospective reconstruction. Limited to up to 2,000 core records per week, from a broad clinical/pharmacotherapy query. Search is NOT exhaustive.",
+        "search_note": "Six-calendar-month retrospective reconstruction. At most 300 detailed MEDLINE records per 14-day interval, ranked by Europe PMC relevance. Capped and failed intervals are reported; this is NOT an exhaustive literature search.",
         "failed_weeks": errors,
         "capped_weeks": limited_weeks,
         "total_rows": len(all_results),
