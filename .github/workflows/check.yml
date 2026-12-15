@@ -18,11 +18,14 @@ jobs:
         with:
           python-version: '3.12'
       - name: Validate Python
-        run: python -m py_compile update.py test_update.py generate_reviews.py test_reviews.py update_trials.py test_trials.py test_visuals.py test_static.py
+        run: python -m py_compile update.py test_update.py generate_reviews.py test_reviews.py update_trials.py test_trials.py test_visuals.py test_static.py archive_pipeline.py build_archive.py test_archive.py
       - name: Run screening tests
         run: python -m unittest -v test_update.py test_reviews.py test_trials.py test_visuals.py test_static.py
       - name: Validate browser JavaScript
-        run: node --check app.js
+        run: |
+          node --check app.js
+          node --check archive.js
+          node --check browse.js
       - name: Test browser startup with actual report
         run: node test_browser.cjs
       - name: Check website assets
@@ -30,5 +33,10 @@ jobs:
           test -s index.html
           test -s styles.css
           test -s app.js
+          test -s archive/index.html
+          test -s browse/index.html
+          test -s issues/2026-12-14/index.html
           python -m json.tool reports.json > /dev/null
           python -m json.tool visuals.json > /dev/null
+          python -m json.tool archive_index.json > /dev/null
+          python -m json.tool catalog.json > /dev/null
