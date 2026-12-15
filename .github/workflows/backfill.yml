@@ -48,5 +48,10 @@ jobs:
             echo "Archive already current."
           else
             git commit -m "Backfill six months of reconstructed EM pharmacotherapy issues"
-            git push
+            # The site may change while retrospective queries run.
+            # Rebase onto newest published main; keep the regenerated issue
+            # files if there is a collision with seeded placeholder pages.
+            git fetch origin main
+            git -c rebase.autoStash=true rebase -X theirs origin/main
+            git push origin HEAD:main
           fi
