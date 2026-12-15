@@ -20,7 +20,9 @@ jobs:
       - name: Validate Python
         run: python -m py_compile update.py test_update.py generate_reviews.py test_reviews.py update_trials.py test_trials.py test_visuals.py test_static.py archive_pipeline.py build_archive.py test_archive.py
       - name: Run screening tests
-        run: python -m unittest -v test_update.py test_reviews.py test_trials.py test_visuals.py test_static.py
+        run: python -m unittest -v test_update.py test_reviews.py test_trials.py test_visuals.py test_static.py test_archive.py
+      - name: Generate static archive and study-type pages
+        run: python build_archive.py
       - name: Validate browser JavaScript
         run: |
           node --check app.js
