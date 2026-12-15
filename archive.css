@@ -89,3 +89,46 @@ body.dark .evidence-bar-track{background:#315c58}
 @media(max-width:950px){.browse-filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:660px){.archive-shell{width:calc(100% - 26px)}.archive-header .archive-shell{flex-direction:column;align-items:flex-start;gap:12px}.archive-header nav{gap:15px}.archive-paper{grid-template-columns:1fr;padding:18px}.paper-number{font-size:13px}.archive-paper h2{font-size:20px}.evidence-profile{grid-template-columns:1fr 1fr}.evidence-bar{grid-template-columns:72px 1fr 80px}.archive-picker{padding:13px}.archive-month{padding:13px}.calendar-days{gap:4px}.calendar-day{min-height:48px;font-size:12px;padding:6px}.browse-filters{grid-template-columns:1fr 1fr}.browse-filters label:nth-child(3){grid-column:1 / -1}.figure-title{display:block}.figure-title small{display:block}}
 @media print{.archive-header nav,.archive-picker,.issue-page-nav,.archive-footer,.browse-filters,.archive-load-more{display:none!important}.archive-paper{page-break-inside:avoid}.evidence-bar-track i{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+
+/* Source-quoted journal club worksheets and confidence interval visual abstracts */
+.jc-expander{border:1px solid var(--line);background:var(--paper);border-radius:5px;margin:19px 0 4px}
+.jc-expander>summary{cursor:pointer;padding:16px 18px;font-size:13px;font-weight:750;color:var(--teal);list-style-position:inside}
+.jc-expander[open]>summary{border-bottom:1px solid var(--line)}
+.journal-club-brief{padding:18px 20px 23px}
+.jc-head{display:flex;align-items:start;justify-content:space-between;gap:12px}
+.jc-head h3{font:500 22px/1.35 Georgia,"Times New Roman",serif;color:var(--ink);margin:6px 0 12px}
+.jc-status{background:#f0f3f4;border:1px solid #dce6e8;color:#42616a;font-size:10px;font-weight:650;border-radius:3px;padding:5px 8px;white-space:nowrap}
+.jc-question{font-size:13px;line-height:1.6;color:var(--ink)}
+.jc-basis{font-size:12px;line-height:1.6;color:var(--muted)}
+.jc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:16px 0}
+.jc-field{border:1px solid var(--line);background:var(--paper);padding:14px 16px;border-radius:4px}
+.jc-field h4{font-size:12px;color:var(--ink);margin:0 0 7px}
+.jc-field blockquote{font-size:12px;line-height:1.68;border-left:3px solid #a2cfc6;margin:9px 0 0;padding:7px 0 7px 11px;color:var(--ink)}
+.jc-unavailable{font-size:12px;line-height:1.6;color:var(--muted);margin:0}
+.jc-outcomes-head{font-size:14px;margin:24px 0 12px}
+.jc-ci{padding:16px 20px;background:#f2f9f7;border:1px solid #cfe4de;border-radius:5px;margin:12px 0}
+.jc-ci figcaption{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:#183d43;flex-wrap:wrap}
+.jc-ci figcaption strong{font-size:14px}
+.jc-ci-axis{position:relative;height:39px;margin:21px 8px 4px;border-top:1px solid #a7c0bf}
+.jc-ci-null{display:block;position:absolute;top:-10px;width:1px;height:35px;background:#889ba4;border-left:1px dashed #849ba5}
+.jc-ci-range{position:absolute;top:7px;display:block;height:5px;background:#1f7a70;border-radius:2px}
+.jc-ci-dot{position:absolute;top:0px;display:block;width:15px;height:15px;border-radius:50%;transform:translateX(-50%);border:3px solid #14655d;background:white}
+.jc-ci-axis-label{display:flex;justify-content:space-between;font-size:10px;color:#537179;margin:0 5px 14px}
+.jc-ci summary{cursor:pointer;font-size:11px;font-weight:650;color:#126f66}
+.jc-ci blockquote{font-size:12px;line-height:1.6;border-left:2px solid #3e9b89;padding:6px 11px;margin:9px 0;color:#244c52;background:white}
+.jc-ci>p{font-size:11px;color:#527176;line-height:1.55}
+.jc-bottom-line{padding:15px 17px;border:1px solid var(--line);border-left:3px solid #327f78;margin:15px 0}
+.jc-bottom-line h4{margin:0 0 7px;font-size:13px}
+.jc-bottom-line p{margin:0;font-size:12px;line-height:1.65;color:var(--muted)}
+.jc-actions{display:flex;gap:15px;justify-content:space-between;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:13px;margin-top:20px}
+.jc-actions a{font-size:12px;font-weight:750;color:var(--teal);text-decoration:none}
+.jc-actions span{font-size:10px;color:var(--muted)}
+body.dark .jc-status{background:#23424a;border-color:#436069;color:#bfe5de}
+body.dark .jc-ci{background:#173639;border-color:#365d57}
+body.dark .jc-ci figcaption,body.dark .jc-ci blockquote{color:#e0efe9}
+body.dark .jc-ci blockquote{background:#1e4145}
+body.dark .jc-ci-axis-label,body.dark .jc-ci>p{color:#b4c8c7}
+@media(max-width:800px){.jc-grid{grid-template-columns:1fr}}
+@media(max-width:550px){.journal-club-brief{padding:13px}.jc-head{display:block}.jc-status{display:inline-block;margin-bottom:10px}.jc-ci{padding:12px}.jc-ci figcaption{display:block}.jc-ci figcaption span{display:block;margin-top:4px}}
+@media print{.jc-expander{display:block!important}.jc-expander>summary{display:none}.journal-club-brief{display:block!important}.jc-ci-range,.jc-ci-dot{-webkit-print-color-adjust:exact;print-color-adjust:exact}}

@@ -10,6 +10,7 @@ import html
 import json
 import pathlib
 import re
+import evidence_briefs
 from collections import Counter, defaultdict
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -162,6 +163,8 @@ def evidence_card(a, idx, visuals):
         '</strong></div><div><small>EVIDENCE BASIS</small><strong>' +
         ('Source-checked publication figures' if extra else 'Indexed abstract only') +
         '</strong></div></div>' + evidence +
+        '<details class="jc-expander"><summary>Read source-based journal club brief and effect estimates ↓</summary>' +
+        evidence_briefs.render(a) + evidence_briefs.render_ai_draft(a) + '</details>' +
         '<div class="paper-links"><a href="' + esc(link(a)) +
         '" target="_blank" rel="noopener noreferrer">PubMed record ↗</a>' + pdf_html +
         ('<a href="' + esc(a["full_text_url"]) + '" target="_blank" rel="noopener noreferrer">Open full text ↗</a>'
@@ -181,11 +184,12 @@ def shell(title, body, prefix):
         '<header class="archive-header"><div class="archive-shell"><a class="archive-brand" href="' +
         prefix + '">✚ Push Dose Evidence</a><nav><a href="' + prefix + '">Latest issue</a>'
         '<a href="' + prefix + 'archive/">Issue archive</a>'
-        '<a href="' + prefix + 'browse/">Study types</a></nav></div></header>'
+        '<a href="' + prefix + 'browse/">Study types</a>'
+        '<a href="' + prefix + 'editorial/">Editorial policy</a></nav></div></header>'
         '<main class="archive-shell">' + body + '</main>'
         '<footer class="archive-footer"><div class="archive-shell">Automated literature discovery and AI-assisted evidence presentation. '
         'Human verification required before clinical application. '
-        '<a href="' + prefix + '">Push Dose Evidence</a></div></footer></body></html>'
+        '<a href="' + prefix + 'editorial/">Editorial standards and corrections</a></div></footer></body></html>'
     )
 
 
