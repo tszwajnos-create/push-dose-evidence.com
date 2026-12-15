@@ -144,3 +144,18 @@ ClinicalTrials.gov records remain in the separate Next Dose section and are not 
 GitHub's default `GITHUB_TOKEN` commits do not automatically trigger a branch-based GitHub Pages build. The companion `Republish automated literature site` workflow requests a Pages rebuild when the daily updater or six-month backfill completes. This requires Pages write permission. Check the Actions runs for any permission or deployment errors.
 
 Run offline tests: `python -m unittest -v test_archive.py`; regenerate local pages with `python build_archive.py` (the six-month historical data file is optional, so it initially creates pages only for existing live issues).
+
+
+## Source-grounded journal club briefs (no API key required)
+
+`evidence_briefs.py` produces expandable source-based journal club worksheets for each featured treatment paper on the permanent dated issue pages. It includes a study-question title, exact abstract statements on methods/participants, outcomes, p values/confidence intervals, safety, and stated limitations, plus explicit prompts for further clinical appraisal. These are **automatically extracted excerpts, not completed PICO or human-verified clinical reviews**.
+
+When an abstract contains a complete source-reported OR/RR/HR and 95% CI in the same contiguous statement, the site draws a small annotated CI interval with a null ratio of 1 and reproduces the original sentence. It **does not** infer effects, endpoints, dosing advice, or missing statistical values. Only literal source-backed information gets numeric graphics; existing manually source-checked graphics in `visuals.json` remain available.
+
+The new `enrich_abstracts.py` retrieves longer MEDLINE abstracts for current and historical featured papers (in batches, no API key), keeps existing text if a source request fails, and labels the abstract source. The daily workflow runs this enrichment before optional AI drafts and rebuilding the permanent archive, so archived briefs can improve when fuller source abstracts are available. Daily screening now keeps up to 6,000 abstract characters, instead of 780.
+
+The optional extended journal-club drafts remain **disabled until an `OPENAI_API_KEY` secret is explicitly configured by the site owner**. The inference API is independently billed. If enabled, drafts appear below source-grounded briefs with an unambiguous human-verification warning. Enabling a key does not confer human approval and must not automatically yield treatment recommendations.
+
+An editorial standards and corrections page is at `/editorial/`. It clarifies retrospective date provenance, sourcing, the difference between source extraction and clinical judgment, and a public corrections pathway.
+
+Run `python -m unittest -v test_evidence_briefs.py` for provenance tests. It checks exact text-derived CI intervals, rejects inverted/mismatched ratios, tests missing outcome handling and prevents unsafe text rendering.
