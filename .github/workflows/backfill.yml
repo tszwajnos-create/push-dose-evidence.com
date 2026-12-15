@@ -1,0 +1,52 @@
+name: Build Six-Month Archive
+
+'on':
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths:
+      - 'archive_pipeline.py'
+      - '.github/workflows/backfill.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: push-dose-publishing
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify archive pipeline tests
+        run: python -m unittest -v test_archive.py
+      - name: Retrieve six months of source metadata
+        run: python -u archive_pipeline.py
+      - name: Generate dated issue pages and study-type library
+        run: python build_archive.py
+      - name: Validate archive outputs
+        run: |
+          python -m json.tool data/historical.json > /dev/null
+          python -m json.tool archive_index.json > /dev/null
+          python -m json.tool catalog.json > /dev/null
+          test -s archive/index.html
+          test -s browse/index.html
+      - name: Commit historical issues
+        run: |
+          git config user.name "Push Dose Literature Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/historical.json archive_index.json catalog.json archive/ browse/ issues/
+          if git diff --cached --quiet; then
+            echo "Archive already current."
+          else
+            git commit -m "Backfill six months of reconstructed EM pharmacotherapy issues"
+            git push
+          fi
