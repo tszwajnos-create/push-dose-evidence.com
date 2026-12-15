@@ -80,7 +80,7 @@ def build(index: str, data: dict) -> str:
         "data-note": escape(latest.get("note", "MEDLINE research summary")),
     }
     for element_id, value in values.items():
-        pattern = r'(<[^>]+\\bid="' + re.escape(element_id) + r'"[^>]*>)(.*?)(</[^>]+>)'
+        pattern = r'(<[^>]+id="' + re.escape(element_id) + r'"[^>]*>)(.*?)(</[^>]+>)'
         updated, count = re.subn(pattern, lambda m, value=value: m.group(1) + value + m.group(3),
                                  updated, count=1, flags=re.S)
         if count != 1:
