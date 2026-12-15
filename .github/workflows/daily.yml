@@ -9,6 +9,9 @@ name: Daily Literature Update
       - 'test_update.py'
       - 'render_static.py'
       - 'build_archive.py'
+      - 'evidence_briefs.py'
+      - 'enrich_abstracts.py'
+      - 'test_evidence_briefs.py'
       - 'test_archive.py'
       - 'test_static.py'
       - 'test_browser.cjs'
@@ -54,6 +57,10 @@ jobs:
         run: |
           python update_trials.py || echo "::warning::ClinicalTrials.gov unavailable; keeping last verified trial snapshot."
 
+      - name: Retrieve full indexed abstracts for selected studies
+        run: |
+          python enrich_abstracts.py || echo "::warning::Abstract enrichment failed; retaining original source excerpts."
+
       - name: Generate optional AI journal club drafts
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -70,6 +77,7 @@ jobs:
       - name: Check generated JSON
         run: |
           python -m json.tool reports.json > /dev/null
+          if [ -f data/historical.json ]; then python -m json.tool data/historical.json > /dev/null; fi
           if [ -f trials.json ]; then python -m json.tool trials.json > /dev/null; fi
 
       - name: Publish new daily report to repository
@@ -77,6 +85,7 @@ jobs:
           git config user.name "Literature Bot"
           git config user.email "bot@users.noreply.github.com"
           git add reports.json index.html archive_index.json catalog.json archive/ browse/ issues/
+          if [ -f data/historical.json ]; then git add data/historical.json; fi
           if [ -f trials.json ]; then git add trials.json; fi
           if git diff --cached --quiet; then
             echo "No changes to publish."
