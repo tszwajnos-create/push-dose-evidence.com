@@ -110,3 +110,16 @@ Each trial is linked to its official registration and displays investigational m
 GitHub Pages hosting remains free; you separately register and renew a domain such as \`push-dose-evidence.com\` with a registrar. **Do not set a CNAME or DNS records until you own and confirm the exact domain.**
 
 After purchasing the domain, open repository **Settings → Pages**, set the **Custom domain** to the purchased name, and save. Add apex DNS A records at the domain registrar pointing to GitHub Pages: \`185.199.108.153\`, \`185.199.109.153\`, \`185.199.110.153\`, \`185.199.111.153\`. Optionally create \`www\` CNAME pointing to \`tszwajnos-create.github.io\`. Enable HTTPS when available. Use https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site as the authoritative setup guide. DNS propagation may take up to 24 hours.
+
+
+## Editorial design and source-linked visual abstracts
+
+The homepage presents selected studies as a medical-journal reading list rather than putting algorithmic relevance scores first. Screening scores remain internal for title/abstract triage, with the methodology available in expanded article details.
+
+**Real outcome figures:** The visuals.json file contains a small set of source-checked outcome graphics keyed by PubMed ID. Each figure links to a source, distinguishes primary from secondary endpoints, identifies units and methods, and displays a human-verification notice. The site never fills gaps with simulated figures. Adding further outcome charts requires reviewing the original article/abstract and a code change.
+
+Currently source-checked figures:
+- PMID 43167898, DKAT randomized trial: primary bicarbonate trajectory p=0.343; secondary ICU length of stay median 1.2 vs 1.5 days, p=0.008. Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13857336/
+- PMID 43170458, nebulized fentanyl randomized trial: 30-minute mean VNRS decreases of 3.11, 3.26, 4.15 for doses 2, 3, and 4 mcg/kg; between-group p=0.080. Source: https://pubmed.ncbi.nlm.nih.gov/43170458/
+
+All information was **source-checked by an AI assistant, not independently verified by a pharmacist**. The figures are visual reading aids rather than treatment recommendations. Effect estimates, confidence intervals, denominators and outcomes must not be invented. Run `python -m unittest -v test_visuals.py` before publishing new curated figures.
