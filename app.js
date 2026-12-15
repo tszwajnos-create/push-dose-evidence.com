@@ -46,6 +46,53 @@ function scoreVisual(score) {
   const safe = Math.max(0, Math.min(100, Number(score) || 0));
   return '<div class="score-donut" style="--score:' + safe + '%"><span>' + safe + '<small>OF 100</small></span></div>';
 }
+function sourceMetrics(review) {
+  if (!Array.isArray(review.metrics) || !review.metrics.length) {
+    return '<p class="muted">No outcome comparison passed the source-quotation verification gate. The primary publication should be consulted for numerical results.</p>';
+  }
+  return review.metrics.map((m) => {
+    const a = Number(m.intervention), b = Number(m.comparator);
+    if (!Number.isFinite(a) || !Number.isFinite(b)) return "";
+    const max = Math.max(1, a, b);
+    const label = htmlEscape(m.label || "Outcome comparison");
+    const unit = htmlEscape(m.unit || "");
+    return '<div class="outcome-graphic"><h4>' + label + '</h4>' +
+      '<div class="outcome-row"><span>Intervention</span><div class="outcome-track"><i style="width:' + pct(a,max) + '%"></i></div><strong>' + a + unit + '</strong></div>' +
+      '<div class="outcome-row"><span>Comparator</span><div class="outcome-track"><i class="comparator" style="width:' + pct(b,max) + '%"></i></div><strong>' + b + unit + '</strong></div>' +
+      '<details><summary>Source quotation for verification</summary><p class="source-quote">' + htmlEscape(m.source_quote) + '</p></details>' +
+      '<small>AI-extracted values matched to this source quotation. Statistical interpretation requires human review.</small></div>';
+  }).join("");
+}
+function journalClub(article) {
+  const review = article.journal_club;
+  if (!review || !review.review_status) {
+    return '<div class="review-empty"><h4>Journal club appraisal not available yet</h4><p>This article passed automated title/abstract screening only. The full PICO, risks of bias, numerical outcomes, and practice implications have not been independently reviewed. When an AI inference API is connected, a source-labeled draft will appear here.</p></div>';
+  }
+  const fields = [
+    ["Clinical question / PICO", "clinical_question"],
+    ["Study design and methods", "study_design"],
+    ["Population", "population"],
+    ["Intervention", "intervention"],
+    ["Comparator", "comparator"],
+    ["Primary outcome", "primary_outcome"],
+    ["Secondary outcomes", "secondary_outcomes"],
+    ["Safety and adverse effects", "safety"],
+    ["Statistical interpretation", "statistics"],
+    ["Internal validity / risk of bias", "internal_validity"],
+    ["Strengths", "strengths"],
+    ["Limitations", "limitations"],
+    ["External validity", "external_validity"],
+    ["ED pharmacist implications", "pharmacist_implications"],
+    ["Clinical takeaway", "take_home"],
+    ["What remains uncertain", "uncertainties"]
+  ];
+  return '<div class="ai-review"><div class="ai-warning">AI-generated journal club draft · Human verification required</div>' +
+    '<p class="review-basis"><strong>Evidence reviewed:</strong> ' + htmlEscape(review.basis || "Evidence basis not recorded") + '</p>' +
+    '<h4>Outcome graphics</h4>' + sourceMetrics(review) +
+    '<div class="review-grid">' + fields.map(([label, key]) => '<section><h4>' + htmlEscape(label) +
+      '</h4><p>' + htmlEscape(review[key] || "Not reported in available source") + '</p></section>').join("") +
+    '</div></div>';
+}
 function articleDetails(article) {
   const values = article.score_details;
   let breakdown = "";
@@ -59,13 +106,13 @@ function articleDetails(article) {
     ];
     breakdown = '<h4>Automated screening score</h4><div class="score-breakdown">' +
       items.map(([name, value, max]) => '<span>' + htmlEscape(name) + '<strong>' + htmlEscape(value) + ' / ' + max + '</strong></span>').join("") +
-      '</div><p>These are rule-based title/abstract triage scores, not verified measures of article quality, novelty, or clinical impact.</p>';
+      '</div><p>The score is a rule-based literature triage estimate, not a validated quality assessment or verified measure of clinical importance.</p>';
   }
   const excerpt = article.abstract ? htmlEscape(article.abstract) + (article.abstract_truncated ? "…" : "") : "No source abstract is available in this record.";
-  return '<details><summary class="expand-summary">Preview abstract and scoring ↓</summary><div class="article-details">' +
-    '<span class="detail-pill">Automated source preview · not full-text appraised</span>' +
-    '<h4 style="margin-top:14px">Abstract excerpt</h4><p>' + excerpt + '</p>' +
-    breakdown + '<p>Confirm dosing, patient selection, outcomes, numerical results and limitations in the original study before applying any findings to practice.</p></div></details>';
+  return '<details class="study-expander"><summary class="expand-summary">Open study details and journal club ↓</summary><div class="article-details">' +
+    '<span class="detail-pill">' + htmlEscape(article.review_status || "Automated source preview") + '</span>' +
+    '<h4 style="margin-top:14px">Source abstract excerpt</h4><p>' + excerpt + '</p>' +
+    breakdown + journalClub(article) + '</div></details>';
 }
 function makeArticleCard(article, position) {
   const link = sourceLink(article);
@@ -80,6 +127,7 @@ function makeArticleCard(article, position) {
     '<p class="abstract-preview">' + (shortAbstract ? htmlEscape(shortAbstract) + (String(article.abstract).length > 220 ? "…" : "") : "Review the original paper for study details and outcomes.") + '</p>' +
     '<div class="article-actions">' + (link ? '<a href="' + htmlEscape(link) + '" target="_blank" rel="noopener noreferrer">View original study ↗</a>' : "") +
     (article.doi ? '<a href="https://doi.org/' + encodeURIComponent(article.doi).replace("%2F", "/") + '" target="_blank" rel="noopener noreferrer">DOI ↗</a>' : "") +
+    (article.pdf_url && /^https:\/\//.test(article.pdf_url) ? '<a class="pdf-link" href="' + htmlEscape(article.pdf_url) + '" target="_blank" rel="noopener noreferrer">PDF ↗</a>' : article.full_text_url && /^https:\/\//.test(article.full_text_url) ? '<a class="pdf-link" href="' + htmlEscape(article.full_text_url) + '" target="_blank" rel="noopener noreferrer">Open full text ↗</a>' : "") +
     '</div>' + articleDetails(article) + '</div></article>';
 }
 function renderFeatured(report) {
