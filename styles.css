@@ -30,3 +30,26 @@
 body.dark .ai-warning{background:#4a3919;color:#f7df9f;border-color:#8a642a}
 body.dark .article-actions .pdf-link{background:#1c514a;border-color:#358a7e;color:#baf2e3}
 @media(max-width:640px){.review-grid{grid-template-columns:1fr}.outcome-row{grid-template-columns:78px minmax(55px,1fr) 55px}}
+
+/* Historical issues: the home page remains drug-treatment first. */
+.issue-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.issue-controls input{min-height:39px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);font:inherit;font-size:12px}
+.issue-controls button:disabled{cursor:not-allowed;opacity:.4}
+.issue-strip{display:flex;gap:11px;overflow-x:auto;padding:2px 2px 12px;scroll-snap-type:x mandatory}
+.issue-tile{min-width:177px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:16px 17px;background:var(--paper);border:1px solid var(--line);border-radius:13px;color:var(--ink);text-align:left}
+.issue-tile:hover{border-color:var(--teal)}
+.issue-tile.active{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal),0 4px 15px rgba(12,141,132,.1)}
+.issue-tile span{font-size:12px;color:var(--muted);font-weight:750}
+.issue-tile strong{font-size:15px}
+.issue-tile small{font-size:11px;color:var(--muted)}
+.secondary-section{margin-bottom:38px}
+.supplementary-panel{border:1px solid var(--line);border-radius:14px;background:var(--paper);overflow:hidden;margin-top:18px}
+.supplementary-panel>summary{padding:18px 22px;cursor:pointer;font-weight:750;color:var(--ink);list-style:none}
+.supplementary-panel>summary::-webkit-details-marker{display:none}
+.supplementary-panel>summary::before{content:"+";color:var(--teal);font-size:20px;margin-right:12px}
+.supplementary-panel[open]>summary::before{content:"−"}
+.supplementary-panel[open]>summary{border-bottom:1px solid var(--line)}
+.supplementary-list{padding:15px;display:grid;gap:12px}
+.supplementary-list .article-card{box-shadow:none;border-color:var(--line);background:var(--canvas)}
+.supplementary-list .article-card h3{font-size:16px}
+@media(max-width:750px){.issue-controls{width:100%;margin-top:8px}.issue-controls .secondary-button{padding:8px}.issue-tile{min-width:154px}.section-heading:has(.issue-controls){flex-direction:column;align-items:stretch}}
