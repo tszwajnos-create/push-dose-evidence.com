@@ -1,2 +1,123 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Push Dose Evidence</title><style> *{box-sizing:border-box}body{margin:0;background:#f2f6f8;color:#183344;font:16px system-ui}header{background:#102d40;color:white;padding:32px max(5%,calc((100% - 1100px)/2))}h1{font-size:clamp(30px,5vw,48px);margin:8px 0}small,.muted{color:#59717d}header small{color:#8de0d4;letter-spacing:2px}main{max-width:1100px;margin:auto;padding:24px} .stats,.filters{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}.stat,article{background:white;border:1px solid #dce6eb;border-radius:16px;padding:22px}.stat{flex:1;min-width:130px}.stat b{display:block;font-size:32px;color:#087f79}input,select,button{font:inherit;padding:12px;border:1px solid #b7cbd3;border-radius:8px;background:white;color:inherit}input{flex:1;min-width:180px}button{cursor:pointer}article{margin:16px 0}h2{font-size:23px;line-height:1.3}h3{font-size:16px;color:#087f79}.tag{display:inline-block;background:#d9f2ee;color:#086b64;padding:6px 10px;border-radius:20px;font-size:13px;font-weight:bold}.bar{height:12px;background:#e5edf0;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:#0d9488}a{color:#087f79}details{margin:16px 0}summary{cursor:pointer;font-weight:bold}footer{padding:24px;color:#59717d}body.dark{background:#101e29;color:#e4eef3}body.dark article,body.dark .stat,body.dark input,body.dark select,body.dark button{background:#203747;color:#e4eef3;border-color:#456070}body.dark .muted,body.dark small{color:#a9c2cf}p{line-height:1.6;white-space:pre-line}</style><header><small>EMERGENCY MEDICINE PHARMACOTHERAPY</small><h1>✚ Push Dose Evidence</h1><div>Small doses. Big clinical impact.</div></header><main><div style="display:flex;justify-content:space-between;align-items:center"><h2>Daily evidence briefing</h2><button id="theme">◐ Theme</button></div><p id="status" class="muted">Loading literature…</p><div class="stats"><div class="stat"><b id="count">0</b>Articles</div><div class="stat"><b id="high">0</b>High priority</div><div class="stat"><b id="topics">0</b>Clinical topics</div></div><div class="filters"><input id="q" placeholder="Search drugs, titles, abstracts…"><select id="day"></select><select id="topic"><option value="">All topics</option></select><select id="priority"><option value="0">All priorities</option><option value="80">High priority</option><option value="60">Moderate or higher</option></select></div><div id="articles"></div><h2>Article title summary</h2><ol id="titles"></ol><footer>Research surveillance, not clinical guidance. Automated scores are heuristic, not evidence grades. Verify findings in the original publication. Abstracts may be incomplete.</footer></main><script>
-const $=id=>document.getElementById(id);let data={reports:[]};const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));function render(){let r=data.reports.find(r=>r.date===$('day').value);let all=r?.articles||[];let q=$('q').value.toLowerCase();let a=all.filter(x=>(x.title+' '+x.abstract).toLowerCase().includes(q)&&(!$('topic').value||x.topic===$('topic').value)&&x.score>=Number($('priority').value));$('count').textContent=a.length;$('high').textContent=a.filter(x=>x.score>=80).length;$('topics').textContent=new Set(a.map(x=>x.topic)).size;$('status').textContent=r?`${r.date} • ${r.note||'Automated literature screening'}`:'No reports yet. Run the literature workflow to populate the site.';$('articles').innerHTML=a.map(x=>`<article><span class="tag">${esc(x.topic)} · ${x.score}/100</span><h2>${esc(x.title)}</h2><small>${esc(x.journal)} · ${esc(x.date)} · ${esc(x.design||'Design not verified')}</small><h3>Relevance score (heuristic)</h3><div class="bar"><i style="width:${Number(x.score)}%"></i></div><h3>Study overview</h3><p>${esc(x.description||'See source abstract for study population, interventions and outcomes.')}</p>${x.metrics?.length?'<h3>Visual outcomes</h3>'+x.metrics.map(m=>`<p>${esc(m.label)}: ${esc(m.value)}%</p><div class="bar"><i style="width:${Math.max(0,Math.min(100,Number(m.value)))}%"></i></div>`).join(''):''}<details open><summary>Source abstract</summary><p>${esc(x.abstract||'Abstract unavailable.')}</p></details><h3>Clinical interpretation</h3><p>${esc(x.implications||'Independent clinical appraisal pending. Do not infer practice changes from automated screening.')}</p><a href="https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(x.pmid||'')}/" target="_blank" rel="noopener">Original publication ↗</a></article>`).join('')||'<p>No matching articles.</p>';$('titles').innerHTML=a.map(x=>`<li>${esc(x.title)}</li>`).join('')};function init(){ $('day').innerHTML=data.reports.map(r=>`<option>${esc(r.date)}</option>`).join('');$('topic').innerHTML='<option value="">All topics</option>'+[...new Set(data.reports.flatMap(r=>r.articles.map(a=>a.topic)))].sort().map(t=>`<option>${esc(t)}</option>`).join('');render()}for(let id of ['q','day','topic','priority'])$(id).addEventListener('input',render);$('theme').onclick=()=>document.body.classList.toggle('dark');fetch('reports.json').then(r=>r.json()).then(d=>{data=d;init()}).catch(()=>{$('status').textContent='Report data could not load. Use a local web server or GitHub Pages.'});</script></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c2636">
+  <meta name="description" content="Push Dose Evidence: automated emergency medicine pharmacotherapy literature surveillance, transparent evidence triage, and journal club reading lists.">
+  <title>Push Dose Evidence | The Morning Bolus</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#today">Skip to today's evidence</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#top" aria-label="Push Dose Evidence home">
+        <span class="brand-icon" aria-hidden="true">✚</span>
+        <span><strong>Push Dose <em>Evidence</em></strong><small>SMALL DOSES. BIG CLINICAL IMPACT.</small></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#today">Daily dose</a>
+        <a href="#radar">Research radar</a>
+        <a href="#archive">Archive</a>
+        <a href="#methods">Methods</a>
+      </nav>
+      <button id="theme-button" class="theme-button" type="button" aria-label="Switch color theme">◐ <span>Theme</span></button>
+    </div>
+  </header>
+
+  <section class="hero" id="top">
+    <div class="shell hero-inner">
+      <div>
+        <p class="eyebrow"><span class="live-dot"></span> EMERGENCY MEDICINE PHARMACOTHERAPY</p>
+        <h1>The Morning <span>Bolus.</span></h1>
+        <p class="hero-lede">Your daily signal from the noise. Focused research screening, transparent evidence scoring, and articles worth a closer look.</p>
+        <div class="hero-meta"><span id="hero-date">Loading today's issue…</span><span class="meta-separator">•</span><span>Updated by GitHub Actions</span></div>
+      </div>
+      <aside class="hero-note" aria-label="About this resource">
+        <span class="note-label">THE DOSE</span>
+        <p>Less scrolling.<br><strong>More clinical relevance.</strong></p>
+        <span>Research discovery, not treatment recommendations or verified full-text appraisal.</span>
+      </aside>
+    </div>
+  </section>
+
+  <main class="shell" id="today">
+    <section class="dashboard section-block" aria-labelledby="dashboard-title">
+      <div class="section-heading">
+        <div><p class="kicker">DAILY SURVEILLANCE</p><h2 id="dashboard-title">Today's evidence briefing</h2></div>
+        <div id="run-health" class="status-chip">Loading report…</div>
+      </div>
+      <div class="stat-grid" aria-live="polite">
+        <div class="stat-tile"><span>Records screened</span><strong id="stat-screened">—</strong><small>Unique results returned</small></div>
+        <div class="stat-tile"><span>Studies selected</span><strong id="stat-selected">—</strong><small>Automated triage</small></div>
+        <div class="stat-tile"><span>High priority</span><strong id="stat-high">—</strong><small>Relevance score 80+</small></div>
+        <div class="stat-tile"><span>Topics represented</span><strong id="stat-topics">—</strong><small>Across today's selection</small></div>
+      </div>
+      <p id="data-note" class="source-note">Loading literature and search coverage…</p>
+    </section>
+
+    <section class="overview-grid section-block" aria-label="Featured article and literature mix">
+      <div class="feature-panel" id="featured">
+        <div class="empty-state">Loading featured research…</div>
+      </div>
+      <div class="side-stack">
+        <div class="panel" id="topic-chart">
+          <div class="mini-heading"><span class="kicker">THE SIGNAL</span><h3>Topics at a glance</h3></div>
+          <p class="muted">Today's topic distribution will appear here.</p>
+        </div>
+        <div class="panel notice-panel">
+          <span class="notice-icon">ⓘ</span>
+          <div><h3>Read the evidence, not just the score.</h3><p>Scores are automated screening estimates. Outcome statistics and clinical conclusions must be checked against the original publication.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="radar" class="section-block" aria-labelledby="radar-title">
+      <div class="section-heading"><div><p class="kicker">RESEARCH RADAR</p><h2 id="radar-title">Topics we're watching</h2></div><span class="section-aside">Click to filter today's studies</span></div>
+      <div class="radar-grid" id="radar-grid" aria-live="polite"></div>
+    </section>
+
+    <section id="archive" class="section-block" aria-labelledby="library-title">
+      <div class="section-heading"><div><p class="kicker">THE EVIDENCE ARCHIVE</p><h2 id="library-title">Today's reading list</h2></div><span class="section-aside" id="results-label">Finding studies…</span></div>
+      <div class="filters" aria-label="Article filters">
+        <label class="search-wrap"><span class="visually-hidden">Search articles</span><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search medications, study titles, and topics…"></label>
+        <label><span class="visually-hidden">Report date</span><select id="date-filter" aria-label="Report date"></select></label>
+        <label><span class="visually-hidden">Clinical topic</span><select id="topic-filter" aria-label="Clinical topic"><option value="">All topics</option></select></label>
+        <label><span class="visually-hidden">Priority</span><select id="priority-filter" aria-label="Priority"><option value="0">All priorities</option><option value="80">High (80+)</option><option value="60">Moderate+ (60+)</option></select></label>
+      </div>
+      <div class="list-container" id="article-list" aria-live="polite"><div class="empty-state">Preparing your reading list…</div></div>
+      <div class="load-more-wrap"><button id="load-more" type="button" class="secondary-button" hidden>Show more articles ↓</button></div>
+    </section>
+
+    <section class="titles-section section-block" aria-labelledby="titles-title">
+      <div class="section-heading"><div><p class="kicker">QUICK REFERENCE</p><h2 id="titles-title">Article title summary</h2></div><button id="copy-titles" type="button" class="secondary-button">Copy titles</button></div>
+      <ol id="title-list" class="title-list"></ol>
+    </section>
+
+    <section id="methods" class="methods-section section-block" aria-labelledby="methods-title">
+      <div class="section-heading"><div><p class="kicker">TRANSPARENT METHODS</p><h2 id="methods-title">How this digest is built</h2></div></div>
+      <div class="methods-grid">
+        <div><h3>01 / Discover</h3><p>Daily Europe PMC MEDLINE searches cover a rolling seven-day window across resuscitation, toxicology, cardiology, neurology, critical care, and related topics.</p></div>
+        <div><h3>02 / Triage</h3><p>Title and abstract rules filter for pharmacotherapy relevance and ED applicability. Duplicates are removed and up to 18 studies are displayed per day.</p></div>
+        <div><h3>03 / Evaluate</h3><p>Five transparent, subjective screening criteria prioritize what to read next. Scores are not evidence grades or independent critical appraisals.</p></div>
+        <div><h3>04 / Verify</h3><p>Use the source link to confirm methods, numerical results, safety, and clinical implications. No AI-generated outcome estimates are fabricated.</p></div>
+      </div>
+      <div class="score-legend">
+        <span><i class="dot high"></i> 80–100: high priority</span>
+        <span><i class="dot medium"></i> 60–79: moderate priority</span>
+        <span><i class="dot low"></i> 40–59: supplemental (not auto-published)</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div><strong>✚ Push Dose Evidence</strong><span>Small doses. Big clinical impact.</span></div>
+      <p>Educational research surveillance only. Not medical advice, a substitute for source appraisal, or a claim of exhaustive search coverage. PubMed and publishers remain the authoritative sources.</p>
+      <a href="https://github.com/tszwajnos-create/push-dose-evidence.com" target="_blank" rel="noopener noreferrer">View project on GitHub ↗</a>
+    </div>
+  </footer>
+</body>
+</html>
