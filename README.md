@@ -11,7 +11,7 @@ The GitHub Action in \`.github/workflows/daily.yml\` runs at **13:00 UTC** (7 AM
 1. Runs the regression tests (\`python -m unittest -v test_update.py\`).
 2. Queries **Europe PMC MEDLINE** across 11 topic searches for articles newly published or indexed within a rolling 7-day period.
 3. Screens article titles/abstracts for clinical and pharmacotherapy relevance, excludes obvious case reports/comments, and deduplicates by PMID/DOI.
-4. Writes up to 8 selected articles to \`reports.json\`, preserving prior report days.
+4. Writes up to 8 treatment-focused articles plus a separate secondary list to \`reports.json\`, preserving prior report days.
 5. Commits the updated JSON to the default branch.
 
 GitHub Pages is hosted from the **main** branch, root folder. Check the [Actions tab](https://github.com/tszwajnos-create/push-dose-evidence.com/actions) to verify both the search and GitHub Pages deployments. GitHub Pages may not rebuild on every commit made with the default Actions token; if it stops updating, configure a separate Pages deployment workflow with \`actions/deploy-pages\`.
@@ -84,3 +84,16 @@ Manual smoke checks: \`python -m unittest -v test_update.py test_reviews.py\`, \
 - The V2 engine publishes **at most eight** high-/moderate-relevance items per day. This is a cap, not a target.
 - The old 735-article edition was produced by the overly broad V1 screening code. It is dropped from newly published report data and remains recoverable from Git history.
 - An empty report is acceptable and preferable to filling the page with low-relevance articles.
+
+
+## Daily editions and the two editorial lanes
+
+Every report includes a Central Time date. The homepage defaults to the newest issue and includes previous/next navigation, a date selector and clickable past-edition cards. A date-specific URL uses \`?issue=YYYY-MM-DD\`, so you can bookmark a particular edition. The archive preserves earlier daily report data without rerunning an old query when someone browses previous days.
+
+**The Morning Bolus:** max eight studies, filtered for direct emergency medicine medication decisions, comparisons, safety, dosing or pharmacotherapy treatment questions. An article mentioning a drug in passing does not automatically qualify.
+
+**Beyond the Bolus:** up to ten potentially interesting but less prescribing-actionable studies, including telemedicine, workflows, medication reconciliation, diagnostics, outpatient follow-up, and elective-procedure research. It is intentionally collapsed below the article title summary, not mixed into the homepage's featured treatment list.
+
+Both categories are heuristic editorial triage, not independent clinical vetting. Users must check the original study for appropriate evidence before practice changes. A day with no treatment studies is legitimate.
+
+The site is an evolving archive beginning with the available curated reports. It does **not** retroactively recreate historical daily editions from dates when the site did not run.
