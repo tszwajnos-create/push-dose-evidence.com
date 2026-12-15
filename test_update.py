@@ -8,7 +8,7 @@ def record(title, abstract="", pubtypes=None, pmid="12345678"):
         "title": title,
         "abstractText": abstract,
         "pmid": pmid,
-        "doi": "10.1000/example",
+        "doi": "10.1000/example." + pmid,
         "firstPublicationDate": "2026-12-15",
         "pubTypeList": {"pubType": pubtypes or ["Journal Article"]},
     }
