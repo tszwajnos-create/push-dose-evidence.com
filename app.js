@@ -105,6 +105,18 @@ function sourceMetrics(review) {
       '<small>AI-extracted values matched to this source quotation. Statistical interpretation requires human review.</small></div>';
   }).join("");
 }
+function abstractSourceEvidence(article) {
+  const abstract = String(article.abstract || "");
+  const parts = abstract.split(/(?<=[.!?])\s+(?=[A-Z])/);
+  const hasStat = /(?:\bp\s*(?:=|<|>)\s*(?:0?\.\d+|\d+(?:\.\d+)?)|95%\s*(?:confidence interval|CI)\b)/i;
+  const excerpts = parts.filter(part => part.length > 24 && part.length < 500 && hasStat.test(part)).slice(0,2);
+  const title = '<div class="abstract-visual-head"><strong>Outcome evidence from indexed abstract</strong><small>Source excerpts · Human verification required</small></div>';
+  if (!excerpts.length) return '<div class="abstract-visual">' + title +
+    '<p>Quantitative results could not be verified from the available abstract excerpt. No comparison chart, p value, or confidence interval has been inferred.</p></div>';
+  return '<div class="abstract-visual">' + title +
+    excerpts.map(ex => '<blockquote>' + htmlEscape(ex) + '</blockquote>').join('') +
+    '<p>These quotations have not been independently mapped to primary or secondary endpoints. Confirm all statistics in the original paper.</p></div>';
+}
 function journalClub(article) {
   const review = article.journal_club;
   if (!review || !review.review_status) {
@@ -154,7 +166,7 @@ function articleDetails(article) {
   return '<details class="study-expander"><summary class="expand-summary">Open study details and journal club ↓</summary><div class="article-details">' +
     '<span class="detail-pill">' + htmlEscape(article.review_status || "Automated source preview") + '</span>' +
     '<h4 style="margin-top:14px">Source abstract excerpt</h4><p>' + excerpt + '</p>' +
-    publishedFigure(article) + breakdown + journalClub(article) + '</div></details>';
+    (publishedFigure(article) || abstractSourceEvidence(article)) + breakdown + journalClub(article) + '</div></details>';
 }
 function makeArticleCard(article, position) {
   const link = sourceLink(article);
@@ -168,6 +180,8 @@ function makeArticleCard(article, position) {
     '<p class="journal">' + htmlEscape(article.journal || "Journal not supplied") + ' · ' + htmlEscape(formatDate(article.date)) + '</p>' +
     '<p class="abstract-preview">' + (shortAbstract ? htmlEscape(shortAbstract) + (String(article.abstract).length > 220 ? "…" : "") : "Review the original paper for study details and outcomes.") + '</p>' +
     '<div class="article-actions">' + (link ? '<a href="' + htmlEscape(link) + '" target="_blank" rel="noopener noreferrer">View original study ↗</a>' : "") +
+    (/^\d+$/.test(String(article.pmid || "")) && /^\d{4}-\d{2}-\d{2}$/.test(String(selectedReport()?.date || "")) ?
+      '<a href="issues/' + selectedReport().date + '/#pmid-' + encodeURIComponent(article.pmid) + '">Visual evidence and dated summary →</a>' : "") +
     (article.doi ? '<a href="https://doi.org/' + encodeURIComponent(article.doi).replace("%2F", "/") + '" target="_blank" rel="noopener noreferrer">DOI ↗</a>' : "") +
     (article.pdf_url && /^https:\/\//.test(article.pdf_url) ? '<a class="pdf-link" href="' + htmlEscape(article.pdf_url) + '" target="_blank" rel="noopener noreferrer">PDF ↗</a>' : article.full_text_url && /^https:\/\//.test(article.full_text_url) ? '<a class="pdf-link" href="' + htmlEscape(article.full_text_url) + '" target="_blank" rel="noopener noreferrer">Open full text ↗</a>' : "") +
     '</div>' + articleDetails(article) + '</div></article>';
@@ -188,7 +202,7 @@ function renderFeatured(report) {
     (published?.key_finding ?
       '<p class="feature-finding"><strong>Reported findings</strong>' + htmlEscape(published.key_finding) + '</p>' :
       '<p class="feature-finding"><strong>Why it is included</strong>Acute medication treatment question selected by title/abstract screening. Outcomes have not yet been independently reviewed.</p>') +
-    publishedFigure(featured, { compact: true }) +
+    (publishedFigure(featured, { compact: true }) || abstractSourceEvidence(featured)) +
     '<div class="feature-actions">' +
     (link ? '<a class="primary-link" href="' + htmlEscape(link) + '" target="_blank" rel="noopener noreferrer">Read the study ↗</a>' : "") +
     '<a class="secondary-link" href="#archive">Browse the reading list ↓</a></div>';
