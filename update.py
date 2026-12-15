@@ -17,7 +17,7 @@ from zoneinfo import ZoneInfo
 HERE = pathlib.Path(__file__).resolve().parent
 REPORTS = HERE / "reports.json"
 LOCAL_TIME = ZoneInfo("America/Chicago")
-MAX_ARTICLES = 18
+MAX_ARTICLES = 8
 WINDOW_DAYS = 7
 
 TOPIC_SEARCHES = {
@@ -69,11 +69,17 @@ ED_CONTEXT = re.compile(
 )
 LOW_VALUE_TYPES = re.compile(
     r"\b(?:case reports?|case.study|case.report|letter|editorial|"
-    r"comment|reply|protocol|news|biography)\b", re.I
+    r"comment|reply|protocol|news|biography|validation study)\b", re.I
 )
 TITLE_EXCLUDE = re.compile(
     r"\b(?:case report|letter to the editor|reply to|comment on|"
     r"protocol for|study protocol|retraction|corrigendum)\b", re.I
+)
+OUTPATIENT_EXCLUDE = re.compile(
+    r"\b(?:hospital.to.home|post.stroke follow.up|telemedicine|"
+    r"medication adherence|self.management program|"
+    r"chronic disease management|chronic wound|"
+    r"rehabilitation program|outpatient follow.up|primary care)\b", re.I
 )
 CHILDREN = re.compile(r"\b(?:pediatric|paediatric|child(?:ren)?|infant|neonat\w*|adolescent)\b", re.I)
 HTML_TAGS = re.compile(r"<[^>]*>")
@@ -130,7 +136,7 @@ def classify_topic(title: str, abstract: str) -> str:
 def score_article(record: dict) -> dict | None:
     title = clean(record.get("title"))
     abstract = clean(record.get("abstractText"))
-    if not title or TITLE_EXCLUDE.search(title):
+    if not title or TITLE_EXCLUDE.search(title) or OUTPATIENT_EXCLUDE.search(title):
         return None
     pubtypes = record.get("pubTypeList") or {}
     types = " ".join(pubtypes.get("pubType", [])).lower()
@@ -145,10 +151,11 @@ def score_article(record: dict) -> dict | None:
     pharma = 25 if title_med else 16
 
     ed_title = bool(ED_TITLE.search(title))
-    ed_abstract = bool(ED_CONTEXT.search(abstract))
-    if not (ed_title or ed_abstract):
+    # Primary screening is based on the TITLE: general mentions of emergency
+    # medicine in an abstract cannot upgrade a non-acute medication study.
+    if not ed_title:
         return None
-    ed = 30 if ed_title else 19
+    ed = 30
 
     design, evidence, practice = determine_design(title, types)
     if not title_med:
@@ -162,7 +169,7 @@ def score_article(record: dict) -> dict | None:
         "novelty_proxy": novelty,
     }
     score = sum(parts.values())
-    if score < 60:
+    if score < 70:
         return None
 
     pmid = str(record.get("pmid") or "").strip()
@@ -174,7 +181,25 @@ def score_article(record: dict) -> dict | None:
         or ((record.get("journalInfo") or {}).get("journal") or {}).get("title")
     )
     publication_date = str(record.get("firstPublicationDate") or "")
+    full_text = record.get("fullTextUrlList") or {}
+    urls = full_text.get("fullTextUrl") or []
+    if isinstance(urls, dict):
+        urls = [urls]
+    pdf_url = ""
+    # Link to an actual provider-declared PDF, never invent its URL.
+    for link in urls:
+        if str(link.get("documentStyle", "")).lower() == "pdf":
+            candidate = str(link.get("url") or "").strip()
+            if candidate.startswith("https://"):
+                pdf_url = candidate
+                break
+    pmcid = str(record.get("pmcid") or "").strip()
+    is_open_access = str(record.get("isOpenAccess") or "").upper() == "Y"
     return {
+        "pdf_url": pdf_url,
+        "full_text_url": ("https://europepmc.org/articles/" + pmcid) if pmcid else "",
+        "is_open_access": is_open_access,
+        "pmcid": pmcid,
         "title": title,
         "abstract": abstract[:780],
         "abstract_truncated": len(abstract) > 780,
@@ -210,7 +235,10 @@ def search_europe_pmc(query: str) -> list[dict]:
 
 def build_report(existing: dict, today: dt.date) -> dict:
     start = today - dt.timedelta(days=WINDOW_DAYS - 1)
-    old_reports = [r for r in existing.get("reports", []) if r.get("date") != str(today)]
+    # V1 archive was unfiltered and incorrectly classified thousands of records.
+    # Preserve it in git history, but do not publish misleading legacy reports.
+    old_reports = [r for r in existing.get("reports", [])
+                   if r.get("date") != str(today) and r.get("screening_version") == 2]
     already_published = {
         str(v).lower()
         for r in old_reports
@@ -289,7 +317,7 @@ def build_report(existing: dict, today: dt.date) -> dict:
         "failed_topics": failures,
         "screening_version": 2,
     }
-    return {"reports": [report] + old_reports}
+    return {"reports": sorted([report] + old_reports, key=lambda r: r["date"], reverse=True)}
 
 
 def main() -> None:
