@@ -6,6 +6,7 @@ Uses page-limited, disclosed MEDLINE searching; it is not exhaustive.
 """
 from __future__ import annotations
 import datetime as dt
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import os
 import pathlib
@@ -206,17 +207,23 @@ def build(today: dt.date) -> dict:
     all_results = []
     errors = []
     limited_weeks = []
-    for a, b in weeks(start, end):
-        try:
-            result, limited = query_week(a, b)
-            all_results.extend(result)
-            if limited:
-                limited_weeks.append(str(a))
-            print(f"{a} - {b}: {len(result)} records", flush=True)
-        except Exception as exc:
-            errors.append(str(a) + ": " + type(exc).__name__)
-            print("Warning: " + errors[-1], flush=True)
-    if len(errors) == len(list(weeks(start, end))):
+    # Search non-overlapping periods concurrently. Each request is bounded
+    # and failures are reported with their exact date interval.
+    windows = list(weeks(start, end))
+    with ThreadPoolExecutor(max_workers=3) as workers:
+        futures = {workers.submit(query_week, a, b): (a, b) for a, b in windows}
+        for future in as_completed(futures):
+            a, b = futures[future]
+            try:
+                result, limited = future.result()
+                all_results.extend(result)
+                if limited:
+                    limited_weeks.append(str(a))
+                print(f"{a} - {b}: {len(result)} records", flush=True)
+            except Exception as exc:
+                errors.append(str(a) + ": " + type(exc).__name__)
+                print("Warning: " + errors[-1], flush=True)
+    if len(errors) == len(windows):
         raise RuntimeError("Every historical query failed: not overwriting archive.")
     selected = select(all_results, start, end)
     if not selected['catalog'] and not any(day['articles'] for day in selected['days']):
