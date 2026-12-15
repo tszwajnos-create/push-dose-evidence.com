@@ -33,6 +33,9 @@ function selectedReport() {
 function allArticles() {
   return selectedReport()?.articles || [];
 }
+function secondaryArticles() {
+  return selectedReport()?.secondary_articles || [];
+}
 function filteredArticles() {
   const terms = state.search.trim().toLocaleLowerCase();
   return allArticles().filter((article) => {
@@ -170,6 +173,53 @@ function renderTopics(articles) {
     });
   });
 }
+function selectIssue(date) {
+  if (!state.reports.some((report) => report.date === date)) return false;
+  state.date = date;
+  state.visible = 8;
+  state.topic = "";
+  state.search = "";
+  state.priority = 0;
+  byId("search").value = "";
+  byId("priority-filter").value = "0";
+  byId("topic-filter").value = "";
+  byId("date-filter").value = date;
+  render();
+  // A direct link to a dated issue can be bookmarked or shared.
+  const url = new URL(window.location.href);
+  url.searchParams.set("issue", date);
+  window.history.replaceState({}, "", url);
+  return true;
+}
+function renderIssueArchive() {
+  const sorted = [...state.reports].sort((a,b) => b.date.localeCompare(a.date));
+  const i = sorted.findIndex(r => r.date === state.date);
+  byId("issue-calendar").value = state.date;
+  byId("issue-calendar").min = sorted[sorted.length - 1]?.date || "";
+  byId("issue-calendar").max = sorted[0]?.date || "";
+  byId("previous-issue").disabled = i === sorted.length - 1 || i < 0;
+  byId("next-issue").disabled = i === 0 || i < 0;
+  byId("issue-strip").innerHTML = sorted.map(report => {
+    const n = (report.articles || []).length;
+    const isActive = report.date === state.date;
+    return '<button type="button" class="issue-tile' + (isActive ? ' active' : '') +
+      '" data-date="' + htmlEscape(report.date) + '" aria-current="' + (isActive ? "date" : "false") + '">' +
+      '<span>' + htmlEscape(formatDate(report.date)) + '</span>' +
+      '<strong>' + n + ' treatment' + (n === 1 ? '' : 's') + '</strong>' +
+      '<small>' + (report.secondary_articles || []).length + ' other studies</small></button>';
+  }).join("");
+  byId("issue-strip").querySelectorAll("button[data-date]").forEach(btn => {
+    btn.addEventListener("click", () => selectIssue(btn.getAttribute("data-date")));
+  });
+}
+function renderSecondary() {
+  const items = secondaryArticles();
+  byId("secondary-count").textContent = items.length + " broader research items";
+  byId("secondary-counter").textContent = "(" + items.length + ")";
+  byId("secondary-list").innerHTML = items.length
+    ? items.map((a, i) => makeArticleCard(a, i)).join("")
+    : '<div class="empty-state">No additional research articles were selected for this issue.</div>';
+}
 function renderArticles() {
   const list = filteredArticles();
   byId("results-label").textContent = fmtNumber(list.length) + " matching articles";
@@ -187,23 +237,41 @@ function render() {
   byId("stat-selected").textContent = fmtNumber(articles.length);
   byId("stat-high").textContent = fmtNumber(articles.filter((a) => Number(a.score) >= 80).length);
   byId("stat-topics").textContent = fmtNumber(new Set(articles.map((a) => a.topic)).size);
-  byId("run-health").textContent = legacy ? "Legacy report · older screening" : "Automated screening · v2";
+  byId("run-health").textContent = legacy ? "Legacy report · older screening" : "Automated screening · version " + report.screening_version;
   byId("data-note").textContent = report?.note || "No reports available yet.";
   renderFeatured(report);
   renderTopics(articles);
   renderArticles();
+  renderSecondary();
+  renderIssueArchive();
 }
 function init(reports) {
   state.reports = reports;
-  state.date = reports[0]?.date || "";
+  const requestedDate = new URL(window.location.href).searchParams.get("issue");
+  state.date = reports.some(r => r.date === requestedDate) ? requestedDate : (reports[0]?.date || "");
   byId("date-filter").innerHTML = reports.map((r) => '<option value="' + htmlEscape(r.date) + '">' + htmlEscape(formatDate(r.date)) + '</option>').join("");
+  byId("date-filter").value = state.date;
   const topics = new Set(reports.flatMap((r) => (r.articles || []).map((a) => a.topic).filter(Boolean)));
   byId("topic-filter").innerHTML = '<option value="">All topics</option>' +
     [...topics].sort().map((t) => '<option value="' + htmlEscape(t) + '">' + htmlEscape(t) + '</option>').join("");
   render();
 }
 byId("search").addEventListener("input", (ev) => { state.search = ev.target.value; state.visible = 8; renderArticles(); });
-byId("date-filter").addEventListener("change", (ev) => { state.date = ev.target.value; state.visible = 8; state.topic = ""; byId("topic-filter").value = ""; render(); });
+byId("date-filter").addEventListener("change", (ev) => selectIssue(ev.target.value));
+byId("issue-calendar").addEventListener("change", (ev) => {
+  if (!selectIssue(ev.target.value)) {
+    byId("issue-calendar").value = state.date;
+    window.alert("There is no published issue for that date. Choose one of the available archive cards.");
+  }
+});
+byId("previous-issue").addEventListener("click", () => {
+  const index = state.reports.findIndex(r => r.date === state.date);
+  if (index >= 0 && index < state.reports.length - 1) selectIssue(state.reports[index + 1].date);
+});
+byId("next-issue").addEventListener("click", () => {
+  const index = state.reports.findIndex(r => r.date === state.date);
+  if (index > 0) selectIssue(state.reports[index - 1].date);
+});
 byId("topic-filter").addEventListener("change", (ev) => { state.topic = ev.target.value; state.visible = 8; renderArticles(); });
 byId("priority-filter").addEventListener("change", (ev) => { state.priority = Number(ev.target.value) || 0; state.visible = 8; renderArticles(); });
 byId("load-more").addEventListener("click", () => { state.visible += 12; renderArticles(); });
