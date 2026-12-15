@@ -16,7 +16,7 @@ import xml.etree.ElementTree as ET
 ROOT = pathlib.Path(__file__).resolve().parent
 REPORTS = ROOT / "reports.json"
 MODEL = os.getenv("PDE_AI_MODEL", "gpt-4.1-mini")
-MAX_REVIEWS = min(5, max(1, int(os.getenv("PDE_AI_MAX_ARTICLES", "3"))))
+MAX_REVIEWS = min(8, max(1, int(os.getenv("PDE_AI_MAX_ARTICLES", "8"))))
 FIELDS = ("clinical_question", "study_design", "population", "intervention", "comparator",
           "primary_outcome", "secondary_outcomes", "safety", "statistics",
           "internal_validity", "strengths", "limitations", "external_validity",
