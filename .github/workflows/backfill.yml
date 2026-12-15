@@ -10,9 +10,10 @@ name: Build Six-Month Archive
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
-  group: push-dose-publishing
+  group: push-dose-historical-archive
   cancel-in-progress: true
 
 jobs:
@@ -20,6 +21,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
+      - name: Cancel stalled legacy historical import
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/actions/runs/49474832062/cancel" || true
       - name: Checkout repository
         uses: actions/checkout@v4
       - name: Set up Python
