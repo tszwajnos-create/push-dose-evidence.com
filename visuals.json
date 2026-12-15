@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "method_note": "Infographic data were extracted from the cited paper/abstract and source-checked by an AI assistant. They have not been independently verified by a clinical editor.",
+  "articles": {
+    "43167898": {
+      "evidence_basis": "Open-access full text (Critical Care, published December 10, 2026)",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13857336/",
+      "key_finding": "Intravenous thiamine did not significantly improve the primary bicarbonate outcome. Shorter ICU stay was a secondary finding.",
+      "study_meta": "Randomized, double-blind, placebo-controlled trial · 100 analyzed (52 thiamine, 48 placebo)",
+      "figures": [
+        {
+          "type": "finding",
+          "title": "Primary endpoint",
+          "label": "Bicarbonate change over 24 hours",
+          "finding": "No statistically significant difference between groups",
+          "p_value": "0.343",
+          "primary": true,
+          "note": "Serial bicarbonate concentrations were analyzed using a linear mixed-effects model; this is not an effect-size estimate."
+        },
+        {
+          "type": "bars",
+          "title": "Median ICU length of stay",
+          "unit": "days",
+          "primary": false,
+          "p_value": "0.008",
+          "groups": [
+            {
+              "label": "Thiamine",
+              "value": 1.2,
+              "display": "1.2 days",
+              "detail": "IQR 0.9–1.7; n=52"
+            },
+            {
+              "label": "Placebo",
+              "value": 1.5,
+              "display": "1.5 days",
+              "detail": "IQR 1.0–2.1; n=48"
+            }
+          ],
+          "note": "Secondary outcome. Adjusted geometric mean ratio 0.7 (95% CI 0.5–0.9). The bars display medians, not adjusted estimates."
+        }
+      ]
+    },
+    "43170458": {
+      "evidence_basis": "PubMed abstract (Academic Emergency Medicine, December 2026)",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/43170458/",
+      "key_finding": "All three nebulized fentanyl doses reduced pain scores; the overall between-group comparison was not statistically significant.",
+      "study_meta": "Single-center randomized, triple-blind, three-arm trial · 102 analyzed (34 per group)",
+      "figures": [
+        {
+          "type": "bars",
+          "title": "Mean pain-score reduction at 30 minutes",
+          "unit": "VNRS points",
+          "primary": true,
+          "p_value": "0.080",
+          "groups": [
+            {
+              "label": "2 mcg/kg",
+              "value": 3.11,
+              "display": "3.11 points",
+              "detail": "SD 1.81; n=34"
+            },
+            {
+              "label": "3 mcg/kg",
+              "value": 3.26,
+              "display": "3.26 points",
+              "detail": "SD 2.21; n=34"
+            },
+            {
+              "label": "4 mcg/kg",
+              "value": 4.15,
+              "display": "4.15 points",
+              "detail": "SD 2.21; n=34"
+            }
+          ],
+          "note": "Magnitude of mean VNRS decreases is shown as positive bar lengths. Reported signed changes were −3.11, −3.26 and −4.15, respectively. P = 0.080 for the between-group comparison; not evidence that the highest dose is superior."
+        }
+      ]
+    }
+  }
+}
