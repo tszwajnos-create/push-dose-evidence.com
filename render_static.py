@@ -40,7 +40,10 @@ def issue_html(report: dict) -> str:
         '<p class="static-intro">This reading list is embedded directly in the page so articles remain accessible if the interactive archive cannot load.</p>',
     ]
     if not articles:
-        sections.append('<p>No treatment-focused studies met the daily criteria. See the source literature for complete coverage.</p>')
+        message = ("No treatment-focused studies were verified; search coverage was incomplete."
+                   if report.get("search_status") == "Search incomplete" or report.get("failed_topics")
+                   else "No treatment-focused studies met the daily criteria. See the source literature for coverage.")
+        sections.append('<p>' + message + '</p>')
     for i, a in enumerate(articles[:8], 1):
         title = escape(a.get("title", "Untitled study"))
         journal = escape(a.get("journal", "Journal not listed"))
@@ -52,7 +55,7 @@ def issue_html(report: dict) -> str:
             '<p>' + journal + ' · ' + kind + '</p></div></article>'
         )
     sections.extend([
-        '<p class="static-footer-note">Source: MEDLINE via Europe PMC. Automated screening only; independently verify study methods and treatment outcomes.</p>',
+        '<p class="static-footer-note">Sources: indexed literature records. Automated screening only; independently verify study methods and treatment outcomes.</p>',
         '</section>',
     ])
     return "\n".join(sections)
@@ -76,7 +79,7 @@ def build(index: str, data: dict) -> str:
         "stat-selected": str(len(latest.get("articles") or [])),
         "stat-topics": str(len({a.get("topic") for a in latest.get("articles", []) if a.get("topic")})),
         "stat-screened": str(latest.get("records_unique", "—")),
-        "run-health": "Latest issue ready",
+        "run-health": escape(latest.get("search_status") or ("Search incomplete" if latest.get("failed_topics") else "Latest issue ready")),
         "data-note": escape(latest.get("note", "MEDLINE research summary")),
     }
     for element_id, value in values.items():

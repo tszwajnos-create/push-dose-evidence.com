@@ -9,8 +9,8 @@ Live site: https://tszwajnos-create.github.io/push-dose-evidence.com/
 The GitHub Action in \`.github/workflows/daily.yml\` runs at **13:00 UTC** (7 AM Central Standard Time or 8 AM Central Daylight Time; GitHub may delay scheduled workflows). It:
 
 1. Runs the regression tests (\`python -m unittest -v test_update.py\`).
-2. Queries **Europe PMC MEDLINE** across 11 topic searches for articles newly published or indexed within a rolling 7-day period.
-3. Screens article titles/abstracts for clinical and pharmacotherapy relevance, excludes obvious case reports/comments, and deduplicates by PMID/DOI.
+2. Queries **Europe PMC** and **PubMed E-utilities** for separate publication and indexing date windows; PubMed surveillance targets 50 indexed journals. This is not direct publisher-site surveillance. Requests make up to three attempts, and incomplete searches are labeled.
+3. Screens article titles/abstracts for clinical and pharmacotherapy relevance, excludes obvious case reports/comments from daily treatment triage, and deduplicates by PMID/DOI across published issues. A previously supplemental article may be promoted if updated rules establish a direct treatment question.
 4. Writes up to 8 treatment-focused articles plus a separate secondary list to \`reports.json\`, preserving prior report days.
 5. Commits the updated JSON to the default branch.
 
@@ -50,8 +50,8 @@ Edit \`index.html\`, \`styles.css\`, \`app.js\`, or \`update.py\` in a new branc
 
 ## Limitations and operating notes
 
-- Europe PMC MEDLINE is the only automated retrieval source at present. It offers useful coverage but is not exhaustive.
-- Search terms, record ordering, API limits (up to 100 per topic), and an 18-item publication cap mean relevant studies may be missed.
+- PubMed and Europe PMC provide overlapping, finite, indexed retrieval, not exhaustive publisher coverage. Search caps, failed requests, and actual per-query counts are present in each report.
+- Search terms, record ordering, API limits (100 Europe PMC or 150 PubMed records per query), and daily selection caps mean relevant studies may be missed. Same-day reruns retain previously published selections.
 - Misleading legacy V1 report data is excluded from newly generated reports. Older commits remain available in Git history.
 - A publication date can precede the ingestion date. Search both online publication and indexing dates.
 - Never enter GitHub passwords, account credentials, or API keys into public repository files.
@@ -164,3 +164,8 @@ Run `python -m unittest -v test_evidence_briefs.py` for provenance tests. It che
 ## Daily issue visual evidence miniatures
 
 The dated archive builder writes `briefs.json` for all selected articles in the stored live reports. The daily homepage loads this lightweight summary and displays a source-quoted result or a published OR/RR/HR plus its 95% CI immediately in the article card. Source-extracted values are not labeled as primary outcomes or treatment recommendations unless independently confirmed. The two manually source-checked figures in `visuals.json` take precedence over automatic extracts. `briefs.json` is regenerated and committed by the daily workflow together with permanent archive pages. If unavailable, ordinary indexed-abstract snippets remain as fallback.
+
+
+### Publishing reliability (December 18, 2026)
+
+Empty but valid issues no longer fail the static-page or browser regression tests. An all-source retrieval failure leaves the existing reports unchanged; partial coverage and query caps are labeled. A second broader search runs when no treatment studies are found. Each run attempts to recover the most recent missed date within the rolling window, marking it as reconstructed rather than originally published. Optional registry, abstract-enrichment and AI steps have bounded runtimes so ancillary work cannot block daily publication. The homepage flags an overdue issue after 10:00 AM Central Time. FDA monitoring and direct daily publisher website checks are not implemented by this repair.

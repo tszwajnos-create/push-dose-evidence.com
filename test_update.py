@@ -1,5 +1,6 @@
 """Smoke tests for clinically focused rule-based literature triage."""
 import unittest
+from unittest.mock import patch
 import update
 
 
@@ -172,6 +173,71 @@ class ScreeningTests(unittest.TestCase):
             self.assertEqual(len(newer["reports"][0]["secondary_articles"]), 1)
         finally:
             update.search_europe_pmc = previous
+
+    def test_acute_treatment_title_with_drug_in_abstract_is_primary(self):
+        a = update.score_article(record("Acute Treatment of Hyperkalemia in the Emergency Department: A Randomized Clinical Trial",
+            "Patients received insulin, dextrose, or nebulized salbutamol.", ["Randomized Controlled Trial"]))
+        self.assertIsNotNone(a)
+        self.assertEqual(a["lane"], "primary")
+        self.assertEqual(a["topic"], "Endocrine")
+
+    def test_pubmed_search_plan_has_separate_date_fields_and_journal_targets(self):
+        europe, pubmed = update.search_plan(update.dt.date(2026, 12, 12), update.dt.date(2026, 12, 18), True)
+        self.assertGreaterEqual(len(update.JOURNALS), 40)
+        self.assertTrue(any("FIRST_IDATE" in q for _, q in europe))
+        self.assertTrue(any("FIRST_PDATE" in q for _, q in europe))
+        self.assertTrue(any("[edat]" in q for _, q in pubmed))
+        self.assertTrue(any("[dp]" in q for _, q in pubmed))
+        self.assertTrue(all(any('"' + journal + '"[jour]' in q for _, q in pubmed) for journal in update.JOURNALS))
+
+    def test_pubmed_xml_conversion(self):
+        xml = b"""<PubmedArticleSet><PubmedArticle><MedlineCitation><PMID>123</PMID><Article>
+        <ArticleTitle>Oseltamivir for critically ill patients with influenza: randomized trial</ArticleTitle>
+        <Abstract><AbstractText Label="RESULTS">Patients randomized.</AbstractText></Abstract>
+        <Journal><Title>Example Journal</Title><JournalIssue><PubDate><Year>2026</Year><Month>Dec</Month></PubDate></JournalIssue></Journal>
+        <ArticleDate DateType="Electronic"><Year>2026</Year><Month>12</Month><Day>17</Day></ArticleDate>
+        <PublicationTypeList><PublicationType>Randomized Controlled Trial</PublicationType></PublicationTypeList>
+        </Article></MedlineCitation><PubmedData><ArticleIdList><ArticleId IdType="doi">10.1000/example</ArticleId></ArticleIdList></PubmedData>
+        </PubmedArticle></PubmedArticleSet>"""
+        rec = update.parse_pubmed(xml)[0]
+        self.assertEqual(rec["firstPublicationDate"], "2026-12-17")
+        self.assertEqual(rec["doi"], "10.1000/example")
+        self.assertEqual(rec["abstractText"], "RESULTS: Patients randomized.")
+        self.assertEqual(update.score_article(rec)["lane"], "primary")
+
+    def test_secondary_can_be_promoted_once_and_primary_is_not_duplicated(self):
+        new = record("Acute Treatment of Hyperkalemia in the Emergency Department: A Randomized Clinical Trial",
+                     "Insulin and salbutamol compared in acute care.", ["Randomized Controlled Trial"], pmid="100")
+        old = {"reports": [{"date": "2026-12-16", "screening_version": 3, "articles": [],
+                            "secondary_articles": [{"pmid": "100", "doi": "10.1000/example.100"}]}]}
+        with patch.object(update, "search_europe_pmc", return_value=[new]):
+            report = update.build_report(old, update.dt.date(2026, 12, 17))
+            self.assertTrue(report["reports"][0]["articles"][0]["previously_secondary"])
+            second = update.build_report(report, update.dt.date(2026, 12, 18))
+            self.assertEqual(second["reports"][0]["articles"], [])
+
+    def test_partial_search_is_not_negative_search(self):
+        def search(query):
+            if "FIRST_IDATE" in query:
+                raise ConnectionError("unavailable")
+            return []
+        with patch.object(update, "search_europe_pmc", side_effect=search):
+            report = update.build_report({"reports": []}, update.dt.date(2026, 12, 18))["reports"][0]
+        self.assertEqual(report["search_status"], "Search incomplete")
+        self.assertIn("not evidence of no publications", report["note"])
+        self.assertGreater(report["searches_attempted"], len(update.TOPIC_SEARCHES) * 2)
+
+    def test_successful_empty_search_performs_verification(self):
+        with patch.object(update, "search_europe_pmc", return_value=[]) as search:
+            report = update.build_report({"reports": []}, update.dt.date(2026, 12, 18))["reports"][0]
+        self.assertEqual(report["search_status"], "No eligible treatment articles")
+        self.assertEqual(search.call_count, len(update.TOPIC_SEARCHES) * 2 + 2)
+
+    def test_request_retries_twice_after_failure(self):
+        with patch.object(update.urllib.request, "urlopen", side_effect=ConnectionError("test")) as request, patch.object(update.time, "sleep"):
+            with self.assertRaises(ConnectionError):
+                update.request_bytes("https://example.invalid/")
+            self.assertEqual(request.call_count, 3)
 
     def test_all_search_failures_do_not_overwrite(self):
         original = {"reports": []}

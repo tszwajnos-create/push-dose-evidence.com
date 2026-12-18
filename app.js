@@ -232,7 +232,7 @@ function makeArticleCard(article, position) {
 function renderFeatured(report) {
   const featured = report?.articles?.find(a => editorialVisuals[String(a.pmid || "")]) || report?.articles?.[0];
   if (!featured) {
-    byId("featured").innerHTML = '<div class="empty-state"><h3>No treatment studies selected for this issue</h3><p>There may be no new qualifying pharmacotherapy studies today. The issue archive and source literature remain available.</p></div>';
+    byId("featured").innerHTML = '<div class="empty-state"><h3>No treatment studies selected for this issue</h3><p>The issue archive and source literature remain available. Check search status before interpreting an empty issue.</p></div>';
     return;
   }
   const link = sourceLink(featured);
@@ -333,8 +333,15 @@ function render() {
   byId("stat-screened").textContent = report && typeof report.records_unique === "number" ? fmtNumber(report.records_unique) : "—";
   byId("stat-selected").textContent = fmtNumber(articles.length);
   byId("stat-topics").textContent = fmtNumber(new Set(articles.map((a) => a.topic)).size);
-  byId("run-health").textContent = legacy ? "Older issue" : "Screened from MEDLINE";
-  byId("data-note").textContent = report?.note || "No reports available yet.";
+  const incomplete = report?.search_status === "Search incomplete" || Boolean(report?.failed_topics?.length);
+  byId("run-health").textContent = legacy ? "Older issue" : (report.search_status || (incomplete ? "Search incomplete" : "Search completed"));
+  const now = new Intl.DateTimeFormat("en-US", {timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23"}).formatToParts(new Date());
+  const part = type => now.find(p => p.type === type)?.value;
+  const localDate = part("year") + "-" + part("month") + "-" + part("day");
+  const latest = state.reports[0]?.date;
+  const stale = report?.date === latest && latest < localDate && Number(part("hour")) >= 10;
+  if (stale) byId("run-health").textContent = "Update overdue";
+  byId("data-note").textContent = (stale ? "Today's issue has not been published yet. Last published: " + latest + ". " : "") + (report?.note || "No reports available yet.");
   renderFeatured(report);
   renderTopics(articles);
   renderArticles();

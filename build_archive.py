@@ -195,10 +195,11 @@ def shell(title, body, prefix):
 
 def issue_page(r, visuals, previous, following):
     date = str(r["date"])
+    recovered = r.get("issue_type") == "missed_run_recovery"
     historical = r.get("issue_type") == "retrospective_reconstruction"
     papers = r.get("articles", [])
     others = r.get("secondary_articles", [])
-    label = "RETROSPECTIVE RECONSTRUCTION" if historical else "PUBLISHED DAILY ISSUE"
+    label = "RECOVERED MISSED ISSUE" if recovered else ("RETROSPECTIVE RECONSTRUCTION" if historical else "PUBLISHED DAILY ISSUE")
     nav = '<div class="issue-page-nav">' + (
         '<a href="../' + previous + '/">← ' + esc(previous) + '</a>' if previous else '<span></span>'
     ) + '<a href="../../archive/">Browse all dates</a>' + (
@@ -208,9 +209,9 @@ def issue_page(r, visuals, previous, following):
         '<div class="archive-intro"><p class="kicker">' + label + '</p>'
         '<h1>' + esc(date) + '</h1><p>' +
         ('Articles grouped by their first indexed publication date. This edition was reconstructed later and was not actually published by the website on that date.'
-         if historical else 'Preserved daily literature selection as published by the site.') +
+         if historical else ('This issue was searched and reconstructed later after the original scheduled run was missed.' if recovered else 'Preserved daily literature selection as published by the site.')) +
         '</p><div class="issue-count">' + str(len(papers)) + ' selected treatment studies · ' +
-        str(len(others)) + ' additional papers</div></div>' + nav +
+        str(len(others)) + ' additional papers</div>' + ('<p class="source-note">' + esc(r.get("note")) + '</p>' if r.get("note") else '') + '</div>' + nav +
         ('<div class="paper-list">' + '\n'.join(evidence_card(a, i, visuals) for i, a in enumerate(papers, 1)) + '</div>'
          if papers else '<div class="empty-issue"><h2>No eligible studies selected</h2><p>'
          'A blank date means our limited automated search did not select a treatment study; '
@@ -292,7 +293,7 @@ def browse_home(catalog):
         '<p id="study-result-count" class="archive-stat">Showing recent examples; loading searchable index…</p>'
         '<div id="study-results" class="browse-results">' + fallback + '</div>'
         '<button type="button" id="study-more" class="archive-load-more" hidden>Load more results</button>'
-        '<p class="archive-disclaimer">Search results reflect a selective, limited MEDLINE retrieval, '
+        '<p class="archive-disclaimer">Search results reflect a selective, limited indexed-literature retrieval, '
         'not an exhaustive systematic search. Case reports appear here for reference, not as comparative treatment evidence.</p>'
         '<script src="../browse.js" defer></script>'
     )
@@ -320,7 +321,7 @@ def build():
         "issues": [
             {"date":date, "articles":len(bydate[date].get("articles", [])),
              "other":len(bydate[date].get("secondary_articles", [])),
-             "reconstructed":bydate[date].get("issue_type") == "retrospective_reconstruction"}
+             "reconstructed":bydate[date].get("issue_type") in ("retrospective_reconstruction", "missed_run_recovery")}
             for date in reversed(all_dates)
         ],
     }
@@ -348,7 +349,7 @@ def build():
             if pmid.isdigit():
                 daily_briefs[pmid] = evidence_briefs.brief(article)
     (ROOT/"briefs.json").write_text(
-        json.dumps({"basis":"Indexed MEDLINE abstracts; automated quotes, not clinical appraisals",
+        json.dumps({"basis":"Indexed PubMed / Europe PMC abstracts; automated quotes, not clinical appraisals",
                     "briefs":daily_briefs}, ensure_ascii=False, separators=(",", ":")),
         encoding="utf8")
 
@@ -365,7 +366,7 @@ def build():
     catalog = sorted(studies.values(), key=lambda a:(a["date"],a["title"]), reverse=True)
     (ROOT/"catalog.json").write_text(
         json.dumps({"updated_on":all_dates[-1], "studies":catalog,
-                    "source":"Selective, non-exhaustive Europe PMC MEDLINE research index"},
+                    "source":"Selective, non-exhaustive PubMed and Europe PMC research index"},
                    ensure_ascii=False, separators=(",", ":")), encoding="utf8")
     (BROWSE_DIR/"index.html").write_text(browse_home(catalog), encoding="utf8")
     print(f"Generated {len(all_dates)} permanent date pages and {len(catalog)} searchable studies.")

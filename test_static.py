@@ -26,7 +26,7 @@ class StaticIssueTests(unittest.TestCase):
             self.assertIn("0 selected", preview)
             self.assertNotIn('class="static-study"', preview)
             self.assertIn("No treatment-focused studies", preview)
-        self.assertIn("Latest issue ready", updated)
+        self.assertIn(latest.get("search_status") or ("Search incomplete" if latest.get("failed_topics") else "Latest issue ready"), updated)
 
     def test_empty_issue_is_valid(self):
         template = (ROOT / "index.html").read_text(encoding="utf-8")

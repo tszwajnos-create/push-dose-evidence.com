@@ -33,12 +33,13 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           persist-credentials: true
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -47,21 +48,27 @@ jobs:
 
       - name: Validate screening logic
         run: |
-          python -m unittest -v test_update.py test_trials.py test_static.py
+          python -m unittest -v test_update.py test_trials.py test_static.py test_archive.py test_evidence_briefs.py test_reviews.py
           node test_browser.cjs
 
       - name: Retrieve and screen literature
         run: python update.py
 
       - name: Refresh Next Dose ClinicalTrials.gov watchlist
+        timeout-minutes: 5
+        continue-on-error: true
         run: |
           python update_trials.py || echo "::warning::ClinicalTrials.gov unavailable; keeping last verified trial snapshot."
 
       - name: Retrieve full indexed abstracts for selected studies
+        timeout-minutes: 8
+        continue-on-error: true
         run: |
           python enrich_abstracts.py || echo "::warning::Abstract enrichment failed; retaining original source excerpts."
 
       - name: Generate optional AI journal club drafts
+        timeout-minutes: 5
+        continue-on-error: true
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           PDE_AI_MODEL: ${{ vars.PDE_AI_MODEL || 'gpt-4.1-mini' }}

@@ -1,4 +1,4 @@
-"""Push Dose Evidence: transparent, conservative Europe PMC surveillance.
+"""Push Dose Evidence: transparent PubMed and Europe PMC surveillance.
 
 Automated discovery only. This script never invents numerical outcomes or claims
 that abstracts have been independently appraised.
@@ -6,6 +6,10 @@ that abstracts have been independently appraised.
 from __future__ import annotations
 
 import datetime as dt
+import calendar
+from concurrent.futures import ThreadPoolExecutor
+import time
+import xml.etree.ElementTree as ET
 import html
 import json
 import pathlib
@@ -26,23 +30,29 @@ TOPIC_SEARCHES = {
     "Toxicology": "overdose OR poisoning OR antidote OR toxicology",
     "Cardiology": "atrial fibrillation OR cardioversion OR arrhythmia OR heart failure",
     "Neurology": "stroke OR status epilepticus OR seizure OR migraine",
-    "Infectious disease": "sepsis OR septic shock OR antibiotic OR antimicrobial",
+    "Infectious disease": "sepsis OR septic shock OR antibiotic OR antimicrobial OR influenza OR antiviral OR oseltamivir",
     "Trauma": "trauma OR hemorrhage OR haemorrhage OR anticoagulation reversal",
     "Sedation & RSI": "intubation OR induction OR sedation OR analgesia",
-    "Endocrine": "ketoacidosis OR hypoglycemia OR diabetic emergency",
+    "Endocrine": "ketoacidosis OR hypoglycemia OR hyperkalemia OR hyperkalaemia OR diabetic emergency",
     "Medication safety": "medication safety OR emergency pharmacist OR medication error",
-    "Pediatrics": "pediatric emergency OR paediatric resuscitation",
+    "Pediatrics": "pediatric emergency OR paediatric emergency OR pediatric resuscitation OR paediatric resuscitation",
+    "Anticoagulation and reversal": "anticoagulation OR anticoagulant reversal OR intracerebral hemorrhage OR intracranial haemorrhage",
+    "Push-dose vasopressors": "push-dose OR bolus vasopressor OR peri-intubation vasopressor",
+    "Magnesium": "magnesium AND (migraine OR atrial fibrillation OR rapid ventricular response OR metoprolol OR diltiazem)",
+    "Analgesia": "acute pain OR analgesia OR opioid OR fentanyl",
+    "Metabolic emergencies": "hyperkalemia OR hyperkalaemia OR ketoacidosis OR hypoglycemia",
     "Psychiatry": "acute agitation OR psychiatric emergency",
 }
 
 PHARM_TITLE = re.compile(
     r"\b(?:pharmacotherap\w*|pharmacolog\w*|drug\w*|medication\w*|"
-    r"antibiotic\w*|antimicrobial\w*|anticoagula\w*|antiplatelet\w*|"
+    r"antibiotic\w*|antimicrobial\w*|anticoagula\w*|antiplatelet\w*|antiviral\w*|"
     r"thromboly\w*|vasopressor\w*|analgesi\w*|sedati\w*|opioid\w*|"
     r"antidote\w*|insulin|glucagon|thiamine|magnesium|epinephrine|"
     r"adrenaline|norepinephrine|noradrenaline|phenylephrine|vasopressin|"
     r"ketamine|etomidate|propofol|remimazolam|midazolam|fentanyl|morphine|"
     r"hydromorphone|buprenorphine|naloxone|flumazenil|rocuronium|"
+    r"oseltamivir|baloxavir|salbutamol|albuterol|dextrose|hydrocortisone|dexamethasone|methylprednisolone|calcium gluconate|calcium chloride|sodium bicarbonate|levetiracetam|valproate|lacosamide|nicardipine|clevidipine|labetalol|droperidol|haloperidol|olanzapine|ceftriaxone|acyclovir|fomepizole|acetylcysteine|sugammadex|isoflurane|"
     r"succinylcholine|metoprolol|diltiazem|amiodarone|adenosine|"
     r"lidocaine|alteplase|tenecteplase|tranexamic|prothrombin complex|"
     r"4f.pcc|andexanet|cefepime|vancomycin|piperacillin|meropenem|"
@@ -58,7 +68,7 @@ ED_TITLE = re.compile(
     r"prehospital|out.of.hospital|critically ill|critical care|intensive care|"
     r"ICU|cardiac arrest|resuscitation|shock|trauma|sepsis|septic|"
     r"overdose|poisoning|intubation|status epilepticus|stroke|"
-    r"diabetic ketoacidosis|ketoacidosis|DKA|hypoglycemia|"
+    r"diabetic ketoacidosis|ketoacidosis|DKA|hypoglycemia|hyperkalemia|hyperkalaemia|intracerebral hemorrhage|"
     r"atrial fibrillation|cardioversion|migraine|acute pain|"
     r"hemorrhage|haemorrhage|acute agitation|anaphylaxis)\b",
     re.I,
@@ -88,7 +98,7 @@ OUTPATIENT_EXCLUDE = re.compile(
 NON_THERAPEUTIC = re.compile(
     r"\b(?:telemedicine|whatsapp|remote follow.up|post.stroke follow.up|"
     r"medication adherence|self.management|discrepanc\w*|reconcil\w*|"
-    r"comorbidity ind\w*|risk tool|risk prediction|diagnostic accuracy|"
+    r"comorbidity ind\w*|metabolic score|risk tool|risk prediction|diagnostic accuracy|"
     r"biomarker\w*|machine learning|screening program|"
     r"quality improvement|workflow|patient engagement|"
     r"utilization pattern|prescribing trend|secular trend|"
@@ -132,9 +142,10 @@ def editorial_lane(article: dict) -> tuple[str, str]:
         return "secondary", "Care delivery, measurement, medication process, or non-treatment research."
     if NON_ED_PROCEDURE.search(title):
         return "secondary", "Primarily elective/perioperative rather than acute EM care."
-    if not STRONG_DRUG.search(title):
+    abstract = clean(article.get("abstract"))
+    if not (PHARM_TITLE.search(title) or (THERAPY_TITLE.search(title) and PHARM_TITLE.search(abstract))):
         return "secondary", "No clearly named therapeutic agent or actionable drug class in the title."
-    if not TREATMENT_QUESTION.search(title) and "randomized trial" not in design.lower():
+    if not TREATMENT_QUESTION.search(title) and not any(x in design.lower() for x in ("randomized trial", "guideline", "meta-analysis")):
         return "secondary", "No direct acute medication treatment/dosing question evident from the title."
     return "primary", "Direct acute medication treatment, dosing, safety or intervention comparison to consider."
 
@@ -172,10 +183,10 @@ def classify_topic(title: str, abstract: str) -> str:
         return "Pediatrics"
     patterns = [
         ("Toxicology", r"\b(?:overdose|poisoning|intoxicat\w*|antidote|toxicolog\w*|naloxone)\b"),
-        ("Endocrine", r"\b(?:ketoacidosis|DKA|hypoglycemi\w*|insulin)\b"),
+        ("Endocrine", r"\b(?:ketoacidosis|DKA|hypoglycemi\w*|hyperkalemia|hyperkalaemia|insulin)\b"),
         ("Neurology", r"\b(?:stroke|seizure|epilepticus|migraine|thromboly\w*|tenecteplase|alteplase)\b"),
         ("Trauma", r"\b(?:trauma|hemorrhag\w*|haemorrhag\w*|massive transfusion|prothrombin complex)\b"),
-        ("Infectious disease", r"\b(?:sepsis|septic|antibiotic\w*|antimicrobial\w*|infection\w*|cefepime|vancomycin)\b"),
+        ("Infectious disease", r"\b(?:sepsis|septic|influenza|oseltamivir|antibiotic\w*|antimicrobial\w*|infection\w*|cefepime|vancomycin)\b"),
         ("Sedation & RSI", r"\b(?:intubat\w*|rapid.sequence|sedat\w*|analgesi\w*|pain|ketamine|etomidate|propofol|fentanyl)\b"),
         ("Cardiology", r"\b(?:atrial fibrillation|arrhythmi\w*|cardioversion|heart failure|adenosine|metoprolol|amiodarone)\b"),
         ("Resuscitation", r"\b(?:cardiac arrest|resuscitat\w*|shock|vasopressor\w*|norepinephrine|epinephrine)\b"),
@@ -210,9 +221,9 @@ def score_article(record: dict) -> dict | None:
     ed_title = bool(ED_TITLE.search(title))
     # Primary screening is based on the TITLE: general mentions of emergency
     # medicine in an abstract cannot upgrade a non-acute medication study.
-    if not ed_title:
+    if not ed_title and not (title_med and ED_CONTEXT.search(abstract[:900]) and TREATMENT_QUESTION.search(title)):
         return None
-    ed = 30
+    ed = 30 if ed_title else 23
 
     design, evidence, practice = determine_design(title, types)
     if not title_med:
@@ -226,7 +237,7 @@ def score_article(record: dict) -> dict | None:
         "novelty_proxy": novelty,
     }
     score = sum(parts.values())
-    if score < 70:
+    if score < 60:
         return None
 
     pmid = str(record.get("pmid") or "").strip()
@@ -252,7 +263,7 @@ def score_article(record: dict) -> dict | None:
                 break
     pmcid = str(record.get("pmcid") or "").strip()
     is_open_access = str(record.get("isOpenAccess") or "").upper() == "Y"
-    lane, lane_reason = editorial_lane({"title": title, "design": design})
+    lane, lane_reason = editorial_lane({"title": title, "design": design, "abstract": abstract})
     return {
         "lane": lane,
         "lane_reason": lane_reason,
@@ -273,125 +284,320 @@ def score_article(record: dict) -> dict | None:
         "score_version": 2,
         "design": design,
         "review_status": "Automated title/abstract screen only",
-        "source": "Europe PMC / MEDLINE",
+        "source": record.get("_source", "Europe PMC / MEDLINE"),
     }
+
+
+# Journal-specific surveillance through PubMed, not a claim of visiting
+# publisher sites. Multiple journal batches prevent a prolific title from
+# filling a single shared result page.
+JOURNALS = (
+    "N Engl J Med", "JAMA", "Lancet", "BMJ", "JAMA Intern Med",
+    "Ann Emerg Med", "Acad Emerg Med", "Am J Emerg Med", "Emerg Med J",
+    "J Emerg Med", "CJEM", "Resuscitation", "Crit Care", "Crit Care Med",
+    "Intensive Care Med", "Am J Respir Crit Care Med", "Chest",
+    "J Intensive Care", "J Crit Care", "Lancet Respir Med", "JAMA Netw Open",
+    "Clin Toxicol (Phila)", "J Med Toxicol", "Ann Pharmacother",
+    "Pharmacotherapy", "Am J Health Syst Pharm", "J Am Coll Clin Pharm",
+    "J Clin Pharm Ther", "J Am Coll Cardiol", "Circulation", "Heart Rhythm",
+    "Eur Heart J", "Stroke", "Neurology", "JAMA Neurol", "Lancet Neurol",
+    "Clin Infect Dis", "Lancet Infect Dis", "Antimicrob Agents Chemother",
+    "Anesthesiology", "Anesth Analg", "Br J Anaesth", "J Trauma Acute Care Surg",
+    "Pediatr Emerg Care", "Pediatrics", "JAMA Pediatr", "Diabetes Care",
+    "Headache", "Cephalalgia", "Ann Intensive Care",
+)
+EPMC_CAP = 100
+PUBMED_CAP = 150
+ED_TERMS = "emergency OR critical care OR intensive care OR acute OR prehospital OR critically ill"
+MED_TERMS = ("drug OR pharmacotherapy OR treatment OR medication OR randomized OR randomised "
+             "OR therapy OR guideline OR dosing OR vasopressor OR antiviral OR anticoagulant")
+
+
+def request_bytes(url: str) -> bytes:
+    """Three bounded attempts per request; never return an empty success on failure."""
+    request = urllib.request.Request(url, headers={"User-Agent": "PushDoseEvidence/4.0"})
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(request, timeout=20) as response:
+                return response.read()
+        except (OSError, TimeoutError):
+            if attempt == 2:
+                raise
+            time.sleep(1 + 2 * attempt)
+    raise RuntimeError("Request failed")
 
 
 def search_europe_pmc(query: str) -> list[dict]:
     params = urllib.parse.urlencode({
-        "query": query,
-        "format": "json",
-        "resultType": "core",
-        "pageSize": 100,
+        "query": query, "format": "json", "resultType": "core", "pageSize": EPMC_CAP,
     })
-    req = urllib.request.Request(
-        "https://www.ebi.ac.uk/europepmc/webservices/rest/search?" + params,
-        headers={"User-Agent": "PushDoseEvidence/2.0 (+https://europepmc.org)"},
-    )
-    with urllib.request.urlopen(req, timeout=60) as response:
-        result = json.load(response)
-    return result.get("resultList", {}).get("result", [])
+    data = json.loads(request_bytes("https://www.ebi.ac.uk/europepmc/webservices/rest/search?" + params))
+    if "resultList" not in data:
+        raise ValueError("Europe PMC response did not contain search results")
+    return data["resultList"].get("result", [])
 
 
-def build_report(existing: dict, today: dt.date) -> dict:
-    start = today - dt.timedelta(days=WINDOW_DAYS - 1)
-    # Preserve each published issue and its article selections verbatim.
-    # Only the current issue is regenerated (for a code change or manual rerun).
-    old_reports = [r for r in existing.get("reports", [])
-                   if r.get("date") != str(today) and r.get("screening_version", 0) >= 2]
-    already_published = {
-        str(v).lower()
-        for r in old_reports
-        for a in r.get("articles", [])
-        for v in (a.get("pmid"), a.get("doi"))
-        if v
-    }
-    checked = set()
-    candidates = []
-    failures = []
-    fetched_records = 0
+def pubmed_date(node: ET.Element | None) -> str:
+    if node is None:
+        return ""
+    year, month, day = (node.findtext(x, "") for x in ("Year", "Month", "Day"))
+    if not year.isdigit():
+        return ""
+    try:
+        m = int(month) if month.isdigit() else list(calendar.month_abbr).index(month[:3].title())
+        return dt.date(int(year), m, int(day)).isoformat() if day.isdigit() else f"{year}-{m:02d}"
+    except (ValueError, TypeError):
+        return year
 
-    for topic, terms in TOPIC_SEARCHES.items():
-        query = (
-            "(" + terms + ") AND "
-            "(emergency OR critical care OR intensive care OR acute OR prehospital) AND "
-            "(drug OR pharmacotherapy OR treatment OR medication OR randomized) AND "
-            "(FIRST_PDATE:[" + str(start) + " TO " + str(today) + "] OR "
-            "FIRST_IDATE:[" + str(start) + " TO " + str(today) + "]) AND SRC:MED"
-        )
-        try:
-            records = search_europe_pmc(query)
-        except Exception as exc:
-            failures.append(topic + " (" + type(exc).__name__ + ")")
+
+def parse_pubmed(raw: bytes) -> list[dict]:
+    root = ET.fromstring(raw)
+    if root.tag != "PubmedArticleSet":
+        raise ValueError("Unexpected PubMed XML response")
+    out = []
+    for node in root.findall("PubmedArticle"):
+        cite = node.find("MedlineCitation")
+        if cite is None:
             continue
-        fetched_records += len(records)
-        for rec in records:
-            key = str(rec.get("pmid") or rec.get("doi") or "")
-            if not key or key in checked:
-                continue
-            checked.add(key)
-            article = score_article(rec)
-            if not article:
-                continue
-            if article["pmid"].lower() in already_published or (
-                article["doi"] and article["doi"].lower() in already_published
-            ):
-                continue
-            candidates.append(article)
+        article = cite.find("Article")
+        if article is None:
+            continue
+        title_node = article.find("ArticleTitle")
+        title = "".join(title_node.itertext()) if title_node is not None else ""
+        abstract = " ".join(
+            ((x.get("Label") + ": ") if x.get("Label") else "") + "".join(x.itertext())
+            for x in article.findall("Abstract/AbstractText")
+        )
+        ids = {x.get("IdType"): x.text for x in node.findall("PubmedData/ArticleIdList/ArticleId")}
+        electronic = pubmed_date(article.find("ArticleDate[@DateType='Electronic']"))
+        issue_date = pubmed_date(article.find("Journal/JournalIssue/PubDate"))
+        pmcid = ids.get("pmc") or ""
+        out.append({
+            "pmid": cite.findtext("PMID", ""), "doi": ids.get("doi") or "",
+            "pmcid": pmcid, "title": title, "abstractText": abstract,
+            "journalTitle": article.findtext("Journal/Title", ""),
+            "firstPublicationDate": electronic or issue_date,
+            "pubTypeList": {"pubType": [x.text or "" for x in article.findall("PublicationTypeList/PublicationType")]},
+            "_source": "PubMed / NCBI",
+        })
+    return out
 
-    if len(failures) == len(TOPIC_SEARCHES):
+
+def search_pubmed(query: str) -> list[dict]:
+    endpoint = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
+    base = {"db": "pubmed", "tool": "pushdoseevidence"}
+    time.sleep(0.35)  # Stay within the unauthenticated NCBI request limit.
+    params = urllib.parse.urlencode({**base, "term": query, "retmode": "json", "retmax": PUBMED_CAP, "sort": "pub date"})
+    result = json.loads(request_bytes(endpoint + "esearch.fcgi?" + params)).get("esearchresult")
+    if not isinstance(result, dict) or "idlist" not in result or result.get("ERROR"):
+        raise ValueError("PubMed search response was incomplete")
+    ids = result["idlist"]
+    if not ids:
+        return []
+    time.sleep(0.35)
+    params = urllib.parse.urlencode({**base, "id": ",".join(ids), "retmode": "xml"})
+    rows = parse_pubmed(request_bytes(endpoint + "efetch.fcgi?" + params))
+    if len(rows) < len(ids):
+        raise ValueError("PubMed returned only a subset of requested records")
+    return rows
+
+
+def search_plan(start: dt.date, today: dt.date, include_pubmed: bool) -> tuple[list, list]:
+    europe, pubmed = [], []
+    for field in ("FIRST_PDATE", "FIRST_IDATE"):
+        date = f"{field}:[{start} TO {today}]"
+        for topic, terms in TOPIC_SEARCHES.items():
+            europe.append((f"Europe PMC/{field}/{topic}", f"({terms}) AND ({ED_TERMS}) AND ({MED_TERMS}) AND {date} AND SRC:MED"))
+    if include_pubmed:
+        topics = " OR ".join("(" + terms + ")" for terms in TOPIC_SEARCHES.values())
+        for field in ("dp", "edat"):
+            a, b = start.strftime("%Y/%m/%d"), today.strftime("%Y/%m/%d")
+            date = f'("{a}"[{field}] : "{b}"[{field}])'
+            query = f"({topics}) AND ({ED_TERMS}) AND ({MED_TERMS}) AND {date}"
+            pubmed.append((f"PubMed/{field}/all topics", query))
+            for i in range(0, len(JOURNALS), 10):
+                group = JOURNALS[i:i+10]
+                journals = " OR ".join(f'"{journal}"[jour]' for journal in group)
+                pubmed.append((f"PubMed/{field}/journals {i+1}-{i+len(group)}", f"({journals}) AND ({ED_TERMS}) AND ({MED_TERMS}) AND {date}"))
+    return europe, pubmed
+
+
+def build_report(existing: dict, today: dt.date, include_pubmed: bool = False) -> dict:
+    start = today - dt.timedelta(days=WINDOW_DAYS - 1)
+    old_reports = [r for r in existing.get("reports", []) if r.get("date") != str(today)]
+    prior_today = next((r for r in existing.get("reports", []) if r.get("date") == str(today)), None)
+    def prior_ids(field):
+        return {
+            str(v).strip().casefold()
+            for report in old_reports for a in report.get(field, [])
+            for v in (a.get("pmid"), a.get("doi")) if v
+        }
+    prior_primary = prior_ids("articles")
+    prior_secondary = prior_ids("secondary_articles")
+    records = {}
+    failures, capped, counts = [], [], {}
+    successful = 0
+    fetched_records = 0
+    duplicate_records = 0
+    europe, pubmed = search_plan(start, today, include_pubmed)
+
+    def fetch(job, fn):
+        name, query = job
+        try:
+            return name, fn(query), ""
+        except Exception as exc:
+            return name, [], type(exc).__name__
+
+    def consume(result, cap):
+        nonlocal successful, fetched_records, duplicate_records
+        name, rows, error = result
+        if error:
+            failures.append(f"{name} ({error})")
+            return
+        successful += 1
+        fetched_records += len(rows)
+        counts[name] = len(rows)
+        if len(rows) >= cap:
+            capped.append(name)
+        for row in rows:
+            key = str(row.get("pmid") or row.get("doi") or "").strip().casefold()
+            if not key:
+                continue
+            if key in records:
+                duplicate_records += 1
+                old = records[key]
+                # Keep the richest source excerpt; retain other source metadata.
+                if len(clean(row.get("abstractText"))) > len(clean(old.get("abstractText"))):
+                    records[key] = {**old, **{k: v for k, v in row.items() if v}}
+                else:
+                    records[key] = {**row, **{k: v for k, v in old.items() if v}}
+            else:
+                records[key] = row
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for result in pool.map(lambda job: fetch(job, search_europe_pmc), europe):
+            consume(result, EPMC_CAP)
+
+    # NCBI queries are deliberately sequential for rate limiting. If three
+    # consecutive requests fail after retries, record the skipped coverage.
+    streak = 0
+    for job in pubmed:
+        if streak >= 3:
+            failures.append(job[0] + " (skipped after repeated source failures)")
+            continue
+        result = fetch(job, search_pubmed)
+        streak = streak + 1 if result[2] else 0
+        consume(result, PUBMED_CAP)
+
+    if not successful:
         raise RuntimeError("All literature searches failed: previous report preserved.")
 
-    candidates.sort(
-        key=lambda a: (a["score"], a["date"], a["title"].casefold()),
-        reverse=True,
-    )
-    # Separate direct medication decisions from other relevant EM research.
-    # De-duplicate across both lanes before applying their independent caps.
-    chosen = []
-    secondary = []
-    used = set()
-    for a in candidates:
-        keys = [str(x).lower() for x in (a["pmid"], a["doi"]) if x]
-        if any(k in used for k in keys):
+    def screen():
+        candidates = []
+        prior_duplicates, excluded = 0, 0
+        for rec in records.values():
+            article = score_article(rec)
+            if not article:
+                excluded += 1
+                continue
+            keys = {str(x).strip().casefold() for x in (article["pmid"], article["doi"]) if x}
+            if keys & prior_primary or (article["lane"] == "secondary" and keys & prior_secondary):
+                prior_duplicates += 1
+                continue
+            if keys & prior_secondary:
+                article["lane_reason"] += " Previously listed as broader research; promoted after updated screening."
+                article["previously_secondary"] = True
+            candidates.append(article)
+        return candidates, prior_duplicates, excluded
+
+    candidates, prior_duplicates, excluded = screen()
+    fallback = []
+    if not any(x["lane"] == "primary" for x in candidates):
+        # Verify a seemingly empty treatment issue with a broader second pass.
+        for field in ("FIRST_PDATE", "FIRST_IDATE"):
+            fallback.append((f"Europe PMC/{field}/broader verification", f"({ED_TERMS}) AND ({MED_TERMS}) AND {field}:[{start} TO {today}] AND SRC:MED"))
+        for job in fallback:
+            consume(fetch(job, search_europe_pmc), EPMC_CAP)
+        candidates, prior_duplicates, excluded = screen()
+
+    candidates.sort(key=lambda a: (a["score"], a["date"], a["title"].casefold()), reverse=True)
+    chosen, secondary, used = [], [], set()
+    for article in candidates:
+        keys = {str(x).strip().casefold() for x in (article["pmid"], article["doi"]) if x}
+        if keys & used:
             continue
-        lane = a.get("lane", "secondary")
-        target, limit = (chosen, MAX_ARTICLES) if lane == "primary" else (secondary, MAX_SECONDARY)
+        target, limit = (chosen, MAX_ARTICLES) if article["lane"] == "primary" else (secondary, MAX_SECONDARY)
         if len(target) >= limit:
             continue
-        target.append(a)
+        target.append(article)
         used.update(keys)
-        if len(chosen) >= MAX_ARTICLES and len(secondary) >= MAX_SECONDARY:
-            break
 
+    # On a same-day rerun, preserve studies previously published if partial
+    # retrieval has missed them. Keep them in their respective editorial lanes.
+    if prior_today:
+        old_articles = {str(a.get("pmid")): a for a in prior_today.get("articles", []) + prior_today.get("secondary_articles", [])}
+        for article in chosen + secondary:
+            prior = old_articles.get(str(article.get("pmid")))
+            if prior and prior.get("journal_club"):
+                article["journal_club"] = prior["journal_club"]
+        for target, field in ((chosen, "articles"), (secondary, "secondary_articles")):
+            for article in prior_today.get(field, []):
+                keys = {str(x).strip().casefold() for x in (article.get("pmid"), article.get("doi")) if x}
+                if not keys & used:
+                    target.append(article)
+                    used.update(keys)
+
+    incomplete = bool(failures or capped)
+    status = "Search incomplete" if incomplete else "Search completed"
+    if not chosen and not incomplete:
+        status = "No eligible treatment articles"
+    sources = "Europe PMC and PubMed" if include_pubmed else "Europe PMC"
     note = (
-        "Automated title/abstract screening (Europe PMC MEDLINE), seven-day "
-        "rolling window, maximum 100 results per topic. No full-text review "
-        "or verified numerical outcome extraction. "
-        + ("Partial search failures: " + ", ".join(failures) + ". " if failures else "")
-        + ("No new direct treatment-focused studies passed the screening threshold. " if not chosen else "")
-        + (f"Showing {len(chosen)} treatment-focused and {len(secondary)} broader research items." )
+        f"{status}. Automated title/abstract screening ({sources}); separate publication and indexing dates, seven-day window. "
+        f"Retrieved {fetched_records} records; screened {len(records)} unique records; excluded {excluded}; "
+        f"{duplicate_records} repeated source records and {prior_duplicates} previously featured records. "
+        + (f"Search failures: {', '.join(failures)}. " if failures else "")
+        + (f"{len(capped)} searches reached their result cap; coverage may be incomplete. " if capped else "")
+        + (f"PubMed journal surveillance targets {len(JOURNALS)} indexed journals; not direct publisher-site searches. " if include_pubmed else "")
+        + ("No new treatment-focused articles verified; this is not evidence of no publications. " if not chosen and incomplete else "")
+        + f"Showing {len(chosen)} treatment-focused and {len(secondary)} broader research items. "
+        "Scores are screening heuristics; numerical results are not independently verified."
     )
     report = {
-        "date": str(today),
-        "articles": chosen,
-        "secondary_articles": secondary,
-        "note": note.strip(),
-        "records_returned": fetched_records,
-        "records_unique": len(checked),
+        "date": str(today), "articles": chosen, "secondary_articles": secondary,
+        "note": note, "search_status": status,
+        "records_returned": fetched_records, "records_unique": len(records),
+        "records_excluded": excluded, "duplicate_source_records": duplicate_records,
+        "duplicate_previous_records": prior_duplicates,
         "eligible_before_daily_cap": len(candidates),
-        "searches_succeeded": len(TOPIC_SEARCHES) - len(failures),
-        "searches_attempted": len(TOPIC_SEARCHES),
-        "failed_topics": failures,
-        "screening_version": 3,
+        "searches_succeeded": successful, "searches_attempted": len(europe) + len(pubmed) + len(fallback),
+        "failed_topics": failures, "capped_searches": capped, "source_counts": counts,
+        "screening_version": 4,
     }
-    return {"reports": sorted([report] + old_reports, key=lambda r: r["date"], reverse=True)}
+    return {**existing, "reports": sorted([report] + old_reports, key=lambda r: r["date"], reverse=True)}
 
 
 def main() -> None:
     today = dt.datetime.now(LOCAL_TIME).date()
     data = json.loads(REPORTS.read_text(encoding="utf-8")) if REPORTS.exists() else {"reports": []}
-    updated = build_report(data, today)
+    # Recover the most recent missed daily date in the rolling
+    # window. These issues are explicitly marked as reconstructed, not
+    # retroactively represented as originally published editions.
+    recent = {r.get("date") for r in data.get("reports", [])}
+    earliest = min(recent) if recent else str(today)
+    missing = [today - dt.timedelta(days=i) for i in range(1, WINDOW_DAYS)
+               if str(today - dt.timedelta(days=i)) not in recent
+               and str(today - dt.timedelta(days=i)) > earliest]
+    for day in sorted(missing[:1]):
+        try:
+            data = build_report(data, day, include_pubmed=True)
+            recovered = next(r for r in data["reports"] if r["date"] == str(day))
+            recovered["issue_type"] = "missed_run_recovery"
+            recovered["reconstructed_at"] = dt.datetime.now(LOCAL_TIME).isoformat()
+            recovered["note"] = "Recovered after a missed scheduled run. " + recovered["note"]
+        except RuntimeError as exc:
+            print(f"::warning::Could not recover {day}: {exc}")
+    updated = build_report(data, today, include_pubmed=True)
     # Atomic write: failed queries never erase yesterday's report.
     temporary = REPORTS.with_suffix(".tmp")
     temporary.write_text(json.dumps(updated, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
