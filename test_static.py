@@ -16,8 +16,32 @@ class StaticIssueTests(unittest.TestCase):
         self.assertIn(date, updated)
         self.assertIn('id="static-preview"', updated)
         self.assertIn('id="stat-selected"', updated)
-        self.assertIn("pubmed.ncbi.nlm.nih.gov", updated)
+        latest = max(data["reports"], key=lambda r: r["date"])
+        preview = updated.split(START, 1)[1].split(END, 1)[0]
+        if latest.get("articles"):
+            for article in latest["articles"][:8]:
+                if str(article.get("pmid", "")).isdigit():
+                    self.assertIn("https://pubmed.ncbi.nlm.nih.gov/" + str(article["pmid"]) + "/", preview)
+        else:
+            self.assertIn("0 selected", preview)
+            self.assertNotIn('class="static-study"', preview)
+            self.assertIn("No treatment-focused studies", preview)
         self.assertIn("Latest issue ready", updated)
+
+    def test_empty_issue_is_valid(self):
+        template = (ROOT / "index.html").read_text(encoding="utf-8")
+        updated = build(template, {"reports": [{"date": "2026-12-18", "articles": []}]})
+        self.assertIn("0 selected", updated)
+        self.assertIn('id="stat-selected">0</strong>', updated)
+        self.assertNotIn('class="static-study"', updated.split(START)[1].split(END)[0])
+
+    def test_nonempty_issue_links_to_selected_study(self):
+        template = (ROOT / "index.html").read_text(encoding="utf-8")
+        updated = build(template, {"reports": [{"date": "2026-12-18", "articles": [
+            {"title": "Example clinical study", "pmid": "12345", "topic": "Endocrine"}
+        ]}]})
+        self.assertIn("https://pubmed.ncbi.nlm.nih.gov/12345/", updated)
+        self.assertIn("Example clinical study", updated)
 
     def test_cannot_generate_from_empty_database(self):
         template = (ROOT / "index.html").read_text(encoding="utf-8")

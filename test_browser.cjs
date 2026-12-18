@@ -48,7 +48,13 @@ const delay = ms => new Promise(r => setTimeout(r, ms));
   const report = data.reports[0];
   assert.ok(elements["hero-date"].textContent.startsWith("Issue: ") && !elements["hero-date"].textContent.includes("Loading"), "Issue date did not load");
   assert.equal(elements["stat-selected"].textContent, String(report.articles.length), "Article count mismatch");
-  assert.ok(elements["article-list"].innerHTML.includes("article-card"), "Article cards missing");
+  if (report.articles.length) {
+    assert.ok(elements["article-list"].innerHTML.includes("article-card"), "Article cards missing");
+  } else {
+    assert.ok(elements["article-list"].innerHTML.includes("empty-state"), "Empty issue state missing");
+    assert.ok(elements["featured"].innerHTML.includes("No treatment studies selected"), "Empty feature state missing");
+    assert.ok(!elements["article-list"].innerHTML.includes("article-card"), "Empty issue contains article cards");
+  }
   assert.ok(elements["static-preview"].wasRemoved, "Static fallback should be removed only after successful JS load");
   console.log("Browser boot smoke test passed: " + report.articles.length + " studies rendered.");
 })().catch(e => { console.error(e); process.exitCode = 1; });
