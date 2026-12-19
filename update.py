@@ -9,6 +9,8 @@ import datetime as dt
 import calendar
 from concurrent.futures import ThreadPoolExecutor
 import time
+import threading
+import urllib.error
 import xml.etree.ElementTree as ET
 import html
 import json
@@ -306,35 +308,120 @@ JOURNALS = (
     "Pediatr Emerg Care", "Pediatrics", "JAMA Pediatr", "Diabetes Care",
     "Headache", "Cephalalgia", "Ann Intensive Care",
 )
-EPMC_CAP = 100
-PUBMED_CAP = 150
+# These are page/batch sizes, not limits on the number screened.
+EPMC_PAGE_SIZE = 100
+PUBMED_BATCH_SIZE = 150
+PUBMED_UID_LIMIT = 10000  # NCBI ESearch limit per query, not a local screening cap.
+_REQUEST_LOCK = threading.Lock()
+_LAST_REQUEST: dict[str, float] = {}
+_MIN_INTERVAL = {"eutils.ncbi.nlm.nih.gov": 0.36, "www.ebi.ac.uk": 0.25}
 ED_TERMS = "emergency OR critical care OR intensive care OR acute OR prehospital OR critically ill"
 MED_TERMS = ("drug OR pharmacotherapy OR treatment OR medication OR randomized OR randomised "
              "OR therapy OR guideline OR dosing OR vasopressor OR antiviral OR anticoagulant")
 
 
+class SearchResults(list):
+    """List-compatible search result with explicit completeness accounting."""
+
+    def __init__(self, rows=(), *, matched=None, pages=0, issues=()):
+        super().__init__(rows)
+        self.matched = matched
+        self.pages = pages
+        self.issues = list(issues)
+
+
+def error_detail(exc: Exception) -> str:
+    if isinstance(exc, urllib.error.HTTPError):
+        return f"HTTP {exc.code} {exc.reason}"
+    if isinstance(exc, urllib.error.URLError):
+        return "Connection error: " + str(exc.reason)[:180]
+    return type(exc).__name__ + ": " + str(exc)[:180]
+
+
+def throttle(url: str) -> None:
+    host = urllib.parse.urlsplit(url).hostname or ""
+    interval = _MIN_INTERVAL.get(host, 0)
+    # Share spacing across parallel Europe PMC workers and retry attempts.
+    with _REQUEST_LOCK:
+        remaining = _LAST_REQUEST.get(host, 0) + interval - time.monotonic()
+        if remaining > 0:
+            time.sleep(remaining)
+        _LAST_REQUEST[host] = time.monotonic()
+
+
 def request_bytes(url: str) -> bytes:
-    """Three bounded attempts per request; never return an empty success on failure."""
-    request = urllib.request.Request(url, headers={"User-Agent": "PushDoseEvidence/4.0"})
+    """Retry each individual page without repeating pages already retrieved."""
+    request = urllib.request.Request(url, headers={"User-Agent": "PushDoseEvidence/5.0"})
     for attempt in range(3):
+        throttle(url)
         try:
             with urllib.request.urlopen(request, timeout=20) as response:
                 return response.read()
-        except (OSError, TimeoutError):
+        except (OSError, TimeoutError) as exc:
             if attempt == 2:
                 raise
-            time.sleep(1 + 2 * attempt)
+            delay = 1 + 2 * attempt
+            if isinstance(exc, urllib.error.HTTPError):
+                retry_after = (exc.headers or {}).get("Retry-After", "")
+                if str(retry_after).isdigit():
+                    # Honor an explicit server cooldown rather than retrying
+                    # early. If excessive, mark the query incomplete.
+                    if int(retry_after) > 120:
+                        raise
+                    delay = max(delay, int(retry_after))
+            time.sleep(delay)
     raise RuntimeError("Request failed")
 
 
-def search_europe_pmc(query: str) -> list[dict]:
-    params = urllib.parse.urlencode({
-        "query": query, "format": "json", "resultType": "core", "pageSize": EPMC_CAP,
-    })
-    data = json.loads(request_bytes("https://www.ebi.ac.uk/europepmc/webservices/rest/search?" + params))
-    if "resultList" not in data:
-        raise ValueError("Europe PMC response did not contain search results")
-    return data["resultList"].get("result", [])
+def search_europe_pmc(query: str) -> SearchResults:
+    endpoint = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?"
+    cursor, cursors = "*", set()
+    rows, seen_ids, issues = [], set(), []
+    matched, pages = None, 0
+    while True:
+        cursors.add(cursor)
+        params = urllib.parse.urlencode({
+            "query": query, "format": "json", "resultType": "core",
+            "pageSize": EPMC_PAGE_SIZE, "cursorMark": cursor,
+        })
+        try:
+            data = json.loads(request_bytes(endpoint + params))
+            hit_count = int(data["hitCount"])
+            if hit_count < 0:
+                raise ValueError("Negative Europe PMC hit count")
+            result_list = data.get("resultList")
+            if not isinstance(result_list, dict):
+                raise ValueError("Europe PMC response did not contain search results")
+            batch = result_list.get("result", [])
+            if not isinstance(batch, list):
+                raise ValueError("Europe PMC results page was malformed")
+        except Exception as exc:
+            issues.append(f"Page {pages + 1}: {error_detail(exc)}")
+            break
+        pages += 1
+        if matched is None:
+            matched = hit_count
+        elif matched != hit_count:
+            if not any("hit count changed" in issue for issue in issues):
+                issues.append(f"Europe PMC hit count changed during pagination ({matched} to {hit_count})")
+            matched = max(matched, hit_count)
+        for record in batch:
+            key = str(record.get("pmid") or record.get("id") or record.get("doi") or "")
+            if key and key not in seen_ids:
+                seen_ids.add(key)
+                rows.append(record)
+            elif not key:
+                issues.append(f"Page {pages}: returned record without a usable identifier")
+        if len(rows) >= matched:
+            break
+        next_cursor = data.get("nextCursorMark")
+        if not batch or not next_cursor or next_cursor in cursors:
+            issues.append(f"Pagination stopped at {len(rows)} of {matched} records (empty page or stalled cursor)")
+            break
+        cursor = next_cursor
+    if matched is not None and len(rows) != matched:
+        issues.append(f"Retrieved {len(rows)} of {matched} reported matches")
+    return SearchResults(rows, matched=matched, pages=pages, issues=issues)
 
 
 def pubmed_date(node: ET.Element | None) -> str:
@@ -383,23 +470,85 @@ def parse_pubmed(raw: bytes) -> list[dict]:
     return out
 
 
-def search_pubmed(query: str) -> list[dict]:
+PUBMED_DATE_RANGE = re.compile(
+    r'\("(?P<start>\d{4}/\d{2}/\d{2})"\[(?P<field>dp|edat)\]\s*:\s*"(?P<end>\d{4}/\d{2}/\d{2})"\[(?P=field)\]\)'
+)
+
+
+def split_pubmed_query(query: str) -> list[str]:
+    """Split an oversized PubMed date query into disjoint inclusive ranges."""
+    match = PUBMED_DATE_RANGE.search(query)
+    if not match:
+        return []
+    start = dt.date.fromisoformat(match["start"].replace("/", "-"))
+    end = dt.date.fromisoformat(match["end"].replace("/", "-"))
+    if start >= end:
+        return []
+    midpoint = start + (end - start) // 2
+    def sub(first, last):
+        a, b = first.strftime("%Y/%m/%d"), last.strftime("%Y/%m/%d")
+        field = match["field"]
+        return query[:match.start()] + f'("{a}"[{field}] : "{b}"[{field}])' + query[match.end():]
+    return [sub(start, midpoint), sub(midpoint + dt.timedelta(days=1), end)]
+
+
+def search_pubmed(query: str) -> SearchResults:
     endpoint = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
     base = {"db": "pubmed", "tool": "pushdoseevidence"}
-    time.sleep(0.35)  # Stay within the unauthenticated NCBI request limit.
-    params = urllib.parse.urlencode({**base, "term": query, "retmode": "json", "retmax": PUBMED_CAP, "sort": "pub date"})
-    result = json.loads(request_bytes(endpoint + "esearch.fcgi?" + params)).get("esearchresult")
-    if not isinstance(result, dict) or "idlist" not in result or result.get("ERROR"):
-        raise ValueError("PubMed search response was incomplete")
-    ids = result["idlist"]
-    if not ids:
-        return []
-    time.sleep(0.35)
-    params = urllib.parse.urlencode({**base, "id": ",".join(ids), "retmode": "xml"})
-    rows = parse_pubmed(request_bytes(endpoint + "efetch.fcgi?" + params))
-    if len(rows) < len(ids):
-        raise ValueError("PubMed returned only a subset of requested records")
-    return rows
+    params = urllib.parse.urlencode({**base, "term": query, "retmode": "json",
+                                    "retmax": PUBMED_UID_LIMIT, "sort": "pub date"})
+    try:
+        result = json.loads(request_bytes(endpoint + "esearch.fcgi?" + params)).get("esearchresult")
+        if not isinstance(result, dict) or "idlist" not in result or result.get("ERROR"):
+            raise ValueError("PubMed search response was incomplete")
+        matched = int(result["count"])
+        ids = list(dict.fromkeys(str(uid) for uid in result["idlist"]))
+        if matched < 0 or any(not uid.isdigit() for uid in ids):
+            raise ValueError("PubMed returned invalid count or identifiers")
+    except Exception as exc:
+        return SearchResults(issues=["ESearch: " + error_detail(exc)])
+
+    pages = 1  # ESearch request; each metadata batch counted separately.
+    issues = []
+    if matched > PUBMED_UID_LIMIT:
+        subqueries = split_pubmed_query(query)
+        if subqueries:
+            parts = [search_pubmed(q) for q in subqueries]
+            records = {}
+            for part in parts:
+                pages += part.pages
+                issues.extend(part.issues)
+                for rec in part:
+                    records[str(rec["pmid"])] = rec
+            # Counts may change during retrieval, or records may span date
+            # fields. Compare deduplicated records to the parent count.
+            if len(records) != matched:
+                issues.append(f"Split query retrieved {len(records)} unique records of {matched} parent matches")
+            return SearchResults(records.values(), matched=matched, pages=pages, issues=issues)
+        issues.append(f"NCBI returned {matched} matches, beyond its {PUBMED_UID_LIMIT} UID ceiling; date query could not be split further")
+
+    if len(ids) != min(matched, PUBMED_UID_LIMIT):
+        issues.append(f"ESearch returned {len(ids)} unique identifiers of {matched} reported matches")
+
+    rows = []
+    for offset in range(0, len(ids), PUBMED_BATCH_SIZE):
+        batch = ids[offset:offset + PUBMED_BATCH_SIZE]
+        params = urllib.parse.urlencode({**base, "id": ",".join(batch), "retmode": "xml"})
+        try:
+            found = parse_pubmed(request_bytes(endpoint + "efetch.fcgi?" + params))
+        except Exception as exc:
+            issues.append(f"EFetch batch {offset // PUBMED_BATCH_SIZE + 1}: {error_detail(exc)}")
+            # Keep batches already collected and attempt remaining batches.
+            continue
+        pages += 1
+        expected = set(batch)
+        received = {str(rec["pmid"]): rec for rec in found if str(rec["pmid"]) in expected}
+        rows.extend(received.values())
+        if len(received) != len(expected):
+            issues.append(f"EFetch batch {offset // PUBMED_BATCH_SIZE + 1}: returned {len(received)} of {len(expected)} requested records")
+    if len(rows) != matched:
+        issues.append(f"Retrieved {len(rows)} of {matched} reported matches")
+    return SearchResults(rows, matched=matched, pages=pages, issues=issues)
 
 
 def search_plan(start: dt.date, today: dt.date, include_pubmed: bool) -> tuple[list, list]:
@@ -435,7 +584,7 @@ def build_report(existing: dict, today: dt.date, include_pubmed: bool = False) -
     prior_primary = prior_ids("articles")
     prior_secondary = prior_ids("secondary_articles")
     records = {}
-    failures, capped, counts = [], [], {}
+    failures, counts, details = [], {}, {}
     successful = 0
     fetched_records = 0
     duplicate_records = 0
@@ -446,19 +595,27 @@ def build_report(existing: dict, today: dt.date, include_pubmed: bool = False) -
         try:
             return name, fn(query), ""
         except Exception as exc:
-            return name, [], type(exc).__name__
+            return name, SearchResults(issues=[error_detail(exc)]), ""
 
-    def consume(result, cap):
+    def consume(result):
         nonlocal successful, fetched_records, duplicate_records
         name, rows, error = result
+        issues = list(getattr(rows, "issues", []))
         if error:
-            failures.append(f"{name} ({error})")
-            return
-        successful += 1
+            issues.append(error)
+        matched = getattr(rows, "matched", None)
+        pages = getattr(rows, "pages", 0)
+        if issues:
+            failures.append(f"{name} ({'; '.join(issues)})")
+            print(f"::warning::{name}: {'; '.join(issues)}", flush=True)
+        else:
+            successful += 1
         fetched_records += len(rows)
         counts[name] = len(rows)
-        if len(rows) >= cap:
-            capped.append(name)
+        details[name] = {"matched": matched, "retrieved": len(rows), "pages": pages,
+                         "status": "partial" if rows and issues else ("failed" if issues else "complete"),
+                         "errors": issues}
+        print(f"{name}: {len(rows)}/{matched if matched is not None else 'unknown'} records; {pages} requests; {details[name]['status']}", flush=True)
         for row in rows:
             key = str(row.get("pmid") or row.get("doi") or "").strip().casefold()
             if not key:
@@ -476,7 +633,7 @@ def build_report(existing: dict, today: dt.date, include_pubmed: bool = False) -
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         for result in pool.map(lambda job: fetch(job, search_europe_pmc), europe):
-            consume(result, EPMC_CAP)
+            consume(result)
 
     # NCBI queries are deliberately sequential for rate limiting. If three
     # consecutive requests fail after retries, record the skipped coverage.
@@ -484,12 +641,15 @@ def build_report(existing: dict, today: dt.date, include_pubmed: bool = False) -
     for job in pubmed:
         if streak >= 3:
             failures.append(job[0] + " (skipped after repeated source failures)")
+            details[job[0]] = {"matched": None, "retrieved": 0, "pages": 0,
+                                "status": "skipped", "errors": ["Repeated source failures"]}
             continue
         result = fetch(job, search_pubmed)
-        streak = streak + 1 if result[2] else 0
-        consume(result, PUBMED_CAP)
+        rows = result[1]
+        streak = streak + 1 if getattr(rows, "issues", []) and not rows else 0
+        consume(result)
 
-    if not successful:
+    if not successful and not fetched_records:
         raise RuntimeError("All literature searches failed: previous report preserved.")
 
     def screen():
@@ -517,7 +677,7 @@ def build_report(existing: dict, today: dt.date, include_pubmed: bool = False) -
         for field in ("FIRST_PDATE", "FIRST_IDATE"):
             fallback.append((f"Europe PMC/{field}/broader verification", f"({ED_TERMS}) AND ({MED_TERMS}) AND {field}:[{start} TO {today}] AND SRC:MED"))
         for job in fallback:
-            consume(fetch(job, search_europe_pmc), EPMC_CAP)
+            consume(fetch(job, search_europe_pmc))
         candidates, prior_duplicates, excluded = screen()
 
     candidates.sort(key=lambda a: (a["score"], a["date"], a["title"].casefold()), reverse=True)
@@ -547,7 +707,7 @@ def build_report(existing: dict, today: dt.date, include_pubmed: bool = False) -
                     target.append(article)
                     used.update(keys)
 
-    incomplete = bool(failures or capped)
+    incomplete = bool(failures)
     status = "Search incomplete" if incomplete else "Search completed"
     if not chosen and not incomplete:
         status = "No eligible treatment articles"
@@ -557,7 +717,7 @@ def build_report(existing: dict, today: dt.date, include_pubmed: bool = False) -
         f"Retrieved {fetched_records} records; screened {len(records)} unique records; excluded {excluded}; "
         f"{duplicate_records} repeated source records and {prior_duplicates} previously featured records. "
         + (f"Search failures: {', '.join(failures)}. " if failures else "")
-        + (f"{len(capped)} searches reached their result cap; coverage may be incomplete. " if capped else "")
+        + f"Pagination: {successful}/{len(europe) + len(pubmed) + len(fallback)} searches fully retrieved their reported matches; {sum(x['pages'] for x in details.values())} successful API requests. No fixed per-query article cap. "
         + (f"PubMed journal surveillance targets {len(JOURNALS)} indexed journals; not direct publisher-site searches. " if include_pubmed else "")
         + ("No new treatment-focused articles verified; this is not evidence of no publications. " if not chosen and incomplete else "")
         + f"Showing {len(chosen)} treatment-focused and {len(secondary)} broader research items. "
@@ -571,8 +731,8 @@ def build_report(existing: dict, today: dt.date, include_pubmed: bool = False) -
         "duplicate_previous_records": prior_duplicates,
         "eligible_before_daily_cap": len(candidates),
         "searches_succeeded": successful, "searches_attempted": len(europe) + len(pubmed) + len(fallback),
-        "failed_topics": failures, "capped_searches": capped, "source_counts": counts,
-        "screening_version": 4,
+        "failed_topics": failures, "capped_searches": [], "source_counts": counts,
+        "search_details": details, "screening_version": 5,
     }
     return {**existing, "reports": sorted([report] + old_reports, key=lambda r: r["date"], reverse=True)}
 

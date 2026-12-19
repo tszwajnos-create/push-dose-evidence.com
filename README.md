@@ -50,8 +50,8 @@ Edit \`index.html\`, \`styles.css\`, \`app.js\`, or \`update.py\` in a new branc
 
 ## Limitations and operating notes
 
-- PubMed and Europe PMC provide overlapping, finite, indexed retrieval, not exhaustive publisher coverage. Search caps, failed requests, and actual per-query counts are present in each report.
-- Search terms, record ordering, API limits (100 Europe PMC or 150 PubMed records per query), and daily selection caps mean relevant studies may be missed. Same-day reruns retain previously published selections.
+- PubMed and Europe PMC provide overlapping, finite, indexed retrieval, not exhaustive publisher coverage. Reported match counts, retrieved records, page completion, and failed requests are present in each report.
+- Search terms, record ordering, upstream database availability and indexing limitations, and daily selection caps mean relevant studies may be missed. Same-day reruns retain previously published selections.
 - Misleading legacy V1 report data is excluded from newly generated reports. Older commits remain available in Git history.
 - A publication date can precede the ingestion date. Search both online publication and indexing dates.
 - Never enter GitHub passwords, account credentials, or API keys into public repository files.
@@ -168,4 +168,9 @@ The dated archive builder writes `briefs.json` for all selected articles in the 
 
 ### Publishing reliability (December 18, 2026)
 
-Empty but valid issues no longer fail the static-page or browser regression tests. An all-source retrieval failure leaves the existing reports unchanged; partial coverage and query caps are labeled. A second broader search runs when no treatment studies are found. Each run attempts to recover the most recent missed date within the rolling window, marking it as reconstructed rather than originally published. Optional registry, abstract-enrichment and AI steps have bounded runtimes so ancillary work cannot block daily publication. The homepage flags an overdue issue after 10:00 AM Central Time. FDA monitoring and direct daily publisher website checks are not implemented by this repair.
+Empty but valid issues no longer fail the static-page or browser regression tests. An all-source retrieval failure leaves the existing reports unchanged; partial coverage and upstream retrieval failures are labeled. A second broader search runs when no treatment studies are found. Each run attempts to recover the most recent missed date within the rolling window, marking it as reconstructed rather than originally published. Optional registry, abstract-enrichment and AI steps have bounded runtimes so ancillary work cannot block daily publication. The homepage flags an overdue issue after 10:00 AM Central Time. FDA monitoring and direct daily publisher website checks are not implemented by this repair.
+
+
+### Full result pagination (December 19, 2026)
+
+The former 100-record Europe PMC and 150-record PubMed query caps are removed. Europe PMC follows cursor pages to the reported hit count; PubMed retrieves the matched UID list and fetches records in batches of 150. Queries exceeding the NCBI 10,000-UID per-query limit are split into disjoint publication or indexing date ranges when possible. One-day queries that remain above the provider limit are explicitly marked incomplete. Each source request is rate-limited and retried individually. Completed pages are retained if later pages fail, with per-query match counts, retrieved counts, successful request counts, and diagnostics stored in the report. A new scheduled run starts fresh; partial pages are retained for screening but are not a durable cross-run checkpoint. The daily primary and secondary reading-list selection caps are separate from retrieval and remain in place. Full result retrieval is not a claim of exhaustive literature coverage.

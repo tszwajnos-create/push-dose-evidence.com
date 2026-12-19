@@ -1,5 +1,7 @@
 """Smoke tests for clinically focused rule-based literature triage."""
 import unittest
+import json
+import urllib.parse
 from unittest.mock import patch
 import update
 
@@ -238,6 +240,131 @@ class ScreeningTests(unittest.TestCase):
             with self.assertRaises(ConnectionError):
                 update.request_bytes("https://example.invalid/")
             self.assertEqual(request.call_count, 3)
+
+    def test_europe_pmc_paginates_to_reported_count(self):
+        def page(start, end, cursor):
+            return json.dumps({"hitCount": 425, "nextCursorMark": cursor,
+                               "resultList": {"result": [{"pmid": str(x)} for x in range(start, end)]}}).encode()
+        pages = [page(1, 101, "c1"), page(101, 201, "c2"), page(201, 301, "c3"),
+                 page(301, 401, "c4"), page(401, 426, "c5")]
+        with patch.object(update, "request_bytes", side_effect=pages) as request:
+            result = update.search_europe_pmc("test")
+        self.assertEqual(len(result), 425)
+        self.assertEqual(result.matched, 425)
+        self.assertEqual(result.pages, 5)
+        self.assertEqual(result.issues, [])
+        cursors = [urllib.parse.parse_qs(urllib.parse.urlparse(call.args[0]).query)["cursorMark"][0]
+                   for call in request.call_args_list]
+        self.assertEqual(cursors, ["*", "c1", "c2", "c3", "c4"])
+
+    def test_exactly_one_full_page_is_complete(self):
+        page = {"hitCount": 100, "resultList": {"result": [{"pmid": str(i)} for i in range(1, 101)]}}
+        with patch.object(update, "request_bytes", return_value=json.dumps(page).encode()):
+            result = update.search_europe_pmc("test")
+        self.assertEqual(len(result), 100)
+        self.assertEqual(result.issues, [])
+
+    def test_europe_pmc_stalled_cursor_retains_records_and_flags_gap(self):
+        page = {"hitCount": 2, "nextCursorMark": "*", "resultList": {"result": [{"pmid": "1"}]}}
+        with patch.object(update, "request_bytes", return_value=json.dumps(page).encode()):
+            result = update.search_europe_pmc("test")
+        self.assertEqual(len(result), 1)
+        self.assertTrue(result.issues)
+        self.assertIn("stalled cursor", result.issues[0])
+
+    def test_europe_pmc_later_page_failure_preserves_first_page(self):
+        page = {"hitCount": 2, "nextCursorMark": "next", "resultList": {"result": [{"pmid": "1"}]}}
+        with patch.object(update, "request_bytes", side_effect=[json.dumps(page).encode(), ConnectionError("timeout")]):
+            result = update.search_europe_pmc("test")
+        self.assertEqual(len(result), 1)
+        self.assertIn("Page 2", result.issues[0])
+        self.assertEqual(result.matched, 2)
+
+    @staticmethod
+    def pubmed_xml(ids):
+        return ("<PubmedArticleSet>" + "".join(
+            f"<PubmedArticle><MedlineCitation><PMID>{uid}</PMID><Article><ArticleTitle>Example</ArticleTitle></Article></MedlineCitation></PubmedArticle>"
+            for uid in ids) + "</PubmedArticleSet>").encode()
+
+    def test_pubmed_fetches_all_425_ids_in_batches(self):
+        def request(url):
+            params = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+            if "esearch.fcgi" in url:
+                self.assertEqual(params["retmax"], ["10000"])
+                return json.dumps({"esearchresult": {"count": "425", "idlist": [str(i) for i in range(1, 426)]}}).encode()
+            return self.pubmed_xml(params["id"][0].split(","))
+        with patch.object(update, "request_bytes", side_effect=request) as call:
+            result = update.search_pubmed("test")
+        self.assertEqual(len(result), 425)
+        self.assertEqual(result.matched, 425)
+        self.assertEqual(result.pages, 4)
+        self.assertEqual(result.issues, [])
+        self.assertEqual(call.call_count, 4)
+        self.assertEqual(result[-1]["pmid"], "425")
+
+    def test_pubmed_split_date_ranges_do_not_overlap(self):
+        query = 'alpha AND ("2026/12/13"[edat] : "2026/12/19"[edat])'
+        subs = update.split_pubmed_query(query)
+        self.assertEqual(subs, ['alpha AND ("2026/12/13"[edat] : "2026/12/16"[edat])',
+                                'alpha AND ("2026/12/17"[edat] : "2026/12/19"[edat])'])
+        def request(url):
+            params = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+            if "esearch.fcgi" in url:
+                q = params["term"][0]
+                if q == query:
+                    ids, count = ["1", "2", "3"], 4
+                elif q == subs[0]:
+                    ids, count = ["1", "2"], 2
+                else:
+                    self.assertEqual(q, subs[1])
+                    ids, count = ["3", "4"], 2
+                return json.dumps({"esearchresult": {"count": str(count), "idlist": ids}}).encode()
+            return self.pubmed_xml(params["id"][0].split(","))
+        with patch.object(update, "PUBMED_UID_LIMIT", 3), patch.object(update, "request_bytes", side_effect=request):
+            result = update.search_pubmed(query)
+        self.assertEqual([a["pmid"] for a in result], ["1", "2", "3", "4"])
+        self.assertEqual(result.issues, [])
+
+    def test_pubmed_handles_missing_and_failed_batch_without_losing_others(self):
+        def request(url):
+            params = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+            if "esearch.fcgi" in url:
+                return json.dumps({"esearchresult": {"count": "5", "idlist": ["1", "2", "3", "4", "5"]}}).encode()
+            ids = params["id"][0].split(",")
+            if ids == ["3", "4"]:
+                raise ConnectionError("unavailable")
+            if ids == ["1", "2"]:
+                return self.pubmed_xml(["1"])
+            return self.pubmed_xml(ids)
+        with patch.object(update, "PUBMED_BATCH_SIZE", 2), patch.object(update, "request_bytes", side_effect=request):
+            result = update.search_pubmed("test")
+        self.assertEqual([r["pmid"] for r in result], ["1", "5"])
+        self.assertEqual(result.matched, 5)
+        self.assertIn("EFetch batch 2", " ".join(result.issues))
+
+    def test_report_retains_records_from_partial_queries_and_does_not_claim_complete(self):
+        rec = record("Acute Treatment of Hyperkalemia in the Emergency Department: A Randomized Clinical Trial",
+                 "Insulin and salbutamol compared in acute care.", ["Randomized Controlled Trial"], pmid="123")
+        partial = update.SearchResults([rec], matched=2, pages=1, issues=["Page two failed"])
+        with patch.object(update, "search_europe_pmc", return_value=partial):
+            report = update.build_report({"reports": []}, update.dt.date(2026,12,19))["reports"][0]
+        self.assertEqual(report["search_status"], "Search incomplete")
+        self.assertEqual(len(report["articles"]), 1)
+        self.assertTrue(all(d["status"] == "partial" for d in report["search_details"].values()))
+        self.assertEqual(report["searches_succeeded"], 0)
+
+    def test_report_uses_multipage_completion_not_old_cap(self):
+        records = [record("Irrelevant title", pmid=str(i)) for i in range(1, 425)]
+        records.append(record("Thiamine treatment during diabetic ketoacidosis in emergency care: randomized trial",
+                              "Drug therapy.", ["Randomized Controlled Trial"], pmid="425"))
+        complete = update.SearchResults(records, matched=425, pages=5)
+        with patch.object(update, "search_europe_pmc", return_value=complete):
+            report = update.build_report({"reports": []}, update.dt.date(2026,12,19))["reports"][0]
+        self.assertEqual(report["search_status"], "Search completed")
+        self.assertEqual(report["records_unique"], 425)
+        self.assertEqual(report["articles"][0]["pmid"], "425")
+        self.assertEqual(report["capped_searches"], [])
+        self.assertTrue(all(d["retrieved"] == d["matched"] for d in report["search_details"].values()))
 
     def test_all_search_failures_do_not_overwrite(self):
         original = {"reports": []}
