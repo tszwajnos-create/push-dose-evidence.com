@@ -1,0 +1,20 @@
+const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict");
+const storage=new Map(); let click;
+const group={dataset:{readingPmid:"1234",readingStudy:JSON.stringify({pmid:"1234",title:"Ketamine trial"})}};
+const boot=()=>{
+ const listeners={};const doc={querySelectorAll:()=>[],getElementById:()=>null,addEventListener:(n,f)=>listeners[n]=f,dispatchEvent:()=>{},body:{classList:{add(){},contains(){return false}}}};
+ const win={addEventListener(){}};
+ vm.runInNewContext(fs.readFileSync("reader.js","utf8"),{document:doc,window:win,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},CustomEvent:function(){},JSON});
+ click=action=>listeners.click({target:{closest:selector=>selector==="[data-reading-action]"?{dataset:{readingAction:action},closest:()=>group}:null}});
+ return win.PDEReader;
+};
+let reader=boot();assert.equal(reader.isSaved("1234"),false);
+assert.match(reader.controls({pmid:"1234",title:"Ketamine"}),/data-reading-action="save"/);
+click("save");assert.equal(reader.isSaved("1234"),true);assert.equal(reader.savedCount(),1);
+click("read");assert.equal(reader.isRead("1234"),true);
+reader=boot();assert.equal(reader.isSaved("1234"),true);assert.equal(reader.isRead("1234"),true);
+assert.equal(reader.savedStudies()[0].title,"Ketamine trial");
+click("save");assert.equal(reader.savedCount(),0);assert.equal(reader.isRead("1234"),true);
+click("read");assert.equal(reader.isRead("1234"),false);
+assert.equal(reader.controls({pmid:"javascript:alert(1)"}),"");
+console.log("Reading-list storage and state test passed.");

@@ -2,7 +2,7 @@ name: Republish automated literature site
 
 'on':
   workflow_run:
-    workflows: ["Daily Literature Update", "Build Six-Month Archive"]
+    workflows: ["Daily Literature Update", "Build Six-Month Archive", "Rebuild editorial presentation"]
     types: [completed]
   workflow_dispatch: {}
 

@@ -28,8 +28,12 @@ jobs:
           node --check app.js
           node --check archive.js
           node --check browse.js
+          node --check reader.js
+          node --check study.js
       - name: Test browser startup with actual report
-        run: node test_browser.cjs
+        run: |
+          node test_browser.cjs
+          node test_reader.cjs
       - name: Check website assets
         run: |
           test -s index.html

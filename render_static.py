@@ -37,14 +37,14 @@ def issue_html(report: dict) -> str:
         '<div class="static-preview-head"><div><p class="kicker">LATEST PUBLISHED EDITION</p>',
         '<h2 id="static-preview-title">' + date + ' · Treatment research</h2></div>',
         '<span class="static-count">' + str(n) + ' selected</span></div>',
-        '<p class="static-intro">This reading list is embedded directly in the page so articles remain accessible if the interactive archive cannot load.</p>',
+        '<p class="static-intro">The last published issue remains readable when interactive features are unavailable.</p>',
     ]
     if not articles:
         message = ("No treatment-focused studies were verified; search coverage was incomplete."
                    if report.get("search_status") == "Search incomplete" or report.get("failed_topics")
                    else "No treatment-focused studies met the daily criteria. See the source literature for coverage.")
         sections.append('<p>' + message + '</p>')
-    for i, a in enumerate(articles[:8], 1):
+    for i, a in enumerate(articles, 1):
         title = escape(a.get("title", "Untitled study"))
         journal = escape(a.get("journal", "Journal not listed"))
         kind = escape(a.get("design", "Study design not confirmed"))

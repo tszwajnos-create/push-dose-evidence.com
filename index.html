@@ -3,63 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0c2636">
-  <meta name="description" content="Push Dose Evidence: automated emergency medicine pharmacotherapy literature surveillance, transparent evidence triage, and journal club reading lists.">
+  <meta name="theme-color" content="#f8f7f3">
+  <meta name="description" content="Daily emergency medicine pharmacotherapy literature, source-based study summaries, and a searchable archive.">
   <title>Push Dose Evidence | The Morning Bolus</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="reader.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#today">Skip to today's evidence</a>
   <header class="site-header">
-    <div class="shell header-inner">
-      <a class="brand" href="#top" aria-label="Push Dose Evidence home">
-        <span class="brand-icon" aria-hidden="true">✚</span>
-        <span><strong>Push Dose <em>Evidence</em></strong><small>SMALL DOSES. BIG CLINICAL IMPACT.</small></span>
-      </a>
-      <nav class="main-nav" aria-label="Main navigation">
-        <a href="#today">Latest issue</a>
-        <a href="#radar">Topics</a>
-        <a href="#next-dose">Next Dose</a>
-        <a href="archive/">Issue archive</a>
-        <a href="browse/">Study types</a>
-        <a href="#methods">About</a>
-      </nav>
-      <button id="theme-button" class="theme-button" type="button" aria-label="Switch color theme">◐ <span>Theme</span></button>
+    <div class="shell masthead">
+      <a class="brand" href="./" aria-label="Push Dose Evidence home"><span class="wordmark">Push Dose <em>Evidence</em><span class="brand-period">.</span></span><span class="brand-description">Emergency medicine pharmacotherapy</span></a>
+      <div class="header-tools"><a class="saved-nav" href="browse/?saved=1">Reading list <span data-saved-count></span></a><button id="theme-button" class="theme-button" type="button" aria-label="Switch color theme">Dark mode</button></div>
     </div>
+    <nav class="shell main-nav" aria-label="Main navigation">
+      <a class="current" href="./" aria-current="page">Latest issue</a>
+      <a href="archive/">Issue archive</a><a href="browse/">Study library</a><a href="trials/">Upcoming trials</a><a href="editorial/">Editorial standards</a>
+    </nav>
   </header>
-
-  <section class="hero" id="top">
-    <div class="shell hero-inner">
-      <div>
-        <p class="eyebrow">EMERGENCY MEDICINE PHARMACOTHERAPY · DAILY READING</p>
-        <h1>The Morning Bolus</h1>
-        <p class="hero-lede">New studies on medications, dosing, treatment choices and acute care. Selected for emergency medicine pharmacists.</p>
-        <div class="hero-meta"><span id="hero-date">Issue: 2026-12-20</span><span class="meta-separator">·</span><span>Updated daily</span></div>
-      </div>
-    </div>
-  </section>
-
-  <main class="shell" id="today">
-    <section class="dashboard section-block" aria-labelledby="dashboard-title">
-      <div class="section-heading">
-        <div><p class="kicker">CURRENT EDITION</p><h2 id="dashboard-title">In this issue</h2></div>
-        <div id="run-health" class="status-chip">Search completed</div>
-      </div>
-      <div class="issue-facts" aria-live="polite">
-        <div><strong id="stat-selected">8</strong> treatment-focused papers</div>
-        <div><strong id="stat-topics">5</strong> topic areas</div>
-        <div><strong id="stat-screened">3353</strong> records screened</div>
-      </div>
-      <p id="data-note" class="source-note">Search completed. Automated title/abstract screening (Europe PMC and PubMed); separate publication and indexing dates, seven-day window. Retrieved 6140 records; screened 3353 unique records; excluded 3263; 2787 repeated source records and 53 previously featured records. Pagination: 44/44 searches fully retrieved their reported matches; 90 successful API requests. No fixed per-query article cap. PubMed journal surveillance targets 50 indexed journals; not direct publisher-site searches. Showing 8 treatment-focused and 10 broader research items. Scores are screening heuristics; numerical results are not independently verified.</p>
+  <main class="shell home" id="today">
+    <section class="issue-masthead" id="top">
+      <div class="issue-date"><span id="hero-date">Issue: 2026-12-20</span><span class="issue-separator"></span><span>Daily literature review</span></div>
+      <h1>The Morning Bolus</h1>
+      <div class="issue-meta"><span><strong id="stat-selected">8</strong> treatment studies</span><span id="secondary-count">Additional research</span><span><strong id="stat-topics">5</strong> clinical topics</span></div>
     </section>
-
-    <!-- STATIC_ISSUE_START -->
+    <div class="editorial-layout">
+      <div class="issue-main">
+        <!-- STATIC_ISSUE_START -->
 <section id="static-preview" class="static-preview" aria-labelledby="static-preview-title">
 <div class="static-preview-head"><div><p class="kicker">LATEST PUBLISHED EDITION</p>
 <h2 id="static-preview-title">2026-12-20 · Treatment research</h2></div>
 <span class="static-count">8 selected</span></div>
-<p class="static-intro">This reading list is embedded directly in the page so articles remain accessible if the interactive archive cannot load.</p>
+<p class="static-intro">The last published issue remains readable when interactive features are unavailable.</p>
 <article class="static-study"><span class="static-number">01</span><div><h3><a href="https://pubmed.ncbi.nlm.nih.gov/43214519/" target="_blank" rel="noopener noreferrer">Bolus epinephrine for acute hypotension in critically ill children: a randomized dose-effect trial.</a></h3><p>Annals of intensive care · Randomized trial</p></div></article>
 <article class="static-study"><span class="static-number">02</span><div><h3><a href="https://pubmed.ncbi.nlm.nih.gov/41275876/" target="_blank" rel="noopener noreferrer">Comparison of inhalational methoxyflurane, intranasal fentanyl, and intravenous morphine for treatment of prehospital acute pain in Norway (PreMeFen): a randomised, non-inferiority, three-arm, phase 3 trial.</a></h3><p>Lancet (London, England) · Randomized trial</p></div></article>
 <article class="static-study"><span class="static-number">03</span><div><h3><a href="https://pubmed.ncbi.nlm.nih.gov/43214841/" target="_blank" rel="noopener noreferrer">Efficacy and Safety of Buccal Midazolam for Acute Seizures in Pediatric Populations: A Systematic Review of Randomized Controlled Trials.</a></h3><p>Cureus · Randomized trial</p></div></article>
@@ -71,96 +47,42 @@
 <p class="static-footer-note">Sources: indexed literature records. Automated screening only; independently verify study methods and treatment outcomes.</p>
 </section>
 <!-- STATIC_ISSUE_END -->
-
-    <section class="overview-grid section-block" aria-label="Featured article and literature mix">
-      <div class="feature-panel" id="featured">
-        <div class="empty-state">Loading featured research…</div>
+        <section id="archive" hidden aria-labelledby="library-title">
+          <div class="list-heading" id="radar"><h2 id="library-title">Treatment research</h2><span id="results-label" aria-live="polite"></span></div>
+          <div class="filters" aria-label="Filter today's studies">
+            <label><span class="visually-hidden">Search this issue</span><input id="search" type="search" placeholder="Search this issue"></label>
+            <label><span class="visually-hidden">Clinical topic</span><select id="topic-filter" aria-label="Clinical topic"><option value="">All topics</option></select></label>
+            <label><span class="visually-hidden">Study design</span><select id="design-filter" aria-label="Study design"><option value="">All study types</option></select></label>
+          </div>
+          <div class="article-list" id="article-list" aria-live="polite"></div>
+          <button id="load-more" type="button" class="secondary-button" hidden>Show more studies</button>
+          <details class="supplementary-panel" id="secondary-expand"><summary>Additional research <span id="secondary-counter"></span></summary><div id="secondary-list" class="supplementary-list"></div></details>
+        </section>
       </div>
-      <div class="side-stack">
-        <div class="panel" id="topic-chart">
-          <div class="mini-heading"><span class="kicker">TODAY'S ISSUE</span><h3>By clinical topic</h3></div>
-          <p class="muted">Today's topic distribution will appear here.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="radar" class="section-block" aria-labelledby="radar-title">
-      <div class="section-heading"><div><p class="kicker">BROWSE</p><h2 id="radar-title">Clinical topics</h2></div><span class="section-aside">Select a topic to narrow the reading list</span></div>
-      <div class="radar-grid" id="radar-grid" aria-live="polite"></div>
-    </section>
-
-    <section id="archive-days" class="section-block" aria-labelledby="archive-days-title">
-      <div class="section-heading"><div><p class="kicker">ISSUE ARCHIVE</p><h2 id="archive-days-title">Previous editions</h2><a class="secondary-link" href="archive/">View six-month calendar and dated research issues ↗</a></div>
-        <div class="issue-controls">
-          <button type="button" id="previous-issue" class="secondary-button" aria-label="Older daily issue">← Older</button>
-          <label class="date-jump"><span class="visually-hidden">Jump to published day</span><input id="issue-calendar" type="date" aria-label="Select a published issue date"></label>
-          <button type="button" id="next-issue" class="secondary-button" aria-label="Newer daily issue">Newer →</button>
-        </div>
-      </div>
-      <div class="issue-strip" id="issue-strip" aria-label="Past published issues"></div>
-      <p class="source-note">Use <a href="archive/">the full archive calendar</a> for historical issues. Retrospectively reconstructed dates are labeled and are not presented as editions the site actually published at the time.</p>
-    </section>
-
-    <div class="browse-quick-link"><span><strong>Looking for a particular study design?</strong> Search randomized trials, meta-analyses, case reports, reviews and guidelines.</span><a href="browse/">Browse by study type →</a></div>
-
-    <section id="archive" class="section-block" aria-labelledby="library-title">
-      <div class="section-heading"><div><p class="kicker">PUBLISHED RESEARCH</p><h2 id="library-title">Pharmacotherapy reading list</h2></div><span class="section-aside" id="results-label">Finding studies…</span></div>
-      <div class="filters" aria-label="Article filters">
-        <label class="search-wrap"><span class="visually-hidden">Search articles</span><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search medications, study titles, and topics…"></label>
-        <label><span class="visually-hidden">Report date</span><select id="date-filter" aria-label="Report date"></select></label>
-        <label><span class="visually-hidden">Clinical topic</span><select id="topic-filter" aria-label="Clinical topic"><option value="">All topics</option></select></label>
-      </div>
-      <div class="list-container" id="article-list" aria-live="polite"><div class="empty-state">Preparing your reading list…</div></div>
-      <div class="load-more-wrap"><button id="load-more" type="button" class="secondary-button" hidden>Show more articles ↓</button></div>
-    </section>
-
-    <section class="titles-section section-block" aria-labelledby="titles-title">
-      <div class="section-heading"><div><p class="kicker">AT A GLANCE</p><h2 id="titles-title">Titles in this issue</h2></div><button id="copy-titles" type="button" class="secondary-button">Copy titles</button></div>
-      <ol id="title-list" class="title-list"></ol>
-    </section>
-
-    <section id="beyond" class="section-block secondary-section" aria-labelledby="beyond-title">
-      <div class="section-heading">
-        <div><p class="kicker">BEYOND THE BOLUS</p><h2 id="beyond-title">Other noteworthy emergency medicine research</h2></div>
-        <span class="section-aside" id="secondary-count">Research outside direct medication comparisons</span>
-      </div>
-      <p class="source-note">Care delivery, medication reconciliation, prescribing trends, diagnostics, telemedicine, and non-acute procedural studies belong here, not in the main treatment digest.</p>
-      <details class="supplementary-panel" id="secondary-expand">
-        <summary>Browse broader research from this issue <span id="secondary-counter" aria-hidden="true"></span></summary>
-        <div id="secondary-list" class="supplementary-list"></div>
-      </details>
-    </section>
-
-    <section id="next-dose" class="section-block trials-section" aria-labelledby="next-dose-title">
-      <div class="section-heading">
-        <div><p class="kicker">RESEARCH PIPELINE</p><h2 id="next-dose-title">Next Dose: Trials on the horizon</h2></div>
-        <a class="secondary-link" href="https://clinicaltrials.gov/" target="_blank" rel="noopener noreferrer">ClinicalTrials.gov ↗</a>
-      </div>
-      <p class="source-note">Ongoing and upcoming registered interventional drug trials involving acute care. Enrollment and completion dates are registry-reported estimates, not anticipated publication dates or evidence of treatment benefit.</p>
-      <div class="trial-summary" id="trial-summary">Loading registered trials…</div>
-      <div class="trial-grid" id="trial-grid" aria-live="polite">
-        <div class="empty-state">Loading Next Dose registry surveillance…</div>
-      </div>
-    </section>
-
-    <section id="methods" class="methods-section section-block" aria-labelledby="methods-title">
-      <div class="section-heading"><div><p class="kicker">EDITORIAL NOTES</p><h2 id="methods-title">About this research digest</h2></div></div>
-      <div class="methods-grid">
-        <div><h3>01 / Discover</h3><p>Daily PubMed and Europe PMC searches target a rolling seven-day window using publication and indexing dates, with focused drug searches and indexed journal surveillance. Coverage limitations are reported with each issue.</p></div>
-        <div><h3>02 / Triage</h3><p>Title and abstract rules filter for pharmacotherapy relevance and ED applicability. Previously published studies are tracked by PMID/DOI. The main digest targets eight treatment-focused studies, with broader research separated below. Earlier selections may be retained when an issue is updated.</p></div>
-        <div><h3>03 / Evaluate</h3><p>Five transparent, subjective screening criteria prioritize what to read next. Scores are not evidence grades or independent critical appraisals.</p></div>
-        <div><h3>04 / Verify</h3><p>Use the source link to confirm methods, numerical results, safety, and clinical implications. No AI-generated outcome estimates are fabricated.</p></div>
-      </div>
-      <p class="methods-disclaimer">Article selection is automated and should not be treated as a quality grade. Selected figures are source-checked by an AI assistant and require human verification before use in clinical decisions.</p>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="shell footer-inner">
-      <div><strong>✚ Push Dose Evidence</strong><span>Small doses. Big clinical impact.</span></div>
-      <p>Educational research surveillance only. Not medical advice, a substitute for source appraisal, or a claim of exhaustive search coverage. PubMed and publishers remain the authoritative sources.</p>
-      <a href="editorial/">Editorial standards & corrections →</a> <a href="https://github.com/tszwajnos-create/push-dose-evidence.com" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <aside class="issue-sidebar">
+        <section class="sidebar-section">
+          <h2>Find a study</h2>
+          <form action="browse/" method="get" class="library-search"><label for="library-query" class="visually-hidden">Search the full archive</label><input id="library-query" name="q" type="search" placeholder="e.g. ketamine, magnesium"><button type="submit">Search</button></form>
+          <a href="browse/">Search all dates and study types →</a>
+        </section>
+        <section class="sidebar-section" id="archive-days">
+          <h2>Previous issues</h2>
+          <div id="issue-strip" class="issue-strip"></div>
+          <a href="archive/">View the archive calendar →</a>
+          <div class="issue-controls" hidden id="issue-controls"><label for="issue-calendar" class="visually-hidden">Select issue date</label><input id="issue-calendar" type="date"><button id="previous-issue" class="secondary-button" type="button" aria-label="Older issue">←</button><button id="next-issue" class="secondary-button" type="button" aria-label="Newer issue">→</button></div>
+          <select id="date-filter" hidden aria-label="Report date"></select>
+        </section>
+        <section class="sidebar-section">
+          <h2>About this issue</h2>
+          <p class="issue-status" id="run-health" role="status">Search completed</p>
+          <p class="screened"><strong id="stat-screened">3353</strong> unique records screened</p>
+          <details class="method-details"><summary>Search coverage and methods</summary><p id="data-note">Search completed. Automated title/abstract screening (Europe PMC and PubMed); separate publication and indexing dates, seven-day window. Retrieved 6140 records; screened 3353 unique records; excluded 3263; 2787 repeated source records and 53 previously featured records. Pagination: 44/44 searches fully retrieved their reported matches; 90 successful API requests. No fixed per-query article cap. PubMed journal surveillance targets 50 indexed journals; not direct publisher-site searches. Showing 8 treatment-focused and 10 broader research items. Scores are screening heuristics; numerical results are not independently verified.</p><a href="editorial/">Editorial standards and corrections</a></details>
+        </section>
+        <section class="sidebar-section" id="next-dose"><h2>Upcoming trials</h2><p>Follow ongoing interventional studies in emergency medicine and critical care.</p><a href="trials/">Explore Next Dose →</a></section>
+        <section class="sidebar-section" id="methods"><h2>About the digest</h2><p>Automated literature surveillance for emergency medicine pharmacists. Source excerpts and AI-assisted drafts require independent human verification.</p><a href="editorial/">How the digest is prepared →</a></section>
+      </aside>
     </div>
-  </footer>
+  </main>
+  <footer class="site-footer"><div class="shell footer-inner"><div><strong>Push Dose Evidence.</strong><p>Emergency medicine pharmacotherapy</p></div><p>For education and research discovery. Verify findings in the original publication before clinical use.</p><a href="editorial/">Editorial standards &amp; corrections</a></div></footer>
 </body>
 </html>

@@ -52,7 +52,6 @@ const delay = ms => new Promise(r => setTimeout(r, ms));
     assert.ok(elements["article-list"].innerHTML.includes("article-card"), "Article cards missing");
   } else {
     assert.ok(elements["article-list"].innerHTML.includes("empty-state"), "Empty issue state missing");
-    assert.ok(elements["featured"].innerHTML.includes("No treatment studies selected"), "Empty feature state missing");
     assert.ok(!elements["article-list"].innerHTML.includes("article-card"), "Empty issue contains article cards");
   }
   assert.ok(elements["static-preview"].wasRemoved, "Static fallback should be removed only after successful JS load");

@@ -1,0 +1,62 @@
+name: Rebuild editorial presentation
+
+'on':
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'styles.css'
+      - 'archive.css'
+      - 'app.js'
+      - 'reader.js'
+      - 'study.js'
+      - 'browse.js'
+      - 'study/index.html'
+      - 'trials/index.html'
+      - 'editorial/index.html'
+      - 'render_static.py'
+      - 'build_archive.py'
+      - 'test_static.py'
+      - 'test_browser.cjs'
+      - 'test_reader.cjs'
+      - '.github/workflows/presentation.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: push-dose-publishing
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate and rebuild existing publications (no database re-query)
+        run: |
+          python -m unittest -q test_static.py test_archive.py
+          node --check reader.js
+          node --check study.js
+          node --check browse.js
+          node test_browser.cjs
+          node test_reader.cjs
+          python render_static.py
+          python build_archive.py
+      - name: Publish generated presentation
+        run: |
+          git config user.name "Literature Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add index.html archive_index.json catalog.json briefs.json archive/ browse/ issues/
+          if ! git diff --cached --quiet; then
+            git commit -m "Rebuild editorial issue pages from existing data"
+            git push origin HEAD:main
+          fi

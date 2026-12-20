@@ -45,18 +45,18 @@ def link(a):
 
 
 def type_of(a):
-    if a.get("study_type") in LABELS:
-        return a["study_type"]
-    kind = str(a.get("design") or "").lower()
+    kind = str(a.get("design") or a.get("study_type") or "").lower()
     title = str(a.get("title") or "").lower()
     if "case report" in kind or "case report" in title:
         return "Case report"
+    if "meta-analysis" in kind or "meta-analysis" in title:
+        return "Meta-analysis"
+    if "systematic review" in kind or "systematic review" in title:
+        return "Systematic review"
+    if a.get("study_type") in LABELS:
+        return a["study_type"]
     if "randomized" in kind or "randomised" in kind:
         return "Randomized controlled trial"
-    if "meta-analysis" in kind:
-        return "Meta-analysis"
-    if "systematic review" in kind:
-        return "Systematic review"
     if "guideline" in kind or "consensus" in kind:
         return "Guideline / consensus"
     if "observational" in kind or "cohort" in kind:
@@ -165,7 +165,7 @@ def evidence_card(a, idx, visuals):
         '</strong></div></div>' + evidence +
         '<details class="jc-expander"><summary>Read source-based journal club brief and effect estimates ↓</summary>' +
         evidence_briefs.render(a) + evidence_briefs.render_ai_draft(a) + '</details>' +
-        '<div class="paper-links"><a href="' + esc(link(a)) +
+        '<div class="paper-links">' + ('<a href="../../study/?pmid=' + esc(a.get("pmid")) + '">Study summary →</a>' if str(a.get("pmid") or "").isdigit() else '') + '<a href="' + esc(link(a)) +
         '" target="_blank" rel="noopener noreferrer">PubMed record ↗</a>' + pdf_html +
         ('<a href="' + esc(a["full_text_url"]) + '" target="_blank" rel="noopener noreferrer">Open full text ↗</a>'
          if str(a.get("full_text_url") or "").startswith("https://") else '') +
@@ -177,15 +177,19 @@ def shell(title, body, prefix):
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
-        '<meta name="description" content="Emergency medicine pharmacotherapy archive and visual research summaries.">'
+        '<meta name="description" content="Emergency medicine pharmacotherapy archive and source-based study summaries.">'
         '<title>' + esc(title) + ' | Push Dose Evidence</title>'
         '<link rel="stylesheet" href="' + prefix + 'styles.css">'
-        '<link rel="stylesheet" href="' + prefix + 'archive.css"></head><body>'
-        '<header class="archive-header"><div class="archive-shell"><a class="archive-brand" href="' +
-        prefix + '">✚ Push Dose Evidence</a><nav><a href="' + prefix + '">Latest issue</a>'
-        '<a href="' + prefix + 'archive/">Issue archive</a>'
-        '<a href="' + prefix + 'browse/">Study types</a>'
-        '<a href="' + prefix + 'editorial/">Editorial policy</a></nav></div></header>'
+        '<link rel="stylesheet" href="' + prefix + 'archive.css">'
+        '<script src="' + prefix + 'reader.js" defer></script></head><body>'
+        '<header class="site-header"><div class="shell masthead"><a class="brand" href="' + prefix + '">'
+        '<span class="wordmark">Push Dose <em>Evidence</em><span class="brand-period">.</span></span>'
+        '<span class="brand-description">Emergency medicine pharmacotherapy</span></a>'
+        '<div class="header-tools"><a class="saved-nav" href="' + prefix + 'browse/?saved=1">Reading list <span data-saved-count></span></a>'
+        '<button id="theme-button" class="theme-button" type="button" aria-label="Switch color theme">Dark mode</button></div></div>'
+        '<nav class="shell main-nav" aria-label="Main navigation"><a href="' + prefix + '">Latest issue</a>'
+        '<a href="' + prefix + 'archive/">Issue archive</a><a href="' + prefix + 'browse/">Study library</a>'
+        '<a href="' + prefix + 'trials/">Upcoming trials</a><a href="' + prefix + 'editorial/">Editorial standards</a></nav></header>'
         '<main class="archive-shell">' + body + '</main>'
         '<footer class="archive-footer"><div class="archive-shell">Automated literature discovery and AI-assisted evidence presentation. '
         'Human verification required before clinical application. '
@@ -211,7 +215,7 @@ def issue_page(r, visuals, previous, following):
         ('Articles grouped by their first indexed publication date. This edition was reconstructed later and was not actually published by the website on that date.'
          if historical else ('This issue was searched and reconstructed later after the original scheduled run was missed.' if recovered else 'Preserved daily literature selection as published by the site.')) +
         '</p><div class="issue-count">' + str(len(papers)) + ' selected treatment studies · ' +
-        str(len(others)) + ' additional papers</div>' + ('<p class="source-note">' + esc(r.get("note")) + '</p>' if r.get("note") else '') + '</div>' + nav +
+        str(len(others)) + ' additional papers</div>' + ('<details class="method-details"><summary>Search coverage and methods</summary><p class="source-note">' + esc(r.get("note")) + '</p></details>' if r.get("note") else '') + '</div>' + nav +
         ('<div class="paper-list">' + '\n'.join(evidence_card(a, i, visuals) for i, a in enumerate(papers, 1)) + '</div>'
          if papers else '<div class="empty-issue"><h2>No eligible studies selected</h2><p>'
          'A blank date means our limited automated search did not select a treatment study; '
@@ -258,7 +262,7 @@ def archive_home(index):
         blocks.append('<section class="archive-month" id="month-' + month +
                       '"><h2>' + esc(month) + '</h2><div class="calendar-days">' + items + '</div></section>')
     body = (
-        '<div class="archive-intro"><p class="kicker">ISSUE ARCHIVE</p><h1>Browse by date</h1>'
+        '<div class="archive-intro"><h1>Issue archive</h1>'
         '<p>Explore past emergency medicine pharmacotherapy reports. Dates reconstructed from the last six months '
         'are clearly distinguished from editions genuinely published by this website.</p></div>'
         '<div class="archive-picker"><label for="archive-date">Go to date</label>'
@@ -281,16 +285,16 @@ def browse_home(catalog):
                        esc(x["date"]) + ' · ' + esc(x["study_type"]) + ' · ' +
                        esc(x["journal"]) + '</p></article>' for x in recent)
     body = (
-        '<div class="archive-intro"><p class="kicker">STUDY-TYPE LIBRARY</p><h1>Browse the literature</h1>'
+        '<div class="archive-intro"><h1 id="library-title">Study library</h1>'
         '<p>Search across randomized trials, meta-analyses, systematic reviews, case reports, '
-        'observational studies and guidelines. This broader library is separate from the curated daily treatment digest.</p></div>'
+        'observational studies and guidelines across the archive. Saved and read preferences stay in this browser.</p></div>'
         '<form class="browse-filters" id="browse-form">'
         '<label>Study type<select id="study-type"><option value="">All study types</option>' + options +
         '</select></label><label>Clinical topic<select id="study-topic"><option value="">All topics</option></select></label>'
         '<label>Search title or medication<input type="search" id="study-search" placeholder="e.g. ketamine, magnesium"></label>'
-        '<label>From<input type="date" id="study-from"></label><label>To<input type="date" id="study-to"></label>'
+        '<label>From<input type="date" id="study-from"></label><label>To<input type="date" id="study-to"></label><label>Reading status<select id="study-reading"><option value="">All studies</option><option value="saved">Saved studies</option><option value="unread">Unread studies</option><option value="read">Read studies</option></select></label>'
         '<button type="reset" id="study-reset">Reset</button></form>'
-        '<p id="study-result-count" class="archive-stat">Showing recent examples; loading searchable index…</p>'
+        '<p id="storage-note" class="source-note">Reading preferences are stored on this device.</p><p id="study-result-count" class="archive-stat" aria-live="polite">Showing recent examples; loading searchable index…</p>'
         '<div id="study-results" class="browse-results">' + fallback + '</div>'
         '<button type="button" id="study-more" class="archive-load-more" hidden>Load more results</button>'
         '<p class="archive-disclaimer">Search results reflect a selective, limited indexed-literature retrieval, '

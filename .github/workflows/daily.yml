@@ -7,18 +7,12 @@ name: Daily Literature Update
     paths:
       - 'update.py'
       - 'test_update.py'
-      - 'render_static.py'
-      - 'build_archive.py'
       - 'evidence_briefs.py'
       - 'enrich_abstracts.py'
       - 'test_evidence_briefs.py'
-      - 'test_archive.py'
-      - 'test_static.py'
-      - 'test_browser.cjs'
       - 'generate_reviews.py'
       - 'update_trials.py'
       - 'test_trials.py'
-      - '.github/workflows/daily.yml'
   schedule:
     # 07:00 CST / 08:00 CDT. GitHub cron uses UTC and can be delayed.
     - cron: '0 13 * * *'
