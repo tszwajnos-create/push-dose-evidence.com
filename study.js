@@ -32,15 +32,19 @@
     const summary = article.journal_club?.review_status ? journalClub(article) : '<p>Independent clinical appraisal is not available. The source abstract and reported outcomes are provided above; confirm population, intervention, comparator, limitations, safety and applicability in the original article.</p>';
     let score = "";
     if (typeof article.score === "number") score = '<details class="method-details"><summary>Screening relevance score: '+htmlEscape(article.score)+' / 100</summary><p>Automated prioritization, not a quality grade or verified clinical recommendation.</p></details>';
-    content.innerHTML = '<div class="article-meta"><span>'+htmlEscape(article.topic || "Emergency medicine")+'</span><span class="meta-dot"></span><span>'+htmlEscape(normalizedDesign(article))+'</span></div>' +
-      '<h1>'+displayTitle(article)+'</h1><p class="source-citation">'+htmlEscape(article.journal || "Journal unavailable")+' · '+htmlEscape(formatDate(article.date))+(readingMinutes(article)?" · "+readingMinutes(article):"")+'</p>'+
-      '<div class="article-actions">'+(source?'<a href="'+htmlEscape(source)+'" target="_blank" rel="noopener noreferrer">Original PubMed record ↗</a>':"")+
+    const links=(source?'<a href="'+htmlEscape(source)+'" target="_blank" rel="noopener noreferrer">Original PubMed record ↗</a>':"")+
       (full?'<a href="'+htmlEscape(full)+'" target="_blank" rel="noopener noreferrer">Full text ↗</a>':"")+
       (pdf?'<a href="'+htmlEscape(pdf)+'" target="_blank" rel="noopener noreferrer">PDF ↗</a>':"")+
-      (issue?'<a href="../issues/'+htmlEscape(issue)+'/">Dated issue</a>':"")+readerControls(article)+'</div>'+
-      '<section class="reader-section"><h2>Study overview</h2><p class="source-note">'+(catalogOnly?"Partial indexed abstract from the study library.":article.abstract_truncated?"Indexed abstract excerpt (truncated).":"Indexed source abstract.")+' Automated source presentation; not independently pharmacist-reviewed.</p>'+paragraphAbstract(article)+'</section>'+
-      '<section class="reader-section"><h2>Reported outcomes</h2>'+dailyVisual(article)+'</section>'+
-      '<section class="reader-section"><h2>Journal club and clinical applicability</h2>'+summary+score+'</section>';
+      (issue?'<a href="../issues/'+htmlEscape(issue)+'/">Dated issue</a>':"");
+    const evidenceNote=(catalogOnly?"Partial indexed abstract from the study library.":article.abstract_truncated?"Indexed abstract excerpt (truncated).":"Indexed source abstract.")+' Automated source presentation; not independently pharmacist-reviewed.';
+    content.innerHTML = '<header class="research-header"><div class="article-meta"><span>'+htmlEscape(article.topic || "Emergency medicine")+'</span><span class="meta-dot"></span><span>'+htmlEscape(normalizedDesign(article))+'</span></div>' +
+      '<h1>'+displayTitle(article)+'</h1><p class="source-citation">'+htmlEscape(article.journal || "Journal unavailable")+' · '+htmlEscape(formatDate(article.date))+(readingMinutes(article)?" · "+readingMinutes(article):"")+'</p>'+
+      '<div class="article-actions">'+links+readerControls(article)+'</div></header>'+
+      '<div class="research-layout"><nav class="article-contents" aria-label="In this article"><h2>Article contents</h2><a href="#overview">Study overview</a><a href="#outcomes">Reported outcomes</a><a href="#appraisal">Journal club</a></nav>'+
+      '<div class="research-body"><section class="reader-section" id="overview"><h2>Study overview</h2><div class="abstract-panel"><p class="source-note">'+htmlEscape(evidenceNote)+'</p>'+paragraphAbstract(article)+'</div></section>'+
+      '<section class="reader-section" id="outcomes"><h2>Reported outcomes</h2>'+dailyVisual(article)+'</section>'+
+      '<section class="reader-section" id="appraisal"><h2>Journal club and clinical applicability</h2>'+summary+score+'</section></div>'+
+      '<aside class="publication-sidebar"><section><h2>Publication details</h2><dl><dt>Journal</dt><dd>'+htmlEscape(article.journal || "Not supplied")+'</dd><dt>Published</dt><dd>'+htmlEscape(formatDate(article.date))+'</dd><dt>Study design</dt><dd>'+htmlEscape(normalizedDesign(article))+'</dd>'+(article.pmid?'<dt>PMID</dt><dd>'+htmlEscape(article.pmid)+'</dd>':"")+'</dl></section><section><h2>Read the source</h2><div class="source-links">'+links+'</div></section><section><h2>Evidence note</h2><p>Study summaries support literature discovery. Verify outcomes, methods and safety in the source before clinical application.</p></section></aside></div>';
     status.hidden=true; content.hidden=false; window.PDEReader?.update();
   }
   if (!/^\d+$/.test(id || "")) { status.textContent="Select a study from the study library."; return; }

@@ -232,22 +232,34 @@ function studyHref(article, prefix = "") {
   return /^\d+$/.test(id) ? prefix + "study/?pmid=" + id : sourceLink(article);
 }
 function displayTitle(article) { return htmlEscape(plainText(article.title) || "Untitled study"); }
+function artCategory(article) {
+  const title=plainText(article.title).toLowerCase();
+  const topic=String(article.topic||"").toLowerCase();
+  if (/epinephrine|noradrenaline|norepinephrine|bolus|cardiac arrest|vasopressor/.test(title)) return "resuscitation";
+  if (/inhalational|inhaled|methoxyflurane|asthma|bronchodilator/.test(title)) return "respiratory";
+  if (/resuscitation|cardiology|anticoagulation|trauma/.test(topic)) return "resuscitation";
+  if (/analgesia|respiratory|asthma/.test(topic)) return "respiratory";
+  if (/neurology|sedation|psychiatry|pediatric/.test(topic)) return "acute-care";
+  return "infusion";
+}
 function makeArticleCard(article, position, secondary = false) {
   const source = sourceLink(article);
   const study = studyHref(article);
   const excerpt = plainText(article.abstract).trim();
-  const limit = position === 0 && !secondary ? 360 : 220;
+  const featured = position < 2 && !secondary;
+  const limit = featured ? 320 : 180;
   const cut = excerpt.length > limit ? excerpt.slice(0, limit).replace(/\s+\S*$/, "") + "…" : excerpt;
-  const featured = position === 0 && !secondary;
-  const minutes = readingMinutes(article);
-  return '<article class="article-card' + (featured ? ' lead-study' : '') + (window.PDEReader?.isRead(article.pmid) ? ' has-been-read' : '') + '">' +
-    '<div class="article-meta"><span>' + htmlEscape(article.topic || "Acute care") + '</span><span class="meta-dot"></span><span>' + htmlEscape(normalizedDesign(article)) + '</span></div>' +
+  const minutes=readingMinutes(article);
+  const art = featured ? '<figure class="story-art"><div class="topic-art topic-'+artCategory(article)+'" role="img" aria-label="Illustrative clinical equipment photograph"></div><figcaption>Illustrative image (AI-generated)</figcaption></figure>' : "";
+  const extra = !secondary ? '<details class="outcome-disclosure"><summary>Results and outcome figures</summary>' + dailyVisual(article) + '</details>' : "";
+  return '<article class="article-card' + (featured ? ' lead-study' : ' compact-study') + (position===0&&!secondary?' first-story':'') +
+    (window.PDEReader?.isRead(article.pmid) ? ' has-been-read' : '') + '">' +
+    '<div class="story-copy"><div class="article-meta"><span class="story-topic">' + htmlEscape(article.topic || "Acute care") + '</span><span class="meta-dot"></span><span>' + htmlEscape(normalizedDesign(article)) + '</span></div>' +
     '<h3>' + (study ? '<a href="' + htmlEscape(study) + '">' + displayTitle(article) + '</a>' : displayTitle(article)) + '</h3>' +
     '<p class="journal">' + htmlEscape(article.journal || "Journal not supplied") + ' · ' + htmlEscape(formatDate(article.date)) + (minutes ? ' · ' + minutes : '') + '</p>' +
-    (cut ? '<p class="abstract-preview">' + htmlEscape(cut) + '</p>' : '<p class="abstract-preview">Abstract unavailable. Consult the original publication.</p>') +
-    '<div class="article-actions">' + (study ? '<a class="study-link" href="' + htmlEscape(study) + '">Study summary →</a>' : "") +
-    (source ? '<a href="' + htmlEscape(source) + '" target="_blank" rel="noopener noreferrer">Original article ↗</a>' : "") + readerControls(article) + '</div>' +
-    (!secondary ? '<details class="outcome-disclosure"' + (featured ? ' open' : '') + '><summary>Outcomes from the source</summary>' + dailyVisual(article) + '</details>' : "") + '</article>';
+    art + (cut ? '<p class="abstract-preview">' + htmlEscape(cut) + '</p>' : '<p class="abstract-preview">Abstract unavailable. Consult the original publication.</p>') +
+    '<div class="article-actions">' + (study ? '<a class="study-link" href="' + htmlEscape(study) + '">Read study summary →</a>' : "") +
+    (source ? '<a href="' + htmlEscape(source) + '" target="_blank" rel="noopener noreferrer">Original article ↗</a>' : "") + readerControls(article) + '</div></div>' + extra + '</article>';
 }
 function selectIssue(date) {
   if (!state.reports.some(report => report.date === date)) return false;
