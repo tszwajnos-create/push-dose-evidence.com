@@ -11,6 +11,7 @@ import json
 import pathlib
 import re
 import evidence_briefs
+import render_static
 from collections import Counter, defaultdict
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -177,24 +178,27 @@ def evidence_card(a, idx, visuals):
     )
 
 
-def shell(title, body, prefix):
+def shell(title, body, prefix, issue=False):
+    page_class = ' class="editorial-home archival-edition"' if issue else ' class="editorial-home archival-index"'
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         '<meta name="description" content="Emergency medicine pharmacotherapy archive and source-based study summaries.">'
         '<title>' + esc(title) + ' | Push Dose Evidence</title>'
-        '<link rel="stylesheet" href="' + prefix + 'styles.css?v=20261221e">'
-        '<link rel="stylesheet" href="' + prefix + 'archive.css?v=20261221e">'
-        '<script src="' + prefix + 'reader.js?v=20261221e" defer></script></head><body>'
-        '<header class="site-header"><div class="shell masthead"><a class="brand" href="' + prefix + '">'
-        '<span class="wordmark">Push Dose <em>Evidence</em></span>'
-        '<span class="brand-description">Daily literature in emergency medicine pharmacotherapy</span></a>'
+        '<link rel="stylesheet" href="' + prefix + 'styles.css?v=20261221g">'
+        '<link rel="stylesheet" href="' + prefix + 'archive.css?v=20261221g">'
+        '<script src="' + prefix + 'reader.js?v=20261221g" defer></script></head><body'+page_class+'>'
+        '<a class="skip-link" href="#archived-content">Skip to content</a>'
+        '<header class="site-header"><div class="shell publication-utility"><span>Emergency medicine &amp; critical care</span>'
         '<div class="header-tools"><a class="saved-nav" href="' + prefix + 'browse/?saved=1">Reading list <span data-saved-count></span></a>'
         '<button id="theme-button" class="theme-button" type="button" aria-label="Switch color theme">Dark mode</button></div></div>'
+        '<div class="shell masthead"><a class="brand" href="' + prefix + '">'
+        '<span class="wordmark">Push Dose <em>Evidence</em></span>'
+        '<span class="brand-description">A daily review of emergency medicine pharmacotherapy</span></a></div>'
         '<div class="nav-band"><nav class="shell main-nav" aria-label="Main navigation"><a href="' + prefix + '">Latest issue</a>'
-        '<a href="' + prefix + 'archive/">Issue archive</a><a href="' + prefix + 'browse/">Study library</a>'
+        '<a href="' + prefix + 'archive/"'+(' class="current" aria-current="true"' if issue else '')+'>Issue archive</a><a href="' + prefix + 'browse/">Study library</a>'
         '<a href="' + prefix + 'trials/">Next Dose</a><a href="' + prefix + 'editorial/">Editorial standards</a></nav></div></header>'
-        '<main class="archive-shell">' + body + '</main>'
+        '<main id="archived-content" class="'+('shell home' if issue else 'archive-shell')+'">' + body + '</main>'
         '<footer class="archive-footer"><div class="archive-shell">Automated literature discovery and AI-assisted evidence presentation. '
         'Human verification required before clinical application. '
         '<a href="' + prefix + 'editorial/">Editorial standards and corrections</a></div></footer></body></html>'
@@ -207,32 +211,52 @@ def issue_page(r, visuals, previous, following):
     historical = r.get("issue_type") == "retrospective_reconstruction"
     papers = r.get("articles", [])
     others = r.get("secondary_articles", [])
-    label = "RECOVERED MISSED ISSUE" if recovered else ("RETROSPECTIVE RECONSTRUCTION" if historical else "PUBLISHED DAILY ISSUE")
-    nav = '<div class="issue-page-nav">' + (
+    label = "Recovered missed issue" if recovered else ("Retrospective reconstruction" if historical else "Published daily issue")
+    provenance = (
+        'Articles grouped by their first indexed publication date. This edition was reconstructed later and was not actually published by the website on that date.'
+        if historical else ('This issue was searched and reconstructed later after the original scheduled run was missed.'
+                            if recovered else 'Preserved daily literature selection as published by the site.'))
+    pretty_date = dt.date.fromisoformat(date).strftime("%B %d, %Y").replace(" 0", " ")
+    nav = '<nav class="issue-page-nav" aria-label="Navigate historical issues">' + (
         '<a href="../' + previous + '/">← ' + esc(previous) + '</a>' if previous else '<span></span>'
-    ) + '<a href="../../archive/">Browse all dates</a>' + (
+    ) + '<a href="../../archive/">All issues</a>' + (
         '<a href="../' + following + '/">' + esc(following) + ' →</a>' if following else '<span></span>'
-    ) + '</div>'
-    body = (
-        '<div class="archive-intro"><p class="kicker">' + label + '</p>'
-        '<h1>' + esc(date) + '</h1><p>' +
-        ('Articles grouped by their first indexed publication date. This edition was reconstructed later and was not actually published by the website on that date.'
-         if historical else ('This issue was searched and reconstructed later after the original scheduled run was missed.' if recovered else 'Preserved daily literature selection as published by the site.')) +
-        '</p><div class="issue-count">' + str(len(papers)) + ' selected treatment studies · ' +
-        str(len(others)) + ' additional papers</div>' + ('<details class="method-details"><summary>Search coverage and methods</summary><p class="source-note">' + esc(r.get("note")) + '</p></details>' if r.get("note") else '') + '</div>' + nav +
-        ('<div class="paper-list">' + '\n'.join(evidence_card(a, i, visuals) for i, a in enumerate(papers, 1)) + '</div>'
-         if papers else '<div class="empty-issue"><h2>No eligible studies selected</h2><p>'
-         'A blank date means our limited automated search did not select a treatment study; '
-         'it does not prove that no relevant research was published.</p></div>') +
-        ('<details class="archive-secondary"><summary>Other research selected (' + str(len(others)) +
-         ')</summary>' + '\n'.join('<p><a target="_blank" rel="noopener noreferrer" href="' +
-                                esc(link(a)) + '">' + esc(a.get("title")) + '</a></p>' for a in others) +
-         '</details>' if others else '') +
-        '<p class="archive-disclaimer">Statistics and graphics are source-traced by automated or AI-assisted extraction; '
-        'they have not been independently verified by a pharmacist. Abstract excerpts are not complete clinical appraisals. '
-        'No results are inferred when source data are missing.</p>' + nav
+    ) + '</nav>'
+    supplemental = ('<details class="supplementary-panel archive-secondary"><summary>Additional research &amp; Second Look (' + str(len(others)) + ')</summary>'
+                    '<div class="archived-supplement">' + '\n'.join(
+                        '<article><div class="article-meta">'+esc(type_of(a))+' · '+esc(a.get("topic") or "Acute care")+'</div>'
+                        '<h3><a href="'+('../../study/?pmid='+esc(a.get("pmid")) if str(a.get("pmid") or "").isdigit() else esc(link(a)))+'">'+esc(a.get("title"))+'</a></h3>'
+                        '<p class="journal">'+esc(a.get("journal"))+' · '+esc(a.get("date"))+'</p><a href="'+esc(link(a))+'" target="_blank" rel="noopener noreferrer">Original article ↗</a></article>'
+                        for a in others) + '</div></details>' if others else '')
+    # Preserve the previous detailed study review, but avoid duplicating its large cards on the front page.
+    details = ('<details class="edition-details"><summary>Detailed evidence notes ('+str(len(papers))+')</summary>'
+               '<div class="paper-list">'+'\n'.join(
+                   evidence_card(a, i, visuals).replace(' id="pmid-'+esc(a.get("pmid"))+'"', '', 1)
+                   for i,a in enumerate(render_static.feature_order(papers,date),1))+'</div></details>') if papers else ''
+    sidebar = (
+        '<aside class="issue-sidebar"><section class="sidebar-section"><h2>Search the library</h2>'
+        '<form action="../../browse/" method="get" class="library-search"><label for="library-query" class="visually-hidden">Search the full archive</label>'
+        '<input id="library-query" name="q" type="search" placeholder="e.g. ketamine, magnesium"><button type="submit">Search</button></form>'
+        '<a href="../../browse/">Explore all dates and study types →</a></section>'
+        '<section class="sidebar-section"><h2>About this issue</h2><p class="issue-status">'+esc(label)+'</p><p>'+esc(provenance)+'</p>'
+        + ('<details class="method-details"><summary>Search coverage and methods</summary><p class="source-note">'+esc(r.get("note"))+'</p></details>' if r.get("note") else '')+'</section>'
+        '<section class="sidebar-section"><h2>Browse the archive</h2><p>Choose any date, or navigate to an adjacent edition.</p>'
+        '<a href="../../archive/">View the archive calendar →</a></section>'
+        '<section class="sidebar-section trial-callout"><h2>Next Dose</h2><p>Follow ongoing interventional studies in emergency medicine and critical care.</p>'
+        '<a href="../../trials/">Explore Next Dose →</a></section>'
+        '<section class="sidebar-section"><h2>Editorial standards</h2><p>Verify all study results and methods in the original publication.</p>'
+        '<a href="../../editorial/">Read editorial standards →</a></section></aside>'
     )
-    return shell(date, body, "../../")
+    body = (
+        '<div class="archive-intro edition-intro"><section class="issue-masthead">'
+        '<div class="edition-title"><span class="issue-date">Issue: '+esc(pretty_date)+'</span><h1>The Morning Bolus</h1></div>'
+        '<div class="issue-meta"><span><strong>'+str(len(papers))+'</strong> treatment studies</span><span>'+str(len(others))+' additional papers</span></div></section>'
+        '<div class="edition-provenance"><strong>'+esc(label)+'</strong><span>'+esc(provenance)+'</span></div></div>'
+        +nav+'<div class="editorial-layout"><div class="issue-main">'
+        +render_static.issue_html(r, prefix="../../", visuals=visuals, archive=True)
+        +supplemental+details+'</div>'+sidebar+'</div>'+nav
+    )
+    return shell(date, body, "../../", issue=True)
 
 
 def catalog_record(article):
@@ -353,9 +377,9 @@ def build():
             output.write_text(html_page, encoding="utf8")
 
     # Small source-traced preview index for the interactive daily homepage.
-    # All values come from the exact MEDLINE abstracts in reports.json.
+    # All values come from the exact indexed abstracts in the daily and historical data.
     daily_briefs = {}
-    for report in reports:
+    for report in (bydate[d] for d in all_dates):
         for article in report.get("articles", []):
             pmid = str(article.get("pmid") or "")
             if pmid.isdigit():

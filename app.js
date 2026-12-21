@@ -148,7 +148,7 @@ function briefPreview(article) {
     '<small>Source quotation, not an independently verified primary outcome or treatment conclusion.</small></div>';
 }
 function dailyVisual(article) {
-  return publishedFigure(article, { compact: true }) || briefPreview(article) || abstractSourceEvidence(article);
+  return publishedFigure(article, { compact: true }) || featureGraphic(article, 2) || briefPreview(article) || abstractSourceEvidence(article);
 }
 function abstractSourceEvidence(article) {
   const abstract = String(article.abstract || "");
@@ -250,15 +250,20 @@ function articleDateLabel(article) {
 }
 function featureGraphic(article, position) {
   const feature = featureFigures[String(article.pmid || "")];
-  const figure = feature?.figure;
+  let figure = feature?.figure;
   if (!figure || !Array.isArray(figure.rows) || !figure.rows.length) {
-    // Future issues may use an existing source-linked figure, never simulated outcomes.
-    if (position > 1) return "";
     const evidence = editorialVisuals[String(article.pmid || "")];
     const brief = sourceBriefs[String(article.pmid || "")];
-    if (evidence?.figures?.length) return '<section class="feature-graphic source-graphic">'+publishedFigure(article,{compact:true})+'</section>';
-    const interval = (brief?.ratio_intervals || []).some(m=>[m.lower,m.estimate,m.upper].every(x=>Number.isFinite(Number(x))&&Number(x)>0)&&Number(m.lower)<=Number(m.estimate)&&Number(m.estimate)<=Number(m.upper)&&Number(m.upper)<100);
-    return interval ? '<section class="feature-graphic source-graphic">'+briefPreview(article)+'</section>' : "";
+    const curated = (evidence?.figures || []).find(f=>f.type==="bars" && f.groups?.length && f.groups.every(g=>Number.isFinite(g.value)&&g.value>=0));
+    const interval = (brief?.ratio_intervals || []).find(m=>[m.lower,m.estimate,m.upper].every(x=>Number.isFinite(x)&&x>0)&&m.lower<=m.estimate&&m.estimate<=m.upper&&m.upper<100);
+    if (curated) {
+      figure = {type:"bars",title:curated.title,unit:curated.unit && curated.unit!=="%"?" "+curated.unit:curated.unit,max:Math.max(1,...curated.groups.map(g=>g.value)),rows:curated.groups,basis:"Source-traced results",note:(curated.primary?"Primary endpoint. ":"Secondary endpoint. ")+(curated.p_value?"Reported p = "+curated.p_value+". ":"")+(curated.note||"")};
+    } else if (interval) {
+      figure = {type:"interval",title:"Reported effect estimate",unit:interval.kind,rows:[{label:"Abstract estimate",value:interval.estimate,low:interval.lower,high:interval.upper}],note:"Automated extraction of a reported ratio and 95% CI. Confirm the endpoint and interpretation in the source.",quote:interval.source_sentence};
+    } else {
+      const quote = position < 2 && (brief?.statistical_quotes || []).find(q=>q.length>=25&&q.length<=380);
+      return quote ? '<figure class="feature-graphic feature-light feature-quotation"><div class="graphic-top"><span>From the abstract</span><span>Source excerpt</span></div><blockquote>'+htmlEscape(quote)+'</blockquote><figcaption>Exact source statement. Verify endpoint and methods in the publication. <a href="'+htmlEscape(sourceLink(article))+'" target="_blank" rel="noopener noreferrer">Source ↗</a></figcaption></figure>' : "";
+    }
   }
   const rows = figure.rows;
   const metric = htmlEscape(figure.unit || "");
@@ -271,7 +276,7 @@ function featureGraphic(article, position) {
     const scale=v=>((v-lower)/(upper-lower)*100).toFixed(2);
     body='<div class="feature-intervals">'+rows.map(r=>'<div class="feature-row"><div class="feature-row-label"><span>'+htmlEscape(r.label)+'</span><strong>'+metric+' '+format(r.value)+'</strong></div><div class="feature-interval-track"><i class="null-marker" style="left:'+scale(1)+'%"></i><i class="interval-range" style="left:'+scale(r.low)+'%;width:'+(scale(r.high)-scale(r.low))+'%"></i><i class="interval-point" style="left:'+scale(r.value)+'%"></i></div><small class="interval-label">95% CI '+format(r.low)+' to '+format(r.high)+'</small></div>').join("")+'</div><div class="feature-axis"><span>Linear ratio scale</span><span>Null = 1</span></div>';
   } else return "";
-  return '<figure class="feature-graphic '+(position===0?'feature-dark':'feature-light')+'"><div class="graphic-top"><span>Study results</span><span>Abstract data</span></div><h4>'+htmlEscape(figure.title)+'</h4>'+body+'<figcaption>'+htmlEscape(figure.note)+' <a href="'+htmlEscape(sourceLink(article))+'" target="_blank" rel="noopener noreferrer">Source ↗</a></figcaption></figure>';
+  return '<figure class="feature-graphic '+(position===0?'feature-dark':'feature-light')+'"><div class="graphic-top"><span>Study results</span><span>'+htmlEscape(figure.basis || "Abstract data")+'</span></div><h4>'+htmlEscape(figure.title)+'</h4>'+body+'<figcaption>'+htmlEscape(figure.note)+' <a href="'+htmlEscape(sourceLink(article))+'" target="_blank" rel="noopener noreferrer">Source ↗</a></figcaption>'+(figure.quote?'<details class="feature-source-quote"><summary>Quoted abstract statement</summary><p>'+htmlEscape(figure.quote)+'</p></details>':"")+'</figure>';
 }
 function makeArticleCard(article, position, secondary = false) {
   const source = sourceLink(article);

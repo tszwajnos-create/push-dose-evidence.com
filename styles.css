@@ -807,3 +807,10 @@ body.dark .reading-button[aria-pressed="true"]{background:transparent}
   .editorial-home .issue-sidebar{display:block}
   .editorial-home .reading-button{min-height:34px}
 }
+/* Exact source excerpts and interval context for automatically archived issues. */
+.feature-graphic .feature-source-quote{font:400 10px/1.45 var(--sans)}
+.feature-graphic .feature-source-quote summary{cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.feature-graphic .feature-source-quote p{margin:5px 0 0}
+.feature-graphic.feature-quotation blockquote{font:400 18px/1.33 var(--serif);margin:0;border:0;padding:0;color:inherit;overflow-wrap:anywhere}
+.feature-graphic.feature-quotation{background:#eeeee6;color:#293e34}
+.editorial-home .static-feed>.empty-state{grid-column:1/-1;padding:18px 0}

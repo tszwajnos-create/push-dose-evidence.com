@@ -9,6 +9,8 @@ import html
 import json
 import pathlib
 import re
+import math
+import evidence_briefs
 
 ROOT = pathlib.Path(__file__).resolve().parent
 INDEX = ROOT / "index.html"
@@ -57,7 +59,7 @@ def feature_graphic(article: dict, feature: dict, position: int) -> str:
     def number(n):
         return escape(str(n) if not isinstance(n, float) else format(n, "g"))
     parts = ['<figure class="feature-graphic '+('feature-dark' if position == 0 else 'feature-light')+'">',
-             '<div class="graphic-top"><span>Study results</span><span>Abstract data</span></div><h4>'+escape(fig.get("title"))+'</h4>']
+             '<div class="graphic-top"><span>Study results</span><span>'+escape(fig.get("basis") or "Abstract data")+'</span></div><h4>'+escape(fig.get("title"))+'</h4>']
     if fig.get("type") == "bars":
         maximum = fig["max"]
         if not maximum > 0 or any(not 0 <= r["value"] <= maximum for r in rows):
@@ -78,14 +80,58 @@ def feature_graphic(article: dict, feature: dict, position: int) -> str:
         parts.append('</div><div class="feature-axis"><span>Linear ratio scale</span><span>Null = 1</span></div>')
     else:
         return ""
-    parts.append('<figcaption>'+escape(fig.get("note"))+' <a href="'+escape(safe_link(article))+'" target="_blank" rel="noopener noreferrer">Source ↗</a></figcaption></figure>')
+    parts.append('<figcaption>'+escape(fig.get("note"))+' <a href="'+escape(safe_link(article))+'" target="_blank" rel="noopener noreferrer">Source ↗</a></figcaption>')
+    if fig.get("quote"):
+        parts.append('<details class="feature-source-quote"><summary>Quoted abstract statement</summary><p>'+escape(fig["quote"])+'</p></details>')
+    parts.append('</figure>')
     return "".join(parts)
 
 
-def issue_html(report: dict) -> str:
+def automatic_feature(article: dict, visuals: dict) -> dict:
+    """Render only source-traced data. Keep an unmapped estimate tied to its quote."""
+    curated = visuals.get(str(article.get("pmid") or ""), {})
+    for fig in curated.get("figures", []):
+        rows = fig.get("groups", [])
+        if fig.get("type") == "bars" and rows and all(isinstance(g.get("value"), (int, float)) and math.isfinite(g["value"]) and g["value"] >= 0 for g in rows):
+            unit = str(fig.get("unit") or "")
+            return {"figure": {"type": "bars", "title": fig.get("title"),
+                "unit": (" " + unit) if unit and unit != "%" else unit,
+                "max": max(1, *(g["value"] for g in rows)),
+                "rows": [{"label": g["label"], "value": g["value"]} for g in rows],
+                "basis": "Source-traced results",
+                "note": ("Primary endpoint. " if fig.get("primary") else "Secondary endpoint. ") +
+                    ("Reported p = " + str(fig["p_value"]) + ". " if fig.get("p_value") else "") + str(fig.get("note") or "")}}
+    intervals = evidence_briefs.ratio_intervals(article.get("abstract", ""), max_items=1)
+    if not intervals:
+        return {}
+    r = intervals[0]
+    return {"figure": {"type": "interval", "title": "Reported effect estimate", "unit": r["kind"],
+        "rows": [{"label": "Abstract estimate", "value": r["estimate"], "low": r["lower"], "high": r["upper"]}],
+        "note": "Automated extraction of a reported ratio and 95% CI. Confirm the endpoint and interpretation in the source.",
+        "quote": r["source_sentence"]}}
+
+
+def exact_statistic(article: dict, position: int) -> str:
+    """Use a typographic excerpt, not an invented chart, if no ratio can be plotted."""
+    if position > 1:
+        return ""
+    brief = evidence_briefs.brief(article)
+    quotes = [q for q in brief.get("statistical_quotes", []) if 25 <= len(q) <= 380]
+    if not quotes:
+        return ""
+    return ('<figure class="feature-graphic feature-light feature-quotation"><div class="graphic-top">'
+            '<span>From the abstract</span><span>Source excerpt</span></div><blockquote>' +
+            escape(quotes[0]) + '</blockquote><figcaption>Exact source statement. Verify endpoint and methods in the publication. '
+            '<a href="' + escape(safe_link(article)) + '" target="_blank" rel="noopener noreferrer">Source ↗</a></figcaption></figure>')
+
+
+def issue_html(report: dict, prefix: str = "", visuals: dict | None = None, archive: bool = False) -> str:
     articles = feature_order(report.get("articles", []), report.get("date", ""))
     n = len(articles)
     features = feature_map()
+    if visuals is None:
+        path = ROOT / "visuals.json"
+        visuals = json.loads(path.read_text(encoding="utf-8")).get("articles", {}) if path.exists() else {}
     sections = [
         '<section id="static-preview" class="static-preview" aria-labelledby="static-preview-title">',
         '<div class="static-preview-head"><h2 id="static-preview-title">Selected research</h2>',
@@ -96,7 +142,7 @@ def issue_html(report: dict) -> str:
         message = ("No treatment-focused studies were verified; search coverage was incomplete."
                    if report.get("search_status") == "Search incomplete" or report.get("failed_topics")
                    else "No treatment-focused studies met the daily criteria. See the source literature for coverage.")
-        sections.append('<p>' + message + '</p>')
+        sections.append('<p class="empty-state">' + message + '</p>')
     for i, article in enumerate(articles):
         title = escape(re.sub(r"</?(?:i|b|em|strong|sup|sub)>", "", str(article.get("title", "Untitled study")), flags=re.I))
         journal = escape(article.get("journal", "Journal not listed"))
@@ -105,7 +151,7 @@ def issue_html(report: dict) -> str:
         url = escape(safe_link(article))
         featured = i == 0
         feature = features.get(str(article.get("pmid")), {})
-        graphic = feature_graphic(article, feature, i)
+        graphic = feature_graphic(article, feature or automatic_feature(article, visuals), i) or exact_statistic(article, i)
         excerpt = str(article.get("abstract") or "").strip()
         limit = 320 if featured else 230 if i == 1 else 145
         if len(excerpt) > limit:
@@ -113,15 +159,27 @@ def issue_html(report: dict) -> str:
         excerpt = feature.get("deck") or excerpt
         display_title = escape(feature.get("headline")) or title
         pmid = str(article.get("pmid") or "")
-        detail_link = '<a class="study-link" href="study/?pmid=' + pmid + '">Read study summary →</a>' if pmid.isdigit() else ""
-        headline_url = 'study/?pmid=' + pmid if pmid.isdigit() else url
+        detail_link = '<a class="study-link" href="' + prefix + 'study/?pmid=' + pmid + '">Read study summary →</a>' if pmid.isdigit() else ""
+        headline_url = prefix + 'study/?pmid=' + pmid if pmid.isdigit() else url
+        controls = ""
+        if archive and pmid.isdigit():
+            reader_record = {k: article.get(k, "") for k in ("pmid", "title", "date", "journal", "authors", "doi", "topic", "design")}
+            reader_record["pmid"] = pmid
+            reader_record["study_type"] = article.get("study_type") or article.get("design", "")
+            reader_record["abstract"] = str(article.get("abstract") or "")[:450]
+            reader_record["source_url"] = safe_link(article)
+            controls = ('<span class="reading-actions" data-reading-pmid="' + pmid + '" data-reading-study="' +
+                escape(json.dumps(reader_record, ensure_ascii=False)) + '"><button type="button" class="reading-button" '
+                'data-reading-action="save" aria-pressed="false">Save</button><button type="button" class="reading-button" '
+                'data-reading-action="read" aria-pressed="false">Mark read</button></span>')
+        anchor = ' id="pmid-' + pmid + '"' if archive and pmid.isdigit() else ""
         sections.append(
             '<article class="static-study' + (' lead-study' if featured else ' compact-study') + (' first-story' if i == 0 else ' second-story' if i == 1 else '') + (' has-feature-graphic' if graphic else '') +
-            '"><div class="story-copy"><div class="article-meta"><span>' + topic + '</span><span class="meta-dot"></span><span>' + kind +
+            '"' + anchor + '><div class="story-copy"><div class="article-meta"><span>' + topic + '</span><span class="meta-dot"></span><span>' + kind +
             '</span></div><h3><a href="' + headline_url + '" title="' + title + '">' + display_title + '</a></h3>' +
             '<p class="journal">' + journal + ' · ' + ('Earlier publication: ' if older_evidence(article, report.get("date", "")) else 'Published ') + escape(article.get("date")) + '</p>' +
             ('<p class="abstract-preview">' + escape(excerpt) + '</p>' if excerpt else "") +
-            '<div class="article-actions">' + detail_link + '<a href="' + url + '" target="_blank" rel="noopener noreferrer">Original article ↗</a></div></div>' + graphic + '</article>'
+            '<div class="article-actions">' + detail_link + '<a href="' + url + '" target="_blank" rel="noopener noreferrer">Original article ↗</a>' + controls + '</div></div>' + graphic + '</article>'
         )
     sections.extend([
         '</div><p class="static-footer-note">Sources: indexed literature records. Automated screening only; independently verify study methods and treatment outcomes.</p>',

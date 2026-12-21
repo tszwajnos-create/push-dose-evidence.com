@@ -81,5 +81,32 @@ class HistoricalArchiveTests(unittest.TestCase):
         self.assertIn("reconstructed later",page)
 
 
+    def test_archived_issue_uses_the_same_editorial_front_page(self):
+        article = {"title": "Trial of an emergency medicine intervention", "pmid": "11111111",
+                   "date": "2026-08-10", "journal": "Test journal", "topic": "Resuscitation",
+                   "design": "Randomized trial",
+                   "abstract": "The primary endpoint was assessed. RR 0.82 (95% CI 0.70 to 0.95) was reported."}
+        page = pages.issue_page({"date": "2026-08-10", "articles": [article],
+                                 "issue_type": "retrospective_reconstruction"}, {}, "2026-08-09", "2026-08-11")
+        self.assertIn('class="editorial-home archival-edition"', page)
+        self.assertIn("static-study lead-study first-story", page)
+        self.assertIn('href="../../study/?pmid=11111111"', page)
+        self.assertIn('id="pmid-11111111"', page)
+        self.assertEqual(page.count('id="pmid-11111111"'), 1)
+        self.assertIn("data-reading-pmid", page)
+        self.assertIn("feature-graphic", page)
+        self.assertIn("95% CI 0.7 to 0.95", page)
+        self.assertIn("Quoted abstract statement", page)
+        self.assertIn("Detailed evidence notes", page)
+        self.assertIn("reconstructed later", page)
+
+    def test_no_fake_archive_visual(self):
+        article = {"title": "Trial protocol", "pmid": "11111112", "date": "2026-08-10",
+                   "abstract": "The proposed trial will compare two interventions."}
+        page = pages.issue_page({"date":"2026-08-10","articles":[article]}, {}, None, None)
+        self.assertNotIn('class="feature-graphic', page)
+        self.assertIn("Numerical outcome graphic unavailable", page)
+
+
 if __name__ == "__main__":
     unittest.main()
