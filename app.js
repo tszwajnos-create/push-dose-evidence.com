@@ -218,6 +218,8 @@ function normalizedDesign(article) {
   if (/meta.analysis/.test(title) || /meta.analysis/i.test(design)) return "Meta-analysis";
   if (/systematic review/.test(title) || /systematic review/i.test(design)) return "Systematic review";
   if (/case report/.test(title) || /case report/i.test(design)) return "Case report";
+  if (/rationale and design|study protocol|trial protocol/i.test(title)) return "Study protocol";
+  if (/retrospective|observational|cohort/i.test(title)) return "Observational study";
   if (/randomi[sz]ed/i.test(design)) return "Randomized trial";
   return design || "Study type not confirmed";
 }
@@ -232,34 +234,47 @@ function studyHref(article, prefix = "") {
   return /^\d+$/.test(id) ? prefix + "study/?pmid=" + id : sourceLink(article);
 }
 function displayTitle(article) { return htmlEscape(plainText(article.title) || "Untitled study"); }
-function artCategory(article) {
-  const title=plainText(article.title).toLowerCase();
-  const topic=String(article.topic||"").toLowerCase();
-  if (/epinephrine|noradrenaline|norepinephrine|bolus|cardiac arrest|vasopressor/.test(title)) return "resuscitation";
-  if (/inhalational|inhaled|methoxyflurane|asthma|bronchodilator/.test(title)) return "respiratory";
-  if (/resuscitation|cardiology|anticoagulation|trauma/.test(topic)) return "resuscitation";
-  if (/analgesia|respiratory|asthma/.test(topic)) return "respiratory";
-  if (/neurology|sedation|psychiatry|pediatric/.test(topic)) return "acute-care";
-  return "infusion";
+function olderEvidence(article, issueDate) {
+  const date = String(article.date || "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{4}-\d{2}-\d{2}$/.test(issueDate || "")) return false;
+  return (Date.parse(issueDate) - Date.parse(date)) / 86400000 > 30;
+}
+function featureOrder(articles, date) {
+  // Preserve all archived articles. On older issues prioritize recent, clearly drug-related evidence.
+  const low = a => olderEvidence(a,date) || /reflexology|acupuncture|drug.coated balloon|urethral dilation|rationale and design|oxygen therapy during mechanical ventilation/i.test(a.title||"");
+  return [...articles].sort((a,b)=>Number(low(a))-Number(low(b)) || (Number(b.score)||0)-(Number(a.score)||0) || String(b.date||"").localeCompare(String(a.date||"")));
+}
+function articleDateLabel(article) {
+  return (olderEvidence(article, state.date) ? "Earlier publication · " : "Published ") + formatDate(article.date);
+}
+function leadVisual(article) {
+  const evidence = editorialVisuals[String(article.pmid || "")];
+  const brief = sourceBriefs[String(article.pmid || "")];
+  if (evidence?.figures?.length) return publishedFigure(article, {compact:true});
+  const interval = (brief?.ratio_intervals || []).some(m=>[m.lower,m.estimate,m.upper].every(x=>Number.isFinite(Number(x))&&Number(x)>0)&&Number(m.lower)<=Number(m.estimate)&&Number(m.estimate)<=Number(m.upper)&&Number(m.upper)<100);
+  return interval ? briefPreview(article) : "";
 }
 function makeArticleCard(article, position, secondary = false) {
   const source = sourceLink(article);
   const study = studyHref(article);
   const excerpt = plainText(article.abstract).trim();
-  const featured = position < 2 && !secondary;
-  const limit = featured ? 320 : 180;
+  const featured = position === 0 && !secondary;
+  const limit = featured ? 440 : 180;
   const cut = excerpt.length > limit ? excerpt.slice(0, limit).replace(/\s+\S*$/, "") + "…" : excerpt;
   const minutes=readingMinutes(article);
-  const art = featured ? '<figure class="story-art"><div class="topic-art topic-'+artCategory(article)+'" role="img" aria-label="Illustrative clinical equipment photograph"></div><figcaption>Illustrative image (AI-generated)</figcaption></figure>' : "";
-  const extra = !secondary ? '<details class="outcome-disclosure"><summary>Results and outcome figures</summary>' + dailyVisual(article) + '</details>' : "";
-  return '<article class="article-card' + (featured ? ' lead-study' : ' compact-study') + (position===0&&!secondary?' first-story':'') +
-    (window.PDEReader?.isRead(article.pmid) ? ' has-been-read' : '') + '">' +
-    '<div class="story-copy"><div class="article-meta"><span class="story-topic">' + htmlEscape(article.topic || "Acute care") + '</span><span class="meta-dot"></span><span>' + htmlEscape(normalizedDesign(article)) + '</span></div>' +
+  const figure = featured ? leadVisual(article) : "";
+  const extra = !secondary && !figure ? '<details class="outcome-disclosure"><summary>Reported results &amp; figures</summary>' + dailyVisual(article) + '</details>' : "";
+  const older = olderEvidence(article,state.date);
+  const byline = [article.journal || "Journal not supplied",articleDateLabel(article),minutes].filter(Boolean).map(htmlEscape).join(" · ");
+  return '<article class="article-card' + (featured ? ' lead-study first-story' : ' compact-study') +
+    (figure ? ' has-lead-figure' : '') + (window.PDEReader?.isRead(article.pmid) ? ' has-been-read' : '') + '">' +
+    '<div class="story-copy"><div class="article-meta"><span class="story-topic">' + htmlEscape(older ? "Second Look" : article.topic || "Acute care") + '</span><span class="meta-dot"></span><span>' + htmlEscape(normalizedDesign(article)) + '</span></div>' +
     '<h3>' + (study ? '<a href="' + htmlEscape(study) + '">' + displayTitle(article) + '</a>' : displayTitle(article)) + '</h3>' +
-    '<p class="journal">' + htmlEscape(article.journal || "Journal not supplied") + ' · ' + htmlEscape(formatDate(article.date)) + (minutes ? ' · ' + minutes : '') + '</p>' +
-    art + (cut ? '<p class="abstract-preview">' + htmlEscape(cut) + '</p>' : '<p class="abstract-preview">Abstract unavailable. Consult the original publication.</p>') +
-    '<div class="article-actions">' + (study ? '<a class="study-link" href="' + htmlEscape(study) + '">Read study summary →</a>' : "") +
-    (source ? '<a href="' + htmlEscape(source) + '" target="_blank" rel="noopener noreferrer">Original article ↗</a>' : "") + readerControls(article) + '</div></div>' + extra + '</article>';
+    '<p class="journal">' + byline + '</p>' +
+    (cut ? '<p class="abstract-preview">' + htmlEscape(cut) + '</p>' : '<p class="abstract-preview">Abstract unavailable. Consult the original publication.</p>') +
+    '<div class="article-actions">' + (study ? '<a class="study-link" href="' + htmlEscape(study) + '">Read study summary</a>' : "") +
+    (source ? '<a href="' + htmlEscape(source) + '" target="_blank" rel="noopener noreferrer">Original article ↗</a>' : "") + readerControls(article) + '</div></div>' +
+    (figure ? '<section class="lead-figure" aria-label="Reported study results">'+figure+'</section>' : '') + extra + '</article>';
 }
 function selectIssue(date) {
   if (!state.reports.some(report => report.date === date)) return false;
@@ -292,7 +307,7 @@ function renderSecondary() {
   byId("secondary-list").innerHTML = items.length ? items.map((a,i) => makeArticleCard(a,i,true)).join("") : '<p class="empty-state">No additional studies selected.</p>';
 }
 function renderArticles() {
-  const list = filteredArticles();
+  const list = featureOrder(filteredArticles(), state.date);
   byId("results-label").textContent = fmtNumber(list.length) + " studies";
   byId("article-list").innerHTML = list.length ? list.slice(0,state.visible).map((a,i) => makeArticleCard(a,i)).join("") :
     '<p class="empty-state">No studies match these filters. Try another topic or search the full archive.</p>';

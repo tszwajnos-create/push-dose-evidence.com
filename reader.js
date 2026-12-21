@@ -27,7 +27,7 @@
   const controls = study => {
     if (!valid(study?.pmid)) return "";
     const id = String(study.pmid);
-    const data = {pmid:id,title:study.title || "",date:study.date || "",journal:study.journal || "",topic:study.topic || "",study_type:study.study_type || study.design || "",abstract:String(study.abstract || "").slice(0,450),source_url:"https://pubmed.ncbi.nlm.nih.gov/"+id+"/"};
+    const data = {pmid:id,title:study.title || "",date:study.date || "",journal:study.journal || "",authors:study.authors || "",doi:study.doi || "",topic:study.topic || "",study_type:study.study_type || study.design || "",abstract:String(study.abstract || "").slice(0,450),source_url:"https://pubmed.ncbi.nlm.nih.gov/"+id+"/"};
     return '<span class="reading-actions" data-reading-pmid="' + id + '" data-reading-study="' + escape(JSON.stringify(data)) + '">' +
       '<button type="button" class="reading-button" data-reading-action="save" aria-pressed="' + isSaved(id) + '">' + (isSaved(id) ? "Saved" : "Save") + '</button>' +
       '<button type="button" class="reading-button" data-reading-action="read" aria-pressed="' + isRead(id) + '">' + (isRead(id) ? "Read" : "Mark read") + '</button></span>';
@@ -55,6 +55,11 @@
     }
   });
   const initArchive = () => {
+    if (typeof window.location !== "undefined") {
+      document.querySelectorAll(".main-nav a").forEach(link => {
+        try {const nav=new URL(link.href);if(nav.pathname===window.location.pathname){link.classList.add("current");link.setAttribute("aria-current","page");}} catch {}
+      });
+    }
     document.querySelectorAll("article.archive-paper[id^='pmid-']").forEach(article => {
       const id = article.id.slice(5); if (!valid(id) || article.querySelector("[data-reading-pmid]")) return;
       const study = {pmid:id,title:article.querySelector("h2")?.textContent || "",journal:article.querySelector(".paper-citation")?.textContent || "",study_type:article.querySelector(".paper-byline")?.textContent || ""};
@@ -65,6 +70,15 @@
     update();
   };
   window.addEventListener("storage", e => { if (e.key === key) { try { prefs = JSON.parse(e.newValue || "{}") || {}; } catch { prefs = {}; } update(); document.dispatchEvent(new CustomEvent("pde-reading-change", {detail:{action:"sync"}})); } });
+  document.addEventListener("keydown", event => {
+    if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target?.tagName || "") || event.target?.isContentEditable) return;
+    const search = document.getElementById("study-search") || document.getElementById("library-query") || document.getElementById("search");
+    if (search && !search.disabled) { event.preventDefault(); search.focus(); }
+    else {
+      const library=document.querySelector('.main-nav a[href*="browse/"]');
+      if (library) {event.preventDefault();window.location.href=library.href;}
+    }
+  });
   window.PDEReader = {controls, isSaved, isRead, savedStudies, savedCount, update};
   initArchive();
 })();

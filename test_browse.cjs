@@ -1,0 +1,23 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const page=fs.readFileSync("browse/index.html","utf8");
+const ids=[...page.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+const els=Object.fromEntries(ids.map(id=>[id,{value:"",innerHTML:"",textContent:"",hidden:false,options:[],events:{},addEventListener(n,fn){this.events[n]=fn;}}]));
+const records=[{pmid:"11",title:"Ketamine in adults",date:"2026-12-20",journal:"Source A",study_type:"Randomized controlled trial",topic:"Sedation",abstract:"Adults received ketamine."},{pmid:"22",title:"Magnesium in children",date:"2026-12-19",journal:"Source B",study_type:"Randomized controlled trial",topic:"Pediatrics",abstract:"Children received magnesium."}];
+const storage=new Map(),on=()=>{};
+const context={document:{getElementById:id=>els[id]||null,addEventListener:on},window:{PDEReader:{savedStudies:()=>[],controls:()=>"",savedCount:()=>0,isSaved:()=>false,isRead:()=>false,update:on}},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},location:{search:""},URLSearchParams,console,setTimeout,fetch:async path=>({ok:true,json:async()=>path.includes("catalog")?{studies:records}:{briefs:{"11":{result_quotes:["A source result."]}}}})};
+vm.runInNewContext(fs.readFileSync("browse.js","utf8"),context);
+setTimeout(()=>{
+ assert.match(els["study-result-count"].textContent,/2 matching/);
+ const click=(id)=>els["study-results"].events.click({target:{closest:s=>s==="[data-compare]"?{dataset:{compare:id}}:null}});
+ click("11");click("22");assert.equal(els["compare-panel"].hidden,false);
+ assert.match(els["compare-results"].innerHTML,/Ketamine in adults/);assert.match(els["compare-results"].innerHTML,/A source result/);
+ assert.match(els["compare-help"].textContent,/2 of 3/);
+ els["compare-clear"].events.click();assert.equal(els["compare-panel"].hidden,true);
+ els["watch-term"].value="ketamine";els["watch-add"].events.click();assert.match(els["watch-terms"].innerHTML,/ketamine/);
+ assert.equal(JSON.parse(storage.get("pde-watchlist-v1"))[0],"ketamine");
+ els["watch-terms"].events.click({target:{closest:s=>s==="[data-watch]"?{dataset:{watch:"0"}}:null}});
+ assert.match(els["study-result-count"].textContent,/1 matching/);
+ els["study-search"].value="";els["study-population"].value="pediatric";els["study-population"].events.change();
+ assert.match(els["study-results"].innerHTML,/Magnesium in children/);assert.doesNotMatch(els["study-results"].innerHTML,/Ketamine in adults/);
+ console.log("Browse watchlist, population search, source comparison tested.");
+},40);

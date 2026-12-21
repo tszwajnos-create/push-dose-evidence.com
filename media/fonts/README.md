@@ -1,0 +1,1 @@
+Locally served subset fonts for Push Dose Evidence, derived from Lora, IBM Plex Sans, and DM Mono (SIL Open Font License). The subset versions are renamed PDE Serif, PDE Sans, and PDE Mono; upstream license and copyright notices remain in the accompanying files.

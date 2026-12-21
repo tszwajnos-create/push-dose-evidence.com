@@ -19,6 +19,8 @@ class StaticIssueTests(unittest.TestCase):
         latest = max(data["reports"], key=lambda r: r["date"])
         preview = updated.split(START, 1)[1].split(END, 1)[0]
         if latest.get("articles"):
+            self.assertEqual(preview.count("lead-study first-story"), 1)
+            self.assertNotIn("Illustrative image (AI-generated)", preview)
             for article in latest["articles"][:8]:
                 if str(article.get("pmid", "")).isdigit():
                     self.assertIn("https://pubmed.ncbi.nlm.nih.gov/" + str(article["pmid"]) + "/", preview)

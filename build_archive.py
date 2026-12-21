@@ -53,6 +53,10 @@ def type_of(a):
         return "Meta-analysis"
     if "systematic review" in kind or "systematic review" in title:
         return "Systematic review"
+    if re.search(r"rationale and design|study protocol|trial protocol", title):
+        return "Other research"
+    if re.search(r"retrospective|observational|cohort", title):
+        return "Observational study"
     if a.get("study_type") in LABELS:
         return a["study_type"]
     if "randomized" in kind or "randomised" in kind:
@@ -179,9 +183,9 @@ def shell(title, body, prefix):
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         '<meta name="description" content="Emergency medicine pharmacotherapy archive and source-based study summaries.">'
         '<title>' + esc(title) + ' | Push Dose Evidence</title>'
-        '<link rel="stylesheet" href="' + prefix + 'styles.css?v=20261220b">'
-        '<link rel="stylesheet" href="' + prefix + 'archive.css?v=20261220b">'
-        '<script src="' + prefix + 'reader.js?v=20261220b" defer></script></head><body>'
+        '<link rel="stylesheet" href="' + prefix + 'styles.css?v=20261221e">'
+        '<link rel="stylesheet" href="' + prefix + 'archive.css?v=20261221e">'
+        '<script src="' + prefix + 'reader.js?v=20261221e" defer></script></head><body>'
         '<header class="site-header"><div class="shell masthead"><a class="brand" href="' + prefix + '">'
         '<span class="wordmark">Push Dose <em>Evidence</em></span>'
         '<span class="brand-description">Daily literature in emergency medicine pharmacotherapy</span></a>'
@@ -189,7 +193,7 @@ def shell(title, body, prefix):
         '<button id="theme-button" class="theme-button" type="button" aria-label="Switch color theme">Dark mode</button></div></div>'
         '<div class="nav-band"><nav class="shell main-nav" aria-label="Main navigation"><a href="' + prefix + '">Latest issue</a>'
         '<a href="' + prefix + 'archive/">Issue archive</a><a href="' + prefix + 'browse/">Study library</a>'
-        '<a href="' + prefix + 'trials/">Upcoming trials</a><a href="' + prefix + 'editorial/">Editorial standards</a></nav></div></header>'
+        '<a href="' + prefix + 'trials/">Next Dose</a><a href="' + prefix + 'editorial/">Editorial standards</a></nav></div></header>'
         '<main class="archive-shell">' + body + '</main>'
         '<footer class="archive-footer"><div class="archive-shell">Automated literature discovery and AI-assisted evidence presentation. '
         'Human verification required before clinical application. '
@@ -238,6 +242,8 @@ def catalog_record(article):
         "date": str(article.get("date") or ""),
         "topic": str(article.get("topic") or ""),
         "journal": str(article.get("journal") or ""),
+        "authors": str(article.get("authors") or ""),
+        "doi": str(article.get("doi") or ""),
         "study_type": type_of(article),
         "source_url": link(article),
         "abstract": str(article.get("abstract") or "")[:450],
@@ -286,20 +292,22 @@ def browse_home(catalog):
                        esc(x["journal"]) + '</p></article>' for x in recent)
     body = (
         '<div class="archive-intro"><h1 id="library-title">Study library</h1>'
-        '<p>Search across randomized trials, meta-analyses, systematic reviews, case reports, '
+        '<p>The Evidence Shelf: search across randomized trials, meta-analyses, systematic reviews, case reports, '
         'observational studies and guidelines across the archive. Saved and read preferences stay in this browser.</p></div>'
         '<form class="browse-filters" id="browse-form">'
         '<label>Study type<select id="study-type"><option value="">All study types</option>' + options +
         '</select></label><label>Clinical topic<select id="study-topic"><option value="">All topics</option></select></label>'
         '<label>Search title or medication<input type="search" id="study-search" placeholder="e.g. ketamine, magnesium"></label>'
         '<label>From<input type="date" id="study-from"></label><label>To<input type="date" id="study-to"></label><label>Reading status<select id="study-reading"><option value="">All studies</option><option value="saved">Saved studies</option><option value="unread">Unread studies</option><option value="read">Read studies</option></select></label>'
-        '<button type="reset" id="study-reset">Reset</button></form>'
+         '<label>Population (keyword)<select id="study-population"><option value="">All populations</option><option value="adult">Adults</option><option value="pediatric">Pediatrics</option><option value="pregnant">Pregnancy</option><option value="critical">Critical illness</option></select></label><button type="reset" id="study-reset">Reset</button></form>'
+        '<section class="watchlist" aria-labelledby="watch-title"><h2 id="watch-title">Research watchlist</h2><div class="watch-actions"><input id="watch-term" type="search" placeholder="e.g. push-dose epinephrine" aria-label="Research watchlist search term"><button id="watch-add" type="button">Save search</button></div><div id="watch-terms"></div><p class="source-note">Saved searches stay on this device. Select a term to filter the library.</p></section>'
+        '<section class="compare-panel" id="compare-panel" hidden aria-labelledby="compare-title"><div class="compare-heading"><h2 id="compare-title">Compare studies</h2><button type="button" id="compare-clear">Clear comparison</button></div><p id="compare-help" role="status">Select up to three articles for comparison.</p><div id="compare-results"></div></section>' 
         '<p id="storage-note" class="source-note">Reading preferences are stored on this device.</p><p id="study-result-count" class="archive-stat" aria-live="polite">Showing recent examples; loading searchable index…</p>'
         '<div id="study-results" class="browse-results">' + fallback + '</div>'
         '<button type="button" id="study-more" class="archive-load-more" hidden>Load more results</button>'
         '<p class="archive-disclaimer">Search results reflect a selective, limited indexed-literature retrieval, '
         'not an exhaustive systematic search. Case reports appear here for reference, not as comparative treatment evidence.</p>'
-        '<script src="../browse.js?v=20261220b" defer></script>'
+        '<script src="../browse.js?v=20261221e" defer></script>'
     )
     return shell("Search by study design", body, "../")
 

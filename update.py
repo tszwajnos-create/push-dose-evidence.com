@@ -106,6 +106,12 @@ NON_THERAPEUTIC = re.compile(
     r"utilization pattern|prescribing trend|secular trend|"
     r"survey|implementation process|administrative|hospital.to.home)\b", re.I
 )
+NON_DRUG_INTERVENTION = re.compile(
+    r"\b(?:reflexology|acupuncture|acupressure|massage therapy|manual therapy|"
+    r"physical therapy|exercise training|drug.coated balloon|urethral dilation|"
+    r"reperfusion treatment quality|spatiotemporal computing|rationale and design|"
+    r"trial protocol|oxygen therapy during mechanical ventilation)\b", re.I
+)
 NON_ED_PROCEDURE = re.compile(
     r"\b(?:postoperative|post-operative|perioperative|pulsed field ablation|"
     r"elective surgery|noncardiac surgery|surgical prophylaxis|"
@@ -140,6 +146,8 @@ def editorial_lane(article: dict) -> tuple[str, str]:
     """
     title = clean(article.get("title"))
     design = clean(article.get("design"))
+    if NON_DRUG_INTERVENTION.search(title):
+        return "secondary", "Non-drug intervention, device/procedure, study protocol or supportive-care overview."
     if NON_THERAPEUTIC.search(title):
         return "secondary", "Care delivery, measurement, medication process, or non-treatment research."
     if NON_ED_PROCEDURE.search(title):
@@ -166,10 +174,10 @@ def determine_design(title: str, types: str) -> tuple[str, int, int]:
         return "Randomized trial", 15, 20
     if "meta-analysis" in combined or "systematic review" in combined:
         return "Systematic review / meta-analysis", 13, 16
+    if re.search(r"\b(?:cohort|observational|case.control|registry|propensity|retrospective)\b", combined):
+        return "Observational study", 10, 11
     if "guideline" in combined or "consensus statement" in combined:
         return "Guideline / consensus", 12, 16
-    if re.search(r"\b(?:cohort|observational|case.control|registry|propensity)\b", combined):
-        return "Observational study", 10, 11
     if "review" in combined:
         return "Narrative / scoping review", 6, 5
     if "clinical trial" in combined:
@@ -278,6 +286,7 @@ def score_article(record: dict) -> dict | None:
         "abstract_truncated": len(abstract) > 6000,
         "pmid": pmid,
         "doi": doi,
+        "authors": clean(record.get("authorString")),
         "journal": journal,
         "date": publication_date,
         "topic": classify_topic(title, abstract),
@@ -463,6 +472,10 @@ def parse_pubmed(raw: bytes) -> list[dict]:
             "pmid": cite.findtext("PMID", ""), "doi": ids.get("doi") or "",
             "pmcid": pmcid, "title": title, "abstractText": abstract,
             "journalTitle": article.findtext("Journal/Title", ""),
+            "authorString": ", ".join(
+                a.findtext("CollectiveName") or " ".join(filter(None, [a.findtext("LastName"), a.findtext("Initials")]))
+                for a in article.findall("AuthorList/Author")
+            ),
             "firstPublicationDate": electronic or issue_date,
             "pubTypeList": {"pubType": [x.text or "" for x in article.findall("PublicationTypeList/PublicationType")]},
             "_source": "PubMed / NCBI",
@@ -571,15 +584,25 @@ def search_plan(start: dt.date, today: dt.date, include_pubmed: bool) -> tuple[l
     return europe, pubmed
 
 
+def article_keys(article: dict) -> set[str]:
+    keys = set()
+    pmid = str(article.get("pmid") or "").strip()
+    doi = re.sub(r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", "", str(article.get("doi") or "").strip(), flags=re.I).casefold()
+    title = re.sub(r"[^\w]+", " ", clean(article.get("title")).casefold()).strip()
+    if pmid: keys.add("pmid:" + pmid)
+    if doi: keys.add("doi:" + doi)
+    if title: keys.add("title:" + title)
+    return keys
+
+
 def build_report(existing: dict, today: dt.date, include_pubmed: bool = False) -> dict:
     start = today - dt.timedelta(days=WINDOW_DAYS - 1)
     old_reports = [r for r in existing.get("reports", []) if r.get("date") != str(today)]
     prior_today = next((r for r in existing.get("reports", []) if r.get("date") == str(today)), None)
     def prior_ids(field):
         return {
-            str(v).strip().casefold()
-            for report in old_reports for a in report.get(field, [])
-            for v in (a.get("pmid"), a.get("doi")) if v
+            key for report in old_reports for a in report.get(field, [])
+            for key in article_keys(a)
         }
     prior_primary = prior_ids("articles")
     prior_secondary = prior_ids("secondary_articles")
@@ -660,7 +683,15 @@ def build_report(existing: dict, today: dt.date, include_pubmed: bool = False) -
             if not article:
                 excluded += 1
                 continue
-            keys = {str(x).strip().casefold() for x in (article["pmid"], article["doi"]) if x}
+            try:
+                age = (today - dt.date.fromisoformat(article["date"])).days
+            except (ValueError, TypeError):
+                age = None
+            if age is not None and age > 30:
+                article["lane"] = "secondary"
+                article["lane_reason"] = "Older publication retrieved in the indexing window; retained as a Second Look, not new research."
+                article["late_indexed"] = True
+            keys = article_keys(article)
             if keys & prior_primary or (article["lane"] == "secondary" and keys & prior_secondary):
                 prior_duplicates += 1
                 continue
@@ -680,10 +711,14 @@ def build_report(existing: dict, today: dt.date, include_pubmed: bool = False) -
             consume(fetch(job, search_europe_pmc))
         candidates, prior_duplicates, excluded = screen()
 
-    candidates.sort(key=lambda a: (a["score"], a["date"], a["title"].casefold()), reverse=True)
+    candidates.sort(key=lambda a: (
+        a["lane"] == "primary",
+        a.get("date", "") >= str(start),
+        a["score"], a["date"], a["title"].casefold()
+    ), reverse=True)
     chosen, secondary, used = [], [], set()
     for article in candidates:
-        keys = {str(x).strip().casefold() for x in (article["pmid"], article["doi"]) if x}
+        keys = article_keys(article)
         if keys & used:
             continue
         target, limit = (chosen, MAX_ARTICLES) if article["lane"] == "primary" else (secondary, MAX_SECONDARY)
@@ -702,9 +737,22 @@ def build_report(existing: dict, today: dt.date, include_pubmed: bool = False) -
                 article["journal_club"] = prior["journal_club"]
         for target, field in ((chosen, "articles"), (secondary, "secondary_articles")):
             for article in prior_today.get(field, []):
-                keys = {str(x).strip().casefold() for x in (article.get("pmid"), article.get("doi")) if x}
+                keys = article_keys(article)
                 if not keys & used:
-                    target.append(article)
+                    retained = dict(article)
+                    lane, reason = editorial_lane(retained)
+                    try:
+                        older = (today - dt.date.fromisoformat(retained.get("date", ""))).days > 30
+                    except (ValueError, TypeError):
+                        older = False
+                    if older:
+                        lane, reason = "secondary", "Older publication retrieved in the indexing window; retained as a Second Look, not new research."
+                        retained["late_indexed"] = True
+                    if target is secondary or lane == "secondary":
+                        retained.update(lane="secondary", lane_reason=reason)
+                        secondary.append(retained)
+                    else:
+                        chosen.append(retained)
                     used.update(keys)
 
     incomplete = bool(failures)
@@ -732,7 +780,7 @@ def build_report(existing: dict, today: dt.date, include_pubmed: bool = False) -
         "eligible_before_daily_cap": len(candidates),
         "searches_succeeded": successful, "searches_attempted": len(europe) + len(pubmed) + len(fallback),
         "failed_topics": failures, "capped_searches": [], "source_counts": counts,
-        "search_details": details, "screening_version": 5,
+        "search_details": details, "screening_version": 6,
     }
     return {**existing, "reports": sorted([report] + old_reports, key=lambda r: r["date"], reverse=True)}
 

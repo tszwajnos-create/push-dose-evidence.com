@@ -125,6 +125,21 @@ class ScreeningTests(unittest.TestCase):
         })
         self.assertEqual(lane, "secondary")
 
+    def test_nonmedication_intervention_not_featured(self):
+        lane, _ = update.editorial_lane({"title": "Foot reflexology as adjunctive therapy in migraine management: randomized controlled trial", "abstract": "Standard medications continued.", "design": "Randomized trial"})
+        self.assertEqual(lane, "secondary")
+
+    def test_guideline_evaluation_is_not_guideline(self):
+        self.assertEqual(update.determine_design("Impact of a clinical guideline: retrospective observational study", "Journal Article")[0], "Observational study")
+
+    def test_older_indexed_paper_moves_to_second_look(self):
+        rec = record("Prehospital administration of antibiotics for sepsis: a systematic review", "Antibiotics compared in emergency care.", ["Systematic Review"])
+        rec["firstPublicationDate"] = "2023-10-11"
+        with patch.object(update, "search_europe_pmc", return_value=[rec]):
+            result = update.build_report({"reports":[]}, update.dt.date(2026,12,21))["reports"][0]
+        self.assertEqual(result["articles"], [])
+        self.assertTrue(result["secondary_articles"][0]["late_indexed"])
+
     def test_named_drug_randomized_trial_is_primary(self):
         lane, _ = update.editorial_lane({
             "title": "Ketamine versus etomidate during intubation in critically ill adults: randomized trial",

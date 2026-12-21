@@ -28,28 +28,27 @@ def safe_link(article: dict) -> str:
     return "https://europepmc.org/"
 
 
-def art_category(article: dict) -> str:
-    title = str(article.get("title") or "").lower()
-    topic = str(article.get("topic") or "").lower()
-    if re.search(r"epinephrine|noradrenaline|norepinephrine|bolus|cardiac arrest|vasopressor", title):
-        return "resuscitation"
-    if re.search(r"inhalational|inhaled|methoxyflurane|asthma|bronchodilator", title):
-        return "respiratory"
-    if re.search(r"resuscitation|cardiology|anticoagulation|trauma", topic):
-        return "resuscitation"
-    if re.search(r"analgesia|respiratory|asthma", topic):
-        return "respiratory"
-    if re.search(r"neurology|sedation|psychiatry|pediatric", topic):
-        return "acute-care"
-    return "infusion"
+def older_evidence(article: dict, date: str) -> bool:
+    import datetime as dt
+    try:
+        return (dt.date.fromisoformat(date) - dt.date.fromisoformat(str(article.get("date") or ""))).days > 30
+    except (ValueError, TypeError):
+        return False
+
+
+def feature_order(articles: list, date: str) -> list:
+    def key(a):
+        low = older_evidence(a, date) or bool(re.search(r"reflexology|acupuncture|drug.coated balloon|urethral dilation|rationale and design|oxygen therapy during mechanical ventilation", str(a.get("title") or ""), re.I))
+        return (not low, a.get("score") or 0, str(a.get("date") or ""))
+    return sorted(articles, key=key, reverse=True)
 
 
 def issue_html(report: dict) -> str:
-    articles = report.get("articles", [])
+    articles = feature_order(report.get("articles", []), report.get("date", ""))
     n = len(articles)
     sections = [
         '<section id="static-preview" class="static-preview" aria-labelledby="static-preview-title">',
-        '<div class="static-preview-head"><h2 id="static-preview-title">Featured research</h2>',
+        '<div class="static-preview-head"><h2 id="static-preview-title">The Signal</h2>',
         '<span class="static-count">' + str(n) + ' selected</span></div>',
         '<div class="static-feed">',
     ]
@@ -62,22 +61,21 @@ def issue_html(report: dict) -> str:
         title = escape(re.sub(r"</?(?:i|b|em|strong|sup|sub)>", "", str(article.get("title", "Untitled study")), flags=re.I))
         journal = escape(article.get("journal", "Journal not listed"))
         kind = escape(article.get("design", "Study design not confirmed"))
-        topic = escape(article.get("topic", "Acute care"))
+        topic = escape("Second Look" if older_evidence(article, report.get("date", "")) else article.get("topic", "Acute care"))
         url = escape(safe_link(article))
-        featured = i < 2
+        featured = i == 0
         excerpt = str(article.get("abstract") or "").strip()
-        limit = 320 if featured else 180
+        limit = 440 if featured else 180
         if len(excerpt) > limit:
             excerpt = excerpt[:limit].rsplit(" ", 1)[0] + "…"
-        art = ('<figure class="story-art"><div class="topic-art topic-' + art_category(article) +
-               '" role="img" aria-label="Illustrative clinical equipment photograph"></div><figcaption>Illustrative image (AI-generated)</figcaption></figure>') if featured else ""
         pmid = str(article.get("pmid") or "")
         detail_link = '<a class="study-link" href="study/?pmid=' + pmid + '">Read study summary →</a>' if pmid.isdigit() else ""
+        headline_url = 'study/?pmid=' + pmid if pmid.isdigit() else url
         sections.append(
             '<article class="static-study' + (' lead-study' if featured else ' compact-study') + (' first-story' if i == 0 else '') +
             '"><div class="story-copy"><div class="article-meta"><span>' + topic + '</span><span class="meta-dot"></span><span>' + kind +
-            '</span></div><h3><a href="' + url + '" target="_blank" rel="noopener noreferrer">' + title + '</a></h3>' +
-            '<p class="journal">' + journal + ' · ' + escape(article.get("date")) + '</p>' + art +
+            '</span></div><h3><a href="' + headline_url + '">' + title + '</a></h3>' +
+            '<p class="journal">' + journal + ' · ' + ('Earlier publication: ' if older_evidence(article, report.get("date", "")) else 'Published ') + escape(article.get("date")) + '</p>' +
             ('<p class="abstract-preview">' + escape(excerpt) + '</p>' if excerpt else "") +
             '<div class="article-actions">' + detail_link + '<a href="' + url + '" target="_blank" rel="noopener noreferrer">Original article ↗</a></div></div></article>'
         )

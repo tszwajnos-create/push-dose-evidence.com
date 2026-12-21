@@ -24,6 +24,32 @@
     if (matches[0].index>0) fields.unshift('<p class="source-abstract">'+htmlEscape(excerpt.slice(0,matches[0].index).trim())+'</p>');
     return fields.join("");
   };
+  const citationText = a => {
+    const authors = typeof a.authors === "string" ? a.authors.trim().split(/,\s*/).filter(Boolean) : [];
+    const names = authors.length > 6 ? authors.slice(0,3).join(", ") + ", et al." : authors.join(", ");
+    const title=plainText(a.title).trim().replace(/\.$/, "")+".";
+    const doi = String(a.doi || "");
+    return [names ? names.replace(/\.$/, "")+"." : "", title, a.journal ? a.journal.replace(/\.$/, "")+"." : "", a.date ? a.date+"." : "", doi ? "doi:"+doi : "PMID: "+a.pmid].filter(Boolean).join(" ");
+  };
+  const risText = a => {
+    const one = v => String(v||"").replace(/[\r\n]+/g," ").trim();
+    const authors = String(a.authors||"").split(/,\s*/).filter(Boolean);
+    return ["TY  - JOUR", ...authors.map(x=>"AU  - "+one(x)), "TI  - "+one(plainText(a.title)), "JO  - "+one(a.journal), "PY  - "+one(a.date).slice(0,4), "DA  - "+one(a.date), "DO  - "+one(a.doi), "AN  - "+one(a.pmid), "UR  - "+sourceLink(a), "ER  - ", ""].join("\r\n");
+  };
+  function activateCitationTools(a) {
+    const note = byId("citation-status");
+    byId("copy-citation").addEventListener("click",async()=>{
+      const citation=citationText(a);
+      try{await navigator.clipboard.writeText(citation);note.textContent="Citation copied. Check author order, journal abbreviation, and issue/page details in the source.";}
+      catch{note.textContent=citation;}
+    });
+    byId("export-ris").addEventListener("click",()=>{
+      const url=URL.createObjectURL(new Blob([risText(a)],{type:"application/x-research-info-systems"}));
+      const link=document.createElement("a");link.href=url;link.download="pde-"+a.pmid+".ris";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      note.textContent="RIS citation exported from indexed metadata; verify missing fields in the original.";
+    });
+    byId("print-study").addEventListener("click",()=>window.print());
+  }
   function renderStudy(article, catalogOnly, issue) {
     document.title = plainText(article.title) + " | Push Dose Evidence";
     const source = sourceLink(article);
@@ -38,14 +64,14 @@
       (issue?'<a href="../issues/'+htmlEscape(issue)+'/">Dated issue</a>':"");
     const evidenceNote=(catalogOnly?"Partial indexed abstract from the study library.":article.abstract_truncated?"Indexed abstract excerpt (truncated).":"Indexed source abstract.")+' Automated source presentation; not independently pharmacist-reviewed.';
     content.innerHTML = '<header class="research-header"><div class="article-meta"><span>'+htmlEscape(article.topic || "Emergency medicine")+'</span><span class="meta-dot"></span><span>'+htmlEscape(normalizedDesign(article))+'</span></div>' +
-      '<h1>'+displayTitle(article)+'</h1><p class="source-citation">'+htmlEscape(article.journal || "Journal unavailable")+' · '+htmlEscape(formatDate(article.date))+(readingMinutes(article)?" · "+readingMinutes(article):"")+'</p>'+
-      '<div class="article-actions">'+links+readerControls(article)+'</div></header>'+
+      '<h1>'+displayTitle(article)+'</h1>'+(article.authors?'<p class="source-authors">'+htmlEscape(article.authors)+'</p>':'')+'<p class="source-citation">'+htmlEscape(article.journal || "Journal unavailable")+' · '+htmlEscape(formatDate(article.date))+(readingMinutes(article)?" · "+readingMinutes(article):"")+'</p>'+
+       '<div class="article-actions">'+links+readerControls(article)+'</div><div class="citation-tools"><button id="copy-citation" type="button">Copy AMA-style citation</button><button id="export-ris" type="button">Export RIS</button><button id="print-study" type="button">Print journal club</button></div><p class="citation-status" id="citation-status" role="status"></p></header>'+
       '<div class="research-layout"><nav class="article-contents" aria-label="In this article"><h2>Article contents</h2><a href="#overview">Study overview</a><a href="#outcomes">Reported outcomes</a><a href="#appraisal">Journal club</a></nav>'+
       '<div class="research-body"><section class="reader-section" id="overview"><h2>Study overview</h2><div class="abstract-panel"><p class="source-note">'+htmlEscape(evidenceNote)+'</p>'+paragraphAbstract(article)+'</div></section>'+
       '<section class="reader-section" id="outcomes"><h2>Reported outcomes</h2>'+dailyVisual(article)+'</section>'+
-      '<section class="reader-section" id="appraisal"><h2>Journal club and clinical applicability</h2>'+summary+score+'</section></div>'+
-      '<aside class="publication-sidebar"><section><h2>Publication details</h2><dl><dt>Journal</dt><dd>'+htmlEscape(article.journal || "Not supplied")+'</dd><dt>Published</dt><dd>'+htmlEscape(formatDate(article.date))+'</dd><dt>Study design</dt><dd>'+htmlEscape(normalizedDesign(article))+'</dd>'+(article.pmid?'<dt>PMID</dt><dd>'+htmlEscape(article.pmid)+'</dd>':"")+'</dl></section><section><h2>Read the source</h2><div class="source-links">'+links+'</div></section><section><h2>Evidence note</h2><p>Study summaries support literature discovery. Verify outcomes, methods and safety in the source before clinical application.</p></section></aside></div>';
-    status.hidden=true; content.hidden=false; window.PDEReader?.update();
+      '<section class="reader-section" id="appraisal"><h2>Under the Microscope</h2>'+summary+score+'</section></div>'+
+      '<aside class="publication-sidebar"><section><h2>Publication details</h2><dl><dt>Journal</dt><dd>'+htmlEscape(article.journal || "Not supplied")+'</dd><dt>Published</dt><dd>'+htmlEscape(formatDate(article.date))+'</dd><dt>Study design</dt><dd>'+htmlEscape(normalizedDesign(article))+'</dd>'+(article.pmid?'<dt>PMID</dt><dd>'+htmlEscape(article.pmid)+'</dd>':"")+(article.doi?'<dt>DOI</dt><dd><a href="https://doi.org/'+htmlEscape(encodeURIComponent(article.doi).replace('%2F','/'))+'" target="_blank" rel="noopener noreferrer">'+htmlEscape(article.doi)+'</a></dd>':'')+'</dl></section><section><h2>Read the source</h2><div class="source-links">'+links+'</div></section><section><h2>Evidence note</h2><p>Study summaries support literature discovery. Verify outcomes, methods and safety in the source before clinical application.</p></section></aside></div>';
+    status.hidden=true; content.hidden=false; activateCitationTools(article); window.PDEReader?.update();
   }
   if (!/^\d+$/.test(id || "")) { status.textContent="Select a study from the study library."; return; }
   Promise.all([get("reports.json"),get("catalog.json"),loadPresentation("../")]).then(async ([reports,catalog])=>{

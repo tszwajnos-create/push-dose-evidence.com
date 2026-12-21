@@ -20,6 +20,8 @@ name: Rebuild editorial presentation
       - 'test_static.py'
       - 'test_browser.cjs'
       - 'test_reader.cjs'
+      - 'test_browse.cjs'
+      - 'media/fonts/**'
       - '.github/workflows/presentation.yml'
 
 permissions:
@@ -51,6 +53,7 @@ jobs:
           node test_reader.cjs
           python render_static.py
           python build_archive.py
+          node test_browse.cjs
       - name: Publish generated presentation
         run: |
           git config user.name "Literature Bot"
