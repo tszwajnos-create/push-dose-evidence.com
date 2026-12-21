@@ -50,6 +50,11 @@ const delay = ms => new Promise(r => setTimeout(r, ms));
   assert.equal(elements["stat-selected"].textContent, String(report.articles.length), "Article count mismatch");
   if (report.articles.length) {
     assert.ok(elements["article-list"].innerHTML.includes("article-card"), "Article cards missing");
+    const figures = loadJson("feature_figures.json");
+    if (report.articles.some(a => figures[String(a.pmid)]?.figure)) {
+      assert.ok(elements["article-list"].innerHTML.includes("feature-graphic"), "Source-linked figures missing");
+      assert.ok(elements["article-list"].innerHTML.includes("Abstract data"), "Evidence provenance missing");
+    }
   } else {
     assert.ok(elements["article-list"].innerHTML.includes("empty-state"), "Empty issue state missing");
     assert.ok(!elements["article-list"].innerHTML.includes("article-card"), "Empty issue contains article cards");

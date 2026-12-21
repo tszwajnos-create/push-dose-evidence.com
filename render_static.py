@@ -43,12 +43,52 @@ def feature_order(articles: list, date: str) -> list:
     return sorted(articles, key=key, reverse=True)
 
 
+def feature_map() -> dict:
+    path = ROOT / "feature_figures.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def feature_graphic(article: dict, feature: dict, position: int) -> str:
+    fig = feature.get("figure", {})
+    rows = fig.get("rows", [])
+    if not rows:
+        return ""
+    unit = escape(fig.get("unit"))
+    def number(n):
+        return escape(str(n) if not isinstance(n, float) else format(n, "g"))
+    parts = ['<figure class="feature-graphic '+('feature-dark' if position == 0 else 'feature-light')+'">',
+             '<div class="graphic-top"><span>Study results</span><span>Abstract data</span></div><h4>'+escape(fig.get("title"))+'</h4>']
+    if fig.get("type") == "bars":
+        maximum = fig["max"]
+        if not maximum > 0 or any(not 0 <= r["value"] <= maximum for r in rows):
+            return ""
+        parts.append('<div class="feature-bars">')
+        for r in rows:
+            parts.append('<div class="feature-row"><div class="feature-row-label"><span>'+escape(r["label"])+'</span><strong>'+number(r["value"])+unit+'</strong></div><div class="feature-track"><i style="width:'+f'{r["value"]/maximum*100:.2f}'+'%"></i></div></div>')
+        parts.append('</div><div class="feature-axis"><span>0'+unit+'</span><span>'+number(maximum)+unit+'</span></div>')
+    elif fig.get("type") == "interval":
+        if any(not 0 < r["low"] <= r["value"] <= r["high"] for r in rows):
+            return ""
+        lower = min(1, *(r["low"] for r in rows)) * .87
+        upper = max(1, *(r["high"] for r in rows)) * 1.13
+        scale = lambda v: (v-lower)/(upper-lower)*100
+        parts.append('<div class="feature-intervals">')
+        for r in rows:
+            parts.append('<div class="feature-row"><div class="feature-row-label"><span>'+escape(r["label"])+'</span><strong>'+unit+' '+number(r["value"])+'</strong></div><div class="feature-interval-track"><i class="null-marker" style="left:'+f'{scale(1):.2f}'+'%"></i><i class="interval-range" style="left:'+f'{scale(r["low"]):.2f}'+'%;width:'+f'{scale(r["high"])-scale(r["low"]):.2f}'+'%"></i><i class="interval-point" style="left:'+f'{scale(r["value"]):.2f}'+'%"></i></div><small class="interval-label">95% CI '+number(r["low"])+' to '+number(r["high"])+'</small></div>')
+        parts.append('</div><div class="feature-axis"><span>Linear ratio scale</span><span>Null = 1</span></div>')
+    else:
+        return ""
+    parts.append('<figcaption>'+escape(fig.get("note"))+' <a href="'+escape(safe_link(article))+'" target="_blank" rel="noopener noreferrer">Source ↗</a></figcaption></figure>')
+    return "".join(parts)
+
+
 def issue_html(report: dict) -> str:
     articles = feature_order(report.get("articles", []), report.get("date", ""))
     n = len(articles)
+    features = feature_map()
     sections = [
         '<section id="static-preview" class="static-preview" aria-labelledby="static-preview-title">',
-        '<div class="static-preview-head"><h2 id="static-preview-title">The Signal</h2>',
+        '<div class="static-preview-head"><h2 id="static-preview-title">Selected research</h2>',
         '<span class="static-count">' + str(n) + ' selected</span></div>',
         '<div class="static-feed">',
     ]
@@ -60,24 +100,28 @@ def issue_html(report: dict) -> str:
     for i, article in enumerate(articles):
         title = escape(re.sub(r"</?(?:i|b|em|strong|sup|sub)>", "", str(article.get("title", "Untitled study")), flags=re.I))
         journal = escape(article.get("journal", "Journal not listed"))
-        kind = escape(article.get("design", "Study design not confirmed"))
+        kind = escape("Observational study" if re.search(r"retrospective|observational|cohort", str(article.get("title", "")), re.I) else article.get("design", "Study design not confirmed"))
         topic = escape("Second Look" if older_evidence(article, report.get("date", "")) else article.get("topic", "Acute care"))
         url = escape(safe_link(article))
         featured = i == 0
+        feature = features.get(str(article.get("pmid")), {})
+        graphic = feature_graphic(article, feature, i)
         excerpt = str(article.get("abstract") or "").strip()
-        limit = 440 if featured else 180
+        limit = 320 if featured else 230 if i == 1 else 145
         if len(excerpt) > limit:
             excerpt = excerpt[:limit].rsplit(" ", 1)[0] + "…"
+        excerpt = feature.get("deck") or excerpt
+        display_title = escape(feature.get("headline")) or title
         pmid = str(article.get("pmid") or "")
         detail_link = '<a class="study-link" href="study/?pmid=' + pmid + '">Read study summary →</a>' if pmid.isdigit() else ""
         headline_url = 'study/?pmid=' + pmid if pmid.isdigit() else url
         sections.append(
-            '<article class="static-study' + (' lead-study' if featured else ' compact-study') + (' first-story' if i == 0 else '') +
+            '<article class="static-study' + (' lead-study' if featured else ' compact-study') + (' first-story' if i == 0 else ' second-story' if i == 1 else '') + (' has-feature-graphic' if graphic else '') +
             '"><div class="story-copy"><div class="article-meta"><span>' + topic + '</span><span class="meta-dot"></span><span>' + kind +
-            '</span></div><h3><a href="' + headline_url + '">' + title + '</a></h3>' +
+            '</span></div><h3><a href="' + headline_url + '" title="' + title + '">' + display_title + '</a></h3>' +
             '<p class="journal">' + journal + ' · ' + ('Earlier publication: ' if older_evidence(article, report.get("date", "")) else 'Published ') + escape(article.get("date")) + '</p>' +
             ('<p class="abstract-preview">' + escape(excerpt) + '</p>' if excerpt else "") +
-            '<div class="article-actions">' + detail_link + '<a href="' + url + '" target="_blank" rel="noopener noreferrer">Original article ↗</a></div></div></article>'
+            '<div class="article-actions">' + detail_link + '<a href="' + url + '" target="_blank" rel="noopener noreferrer">Original article ↗</a></div></div>' + graphic + '</article>'
         )
     sections.extend([
         '</div><p class="static-footer-note">Sources: indexed literature records. Automated screening only; independently verify study methods and treatment outcomes.</p>',

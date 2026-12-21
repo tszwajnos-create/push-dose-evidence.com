@@ -1,0 +1,143 @@
+{
+  "43219704": {
+    "headline": "Rethinking bacteriuria screening in pregnant ED patients",
+    "deck": "A retrospective study across four emergency departments examined testing, diagnoses and antibiotic use before and after a clinical guideline.",
+    "figure": {
+      "type": "bars",
+      "title": "Diagnosis of asymptomatic bacteriuria",
+      "unit": "%",
+      "max": 6,
+      "rows": [
+        {
+          "label": "Before guideline",
+          "value": 5.2
+        },
+        {
+          "label": "After guideline",
+          "value": 1.3
+        }
+      ],
+      "note": "2,714 encounters. Before-and-after observational comparison; reported in the indexed abstract."
+    }
+  },
+  "43217895": {
+    "headline": "Volatile sedation: a closer look at the mortality signal",
+    "deck": "An umbrella review finds overlapping syntheses and limited independent evidence for inhaled versus intravenous sedation.",
+    "figure": {
+      "type": "interval",
+      "title": "Mortality \u00b7 randomized evidence",
+      "unit": "RR",
+      "rows": [
+        {
+          "label": "Primary analysis",
+          "value": 1.175,
+          "low": 1.024,
+          "high": 1.347
+        },
+        {
+          "label": "With SAVE-ICU (post hoc)",
+          "value": 1.084,
+          "low": 0.976,
+          "high": 1.204
+        }
+      ],
+      "note": "Risk ratios with 95% CIs. Post hoc analysis; conclusions remain uncertain."
+    }
+  },
+  "43217500": {
+    "headline": "Imipenem dosing in patients receiving CRRT",
+    "deck": "External validation of 13 pharmacokinetic models evaluated the contribution of prior drug concentrations to Bayesian forecasting.",
+    "figure": {
+      "type": "bars",
+      "title": "Models meeting all four benchmarks",
+      "unit": "",
+      "max": 13,
+      "rows": [
+        {
+          "label": "No prior concentration",
+          "value": 0
+        },
+        {
+          "label": "One prior concentration",
+          "value": 10
+        },
+        {
+          "label": "Two prior concentrations",
+          "value": 9
+        },
+        {
+          "label": "Three prior concentrations",
+          "value": 7
+        }
+      ],
+      "note": "13 models evaluated; fixed-target analysis in 38 critically ill adults."
+    }
+  },
+  "43211377": {
+    "headline": "ADHD treatment and recurrent suicidal ED visits in youth",
+    "deck": "A retrospective cohort examined associations between ADHD, stimulant treatment and recurrence; associations do not establish causality.",
+    "figure": {
+      "type": "interval",
+      "title": "Recurrence \u00b7 stimulant treatment",
+      "unit": "HR",
+      "rows": [
+        {
+          "label": "Full cohort (adjusted)",
+          "value": 0.6,
+          "low": 0.37,
+          "high": 0.97
+        },
+        {
+          "label": "ADHD subgroup (crude)",
+          "value": 0.41,
+          "low": 0.17,
+          "high": 0.99
+        }
+      ],
+      "note": "Hazard ratios with 95% CIs. Observational associations; estimates differ in adjustment."
+    }
+  },
+  "43219497": {
+    "headline": "Antithrombotic monotherapy and postoperative intracranial bleeding",
+    "deck": "A study of early twist-drill craniostomy assessed symptomatic acute hemorrhage in patients using antithrombotic therapy.",
+    "figure": {
+      "type": "interval",
+      "title": "Symptomatic acute hemorrhage",
+      "unit": "RR",
+      "rows": [
+        {
+          "label": "Single agent vs none",
+          "value": 0.68,
+          "low": 0.27,
+          "high": 1.71
+        }
+      ],
+      "note": "Risk ratio with 95% CI; a wide interval limits precision."
+    }
+  },
+  "43208775": {
+    "headline": "Paracetamol poisoning in a Malaysian ED",
+    "deck": "An observational study characterizes presentations, treatment and short-term outcomes following paracetamol exposure.",
+    "figure": {
+      "type": "bars",
+      "title": "Reported outcomes",
+      "unit": "%",
+      "max": 100,
+      "rows": [
+        {
+          "label": "Composite outcome",
+          "value": 19.8
+        },
+        {
+          "label": "Liver failure",
+          "value": 7.4
+        },
+        {
+          "label": "Mortality",
+          "value": 0
+        }
+      ],
+      "note": "81 patients; exploratory composite outcome and individual outcomes may overlap."
+    }
+  }
+}

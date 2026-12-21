@@ -11,6 +11,7 @@ const state = { reports: [], visible: 8, topic: "", search: "", date: "", priori
 const publishedPage = "https://pubmed.ncbi.nlm.nih.gov/";
 let editorialVisuals = {};
 let sourceBriefs = {};
+let featureFigures = {};
 function fmtNumber(value) {
   return typeof value === "number" ? new Intl.NumberFormat("en-US").format(value) : "—";
 }
@@ -247,34 +248,54 @@ function featureOrder(articles, date) {
 function articleDateLabel(article) {
   return (olderEvidence(article, state.date) ? "Earlier publication · " : "Published ") + formatDate(article.date);
 }
-function leadVisual(article) {
-  const evidence = editorialVisuals[String(article.pmid || "")];
-  const brief = sourceBriefs[String(article.pmid || "")];
-  if (evidence?.figures?.length) return publishedFigure(article, {compact:true});
-  const interval = (brief?.ratio_intervals || []).some(m=>[m.lower,m.estimate,m.upper].every(x=>Number.isFinite(Number(x))&&Number(x)>0)&&Number(m.lower)<=Number(m.estimate)&&Number(m.estimate)<=Number(m.upper)&&Number(m.upper)<100);
-  return interval ? briefPreview(article) : "";
+function featureGraphic(article, position) {
+  const feature = featureFigures[String(article.pmid || "")];
+  const figure = feature?.figure;
+  if (!figure || !Array.isArray(figure.rows) || !figure.rows.length) {
+    // Future issues may use an existing source-linked figure, never simulated outcomes.
+    if (position > 1) return "";
+    const evidence = editorialVisuals[String(article.pmid || "")];
+    const brief = sourceBriefs[String(article.pmid || "")];
+    if (evidence?.figures?.length) return '<section class="feature-graphic source-graphic">'+publishedFigure(article,{compact:true})+'</section>';
+    const interval = (brief?.ratio_intervals || []).some(m=>[m.lower,m.estimate,m.upper].every(x=>Number.isFinite(Number(x))&&Number(x)>0)&&Number(m.lower)<=Number(m.estimate)&&Number(m.estimate)<=Number(m.upper)&&Number(m.upper)<100);
+    return interval ? '<section class="feature-graphic source-graphic">'+briefPreview(article)+'</section>' : "";
+  }
+  const rows = figure.rows;
+  const metric = htmlEscape(figure.unit || "");
+  const format = value => htmlEscape(String(value));
+  let body = "";
+  if (figure.type === "bars" && Number(figure.max)>0 && rows.every(r=>Number.isFinite(r.value)&&r.value>=0&&r.value<=figure.max)) {
+    body = '<div class="feature-bars">'+rows.map((r,i)=>'<div class="feature-row"><div class="feature-row-label"><span>'+htmlEscape(r.label)+'</span><strong>'+format(r.value)+metric+'</strong></div><div class="feature-track"><i style="width:'+((r.value/figure.max)*100).toFixed(2)+'%"></i></div></div>').join("")+'</div><div class="feature-axis"><span>0'+metric+'</span><span>'+format(figure.max)+metric+'</span></div>';
+  } else if (figure.type === "interval" && rows.every(r=>[r.low,r.value,r.high].every(x=>Number.isFinite(x)&&x>0)&&r.low<=r.value&&r.value<=r.high)) {
+    const lower=Math.min(1,...rows.map(r=>r.low))*.87, upper=Math.max(1,...rows.map(r=>r.high))*1.13;
+    const scale=v=>((v-lower)/(upper-lower)*100).toFixed(2);
+    body='<div class="feature-intervals">'+rows.map(r=>'<div class="feature-row"><div class="feature-row-label"><span>'+htmlEscape(r.label)+'</span><strong>'+metric+' '+format(r.value)+'</strong></div><div class="feature-interval-track"><i class="null-marker" style="left:'+scale(1)+'%"></i><i class="interval-range" style="left:'+scale(r.low)+'%;width:'+(scale(r.high)-scale(r.low))+'%"></i><i class="interval-point" style="left:'+scale(r.value)+'%"></i></div><small class="interval-label">95% CI '+format(r.low)+' to '+format(r.high)+'</small></div>').join("")+'</div><div class="feature-axis"><span>Linear ratio scale</span><span>Null = 1</span></div>';
+  } else return "";
+  return '<figure class="feature-graphic '+(position===0?'feature-dark':'feature-light')+'"><div class="graphic-top"><span>Study results</span><span>Abstract data</span></div><h4>'+htmlEscape(figure.title)+'</h4>'+body+'<figcaption>'+htmlEscape(figure.note)+' <a href="'+htmlEscape(sourceLink(article))+'" target="_blank" rel="noopener noreferrer">Source ↗</a></figcaption></figure>';
 }
 function makeArticleCard(article, position, secondary = false) {
   const source = sourceLink(article);
   const study = studyHref(article);
   const excerpt = plainText(article.abstract).trim();
   const featured = position === 0 && !secondary;
-  const limit = featured ? 440 : 180;
+  const topStory = !secondary && position < 2;
+  const feature = featureFigures[String(article.pmid || "")];
+  const limit = featured ? 320 : topStory ? 230 : 145;
   const cut = excerpt.length > limit ? excerpt.slice(0, limit).replace(/\s+\S*$/, "") + "…" : excerpt;
   const minutes=readingMinutes(article);
-  const figure = featured ? leadVisual(article) : "";
+  const figure = !secondary ? featureGraphic(article, position) : "";
   const extra = !secondary && !figure ? '<details class="outcome-disclosure"><summary>Reported results &amp; figures</summary>' + dailyVisual(article) + '</details>' : "";
   const older = olderEvidence(article,state.date);
   const byline = [article.journal || "Journal not supplied",articleDateLabel(article),minutes].filter(Boolean).map(htmlEscape).join(" · ");
   return '<article class="article-card' + (featured ? ' lead-study first-story' : ' compact-study') +
-    (figure ? ' has-lead-figure' : '') + (window.PDEReader?.isRead(article.pmid) ? ' has-been-read' : '') + '">' +
+    (position === 1 && !secondary ? ' second-story' : '') + (figure ? ' has-feature-graphic' : '') + (window.PDEReader?.isRead(article.pmid) ? ' has-been-read' : '') + '">' +
     '<div class="story-copy"><div class="article-meta"><span class="story-topic">' + htmlEscape(older ? "Second Look" : article.topic || "Acute care") + '</span><span class="meta-dot"></span><span>' + htmlEscape(normalizedDesign(article)) + '</span></div>' +
-    '<h3>' + (study ? '<a href="' + htmlEscape(study) + '">' + displayTitle(article) + '</a>' : displayTitle(article)) + '</h3>' +
+    '<h3>' + (study ? '<a href="' + htmlEscape(study) + '" title="' + displayTitle(article) + '">' + htmlEscape(feature?.headline || plainText(article.title)) + '</a>' : htmlEscape(feature?.headline || plainText(article.title))) + '</h3>' +
     '<p class="journal">' + byline + '</p>' +
-    (cut ? '<p class="abstract-preview">' + htmlEscape(cut) + '</p>' : '<p class="abstract-preview">Abstract unavailable. Consult the original publication.</p>') +
+    ((feature?.deck || cut) ? '<p class="abstract-preview">' + htmlEscape(feature?.deck || cut) + '</p>' : '<p class="abstract-preview">Abstract unavailable. Consult the original publication.</p>') +
     '<div class="article-actions">' + (study ? '<a class="study-link" href="' + htmlEscape(study) + '">Read study summary</a>' : "") +
     (source ? '<a href="' + htmlEscape(source) + '" target="_blank" rel="noopener noreferrer">Original article ↗</a>' : "") + readerControls(article) + '</div></div>' +
-    (figure ? '<section class="lead-figure" aria-label="Reported study results">'+figure+'</section>' : '') + extra + '</article>';
+    figure + extra + '</article>';
 }
 function selectIssue(date) {
   if (!state.reports.some(report => report.date === date)) return false;
@@ -351,7 +372,7 @@ async function fetchJSON(url) {
   const response=await fetch(url,{cache:"no-store"}); if(!response.ok) throw new Error("HTTP "+response.status); return response.json();
 }
 function loadPresentation(prefix="./") {
-  return Promise.allSettled([fetchJSON(prefix+"briefs.json").then(data=>{sourceBriefs=data?.briefs || {};}),fetchJSON(prefix+"visuals.json").then(data=>{editorialVisuals=data?.articles || {};})]);
+  return Promise.allSettled([fetchJSON(prefix+"briefs.json").then(data=>{sourceBriefs=data?.briefs || {};}),fetchJSON(prefix+"visuals.json").then(data=>{editorialVisuals=data?.articles || {};}),fetchJSON(prefix+"feature_figures.json").then(data=>{featureFigures=data || {};})]);
 }
 if (byId("article-list")) {
   byId("search").addEventListener("input",ev=>{state.search=ev.target.value;state.visible=8;renderArticles();});

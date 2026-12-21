@@ -16,6 +16,7 @@ name: Rebuild editorial presentation
       - 'trials/index.html'
       - 'editorial/index.html'
       - 'render_static.py'
+      - 'feature_figures.json'
       - 'build_archive.py'
       - 'test_static.py'
       - 'test_browser.cjs'
