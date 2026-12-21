@@ -814,3 +814,6 @@ body.dark .reading-button[aria-pressed="true"]{background:transparent}
 .feature-graphic.feature-quotation blockquote{font:400 18px/1.33 var(--serif);margin:0;border:0;padding:0;color:inherit;overflow-wrap:anywhere}
 .feature-graphic.feature-quotation{background:#eeeee6;color:#293e34}
 .editorial-home .static-feed>.empty-state{grid-column:1/-1;padding:18px 0}
+/* A direct PDF affordance next to the source citation, not another large button. */
+.article-actions .article-pdf-link{font-weight:750;color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+.article-actions .article-fulltext-link{font-weight:500}

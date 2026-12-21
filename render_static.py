@@ -11,6 +11,7 @@ import pathlib
 import re
 import math
 import evidence_briefs
+import pdf_repository
 
 ROOT = pathlib.Path(__file__).resolve().parent
 INDEX = ROOT / "index.html"
@@ -129,6 +130,7 @@ def issue_html(report: dict, prefix: str = "", visuals: dict | None = None, arch
     articles = feature_order(report.get("articles", []), report.get("date", ""))
     n = len(articles)
     features = feature_map()
+    pdf_entries = pdf_repository.manifest().get("articles",{})
     if visuals is None:
         path = ROOT / "visuals.json"
         visuals = json.loads(path.read_text(encoding="utf-8")).get("articles", {}) if path.exists() else {}
@@ -161,6 +163,17 @@ def issue_html(report: dict, prefix: str = "", visuals: dict | None = None, arch
         pmid = str(article.get("pmid") or "")
         detail_link = '<a class="study-link" href="' + prefix + 'study/?pmid=' + pmid + '">Read study summary →</a>' if pmid.isdigit() else ""
         headline_url = prefix + 'study/?pmid=' + pmid if pmid.isdigit() else url
+        pdf_links = ""
+        if pmid.isdigit():
+            entry = pdf_entries.get(pmid,{})
+            if entry.get("status") != "retracted":
+                pdf,full,_,_ = pdf_repository.source_links(article,entry)
+                if pdf_repository.stored(entry,pmid):
+                    pdf_links = '<a class="article-pdf-link" href="'+prefix+'pdfs/files/'+pmid+'.pdf" target="_blank" rel="noopener noreferrer">PDF ↗</a>'
+                elif pdf:
+                    pdf_links = '<a class="article-pdf-link" href="'+escape(pdf)+'" target="_blank" rel="noopener noreferrer">PDF ↗</a>'
+                elif full:
+                    pdf_links = '<a class="article-fulltext-link" href="'+escape(full)+'" target="_blank" rel="noopener noreferrer">Full text ↗</a>' 
         controls = ""
         if archive and pmid.isdigit():
             reader_record = {k: article.get(k, "") for k in ("pmid", "title", "date", "journal", "authors", "doi", "topic", "design")}
@@ -179,7 +192,7 @@ def issue_html(report: dict, prefix: str = "", visuals: dict | None = None, arch
             '</span></div><h3><a href="' + headline_url + '" title="' + title + '">' + display_title + '</a></h3>' +
             '<p class="journal">' + journal + ' · ' + ('Earlier publication: ' if older_evidence(article, report.get("date", "")) else 'Published ') + escape(article.get("date")) + '</p>' +
             ('<p class="abstract-preview">' + escape(excerpt) + '</p>' if excerpt else "") +
-            '<div class="article-actions">' + detail_link + '<a href="' + url + '" target="_blank" rel="noopener noreferrer">Original article ↗</a>' + controls + '</div></div>' + graphic + '</article>'
+            '<div class="article-actions">' + detail_link + '<a href="' + url + '" target="_blank" rel="noopener noreferrer">Original article ↗</a>' + pdf_links + controls + '</div></div>' + graphic + '</article>'
         )
     sections.extend([
         '</div><p class="static-footer-note">Sources: indexed literature records. Automated screening only; independently verify study methods and treatment outcomes.</p>',

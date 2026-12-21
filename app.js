@@ -12,6 +12,7 @@ const publishedPage = "https://pubmed.ncbi.nlm.nih.gov/";
 let editorialVisuals = {};
 let sourceBriefs = {};
 let featureFigures = {};
+let pdfManifest = {};
 function fmtNumber(value) {
   return typeof value === "number" ? new Intl.NumberFormat("en-US").format(value) : "—";
 }
@@ -278,6 +279,19 @@ function featureGraphic(article, position) {
   } else return "";
   return '<figure class="feature-graphic '+(position===0?'feature-dark':'feature-light')+'"><div class="graphic-top"><span>Study results</span><span>'+htmlEscape(figure.basis || "Abstract data")+'</span></div><h4>'+htmlEscape(figure.title)+'</h4>'+body+'<figcaption>'+htmlEscape(figure.note)+' <a href="'+htmlEscape(sourceLink(article))+'" target="_blank" rel="noopener noreferrer">Source ↗</a></figcaption>'+(figure.quote?'<details class="feature-source-quote"><summary>Quoted abstract statement</summary><p>'+htmlEscape(figure.quote)+'</p></details>':"")+'</figure>';
 }
+function articlePDFLinks(article, prefix = "") {
+  const id=String(article.pmid || "");
+  const entry=pdfManifest[id] || {};
+  const safeURL=value=>{try{const u=new URL(value);return u.protocol==="https:"&&!u.username&&!u.password?u.href:"";}catch{return "";}};
+  if(entry.status==="retracted")return "";
+  if(/^\d+$/.test(id)&&entry.status==="stored"&&/^[0-9a-f]{64}$/.test(entry.sha256||"")&&entry.bytes>0) {
+    return '<a class="article-pdf-link" href="'+prefix+'pdfs/files/'+id+'.pdf" target="_blank" rel="noopener noreferrer" title="Open stored original article PDF">PDF ↗</a>';
+  }
+  const pdf=safeURL(entry.source_pdf)||safeURL(article.pdf_url);
+  if(pdf)return '<a class="article-pdf-link" href="'+htmlEscape(pdf)+'" target="_blank" rel="noopener noreferrer" title="Open the indexed PDF at its source">PDF ↗</a>';
+  const full=safeURL(article.full_text_url);
+  return full?'<a class="article-fulltext-link" href="'+htmlEscape(full)+'" target="_blank" rel="noopener noreferrer">Full text ↗</a>':"";
+}
 function makeArticleCard(article, position, secondary = false) {
   const source = sourceLink(article);
   const study = studyHref(article);
@@ -299,7 +313,7 @@ function makeArticleCard(article, position, secondary = false) {
     '<p class="journal">' + byline + '</p>' +
     ((feature?.deck || cut) ? '<p class="abstract-preview">' + htmlEscape(feature?.deck || cut) + '</p>' : '<p class="abstract-preview">Abstract unavailable. Consult the original publication.</p>') +
     '<div class="article-actions">' + (study ? '<a class="study-link" href="' + htmlEscape(study) + '">Read study summary</a>' : "") +
-    (source ? '<a href="' + htmlEscape(source) + '" target="_blank" rel="noopener noreferrer">Original article ↗</a>' : "") + readerControls(article) + '</div></div>' +
+    (source ? '<a href="' + htmlEscape(source) + '" target="_blank" rel="noopener noreferrer">Original article ↗</a>' : "") + articlePDFLinks(article) + readerControls(article) + '</div></div>' +
     figure + extra + '</article>';
 }
 function selectIssue(date) {
@@ -378,7 +392,7 @@ async function fetchJSON(url) {
   const response=await fetch(url,{cache:"no-store"}); if(!response.ok) throw new Error("HTTP "+response.status); return response.json();
 }
 function loadPresentation(prefix="./") {
-  return Promise.allSettled([fetchJSON(prefix+"briefs.json").then(data=>{sourceBriefs=data?.briefs || {};}),fetchJSON(prefix+"visuals.json").then(data=>{editorialVisuals=data?.articles || {};}),fetchJSON(prefix+"feature_figures.json").then(data=>{featureFigures=data || {};})]);
+  return Promise.allSettled([fetchJSON(prefix+"briefs.json").then(data=>{sourceBriefs=data?.briefs || {};}),fetchJSON(prefix+"visuals.json").then(data=>{editorialVisuals=data?.articles || {};}),fetchJSON(prefix+"feature_figures.json").then(data=>{featureFigures=data || {};}),fetchJSON(prefix+"data/pdf_manifest.json").then(data=>{pdfManifest=data?.articles || {};})]);
 }
 if (byId("article-list")) {
   byId("search").addEventListener("input",ev=>{state.search=ev.target.value;state.visible=8;renderArticles();});

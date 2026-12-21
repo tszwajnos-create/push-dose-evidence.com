@@ -186,7 +186,7 @@ def shell(title, body, prefix, issue=False):
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         '<meta name="description" content="Emergency medicine pharmacotherapy archive and source-based study summaries.">'
         '<title>' + esc(title) + ' | Push Dose Evidence</title>'
-        '<link rel="stylesheet" href="' + prefix + 'styles.css?v=20261221h">'
+        '<link rel="stylesheet" href="' + prefix + 'styles.css?v=20261221i">'
         '<link rel="stylesheet" href="' + prefix + 'archive.css?v=20261221h">'
         '<script src="' + prefix + 'reader.js?v=20261221g" defer></script></head><body'+page_class+'>'
         '<a class="skip-link" href="#archived-content">Skip to content</a>'

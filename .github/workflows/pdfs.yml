@@ -18,7 +18,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,11 +31,15 @@ jobs:
         run: python -m unittest -v test_pdf_repository.py
       - name: Retrieve licensed original PDF files
         run: python pdf_repository.py --refresh
+      - name: Rebuild homepage and historical issue PDF links
+        run: |
+          python render_static.py
+          python build_archive.py
       - name: Publish file library
         run: |
           git config user.name "Literature Bot"
           git config user.email "bot@users.noreply.github.com"
-          git add pdfs/ data/pdf_manifest.json
+          git add pdfs/ data/pdf_manifest.json index.html archive_index.json catalog.json briefs.json archive/ browse/ issues/
           if ! git diff --cached --quiet; then
             git commit -m "Refresh source-verified PDF library"
             git push origin HEAD:main

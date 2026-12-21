@@ -26,7 +26,7 @@ BUCKET = "pmc-oa-opendata"
 HOST = BUCKET + ".s3.amazonaws.com"
 BASE = "https://" + HOST + "/"
 MIB = 1024 * 1024
-MAX_PDF = 15*MIB
+MAX_PDF = 25*MIB
 ACCEPT_LICENSE = re.compile(r"^(?:CC0|CC-BY(?:-SA|-ND)?)(?:-[1-4]\.0)?$")
 PMCID = re.compile(r"PMC[0-9]+$")
 PMID = re.compile(r"[0-9]+$")
@@ -89,6 +89,9 @@ def validated_pdf_url(value, version):
         return None
     return urllib.parse.urlunsplit(u._replace(fragment="")),md5
 
+class SizeLimit(ValueError):
+    pass
+
 def fetch(url, maximum=1*MIB, timeout=12):
     req = urllib.request.Request(url, headers={"User-Agent":"PushDoseEvidence-PDF-Library/1.0 (NLM open datasets)"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -96,10 +99,10 @@ def fetch(url, maximum=1*MIB, timeout=12):
             raise ValueError("Dataset redirected outside approved bucket")
         length = resp.headers.get("Content-Length")
         if length and int(length) > maximum:
-            raise ValueError("File exceeds configured limit")
+            raise SizeLimit("File exceeds configured limit")
         data = resp.read(maximum+1)
         if len(data)>maximum:
-            raise ValueError("File exceeds configured limit")
+            raise SizeLimit("File exceeds configured limit")
         return data
 
 def lookup(article):
@@ -117,7 +120,7 @@ def lookup(article):
         if m: versions.append((int(m.group(1)),p.text[:-1]))
     if not versions:
         return {"status":"not_in_dataset","pmcid":pmcid}
-    available=[]; any_license=""; any_retracted=False; matched=False
+    available=[]; linked=[]; any_license=""; any_retracted=False; matched=False
     for n,version in sorted(set(versions),reverse=True):
         meta=json.loads(fetch(BASE+"metadata/"+version+".json"))
         if str(meta.get("pmcid") or "").upper()!=pmcid or str(meta.get("pmid") or "")!=pmid:
@@ -130,6 +133,8 @@ def lookup(article):
         any_retracted=any_retracted or is_yes(meta.get("is_retracted"))
         any_license=license_code(meta.get("license_code")) or any_license
         verified=validated_pdf_url(meta.get("pdf_url"),version)
+        if verified:
+            linked.append((is_yes(meta.get("is_manuscript")), -n, {"source_pdf":verified[0],"license":license_code(meta.get("license_code"))}))
         if permitted(meta) and verified:
             available.append((is_yes(meta.get("is_manuscript")), -n, {
                 "status":"eligible","pmcid":pmcid,"version":version,
@@ -139,7 +144,8 @@ def lookup(article):
         return {"status":"retracted","pmcid":pmcid}
     if available:
         return min(available,key=lambda i:i[:2])[2]
-    return {"status":"not_redistributable" if matched else "identity_unverified","pmcid":pmcid,"license":any_license}
+    link_info=min(linked,key=lambda i:i[:2])[2] if linked else {}
+    return {"status":"not_redistributable" if matched else "identity_unverified","pmcid":pmcid,"license":any_license,"source_checked":True,**link_info}
 
 def checked_lookup(article):
     try:
@@ -159,7 +165,7 @@ def stored(record,pmid):
     f=file_for(pmid)
     return record.get("status")=="stored" and bool(ACCEPT_LICENSE.fullmatch(record.get("license",""))) and f.is_file() and f.stat().st_size==record.get("bytes") and bool(record.get("sha256"))
 
-def refresh(days, max_lookups=300, max_files=65, total_mib=220, new_mib=70, time_limit=330):
+def refresh(days, max_lookups=320, max_files=150, total_mib=360, new_mib=230, time_limit=450):
     """Newest issues first; retry expired, incomplete or failed entries in future runs."""
     doc=manifest(); entries=doc.setdefault("articles",{})
     all_papers=all_articles(days)
@@ -168,6 +174,7 @@ def refresh(days, max_lookups=300, max_files=65, total_mib=220, new_mib=70, time
     def due(pmid,a):
         old=entries.get(pmid,{})
         if not PMCID.fullmatch(str(a.get("pmcid") or "").upper()): return False
+        if old.get("status")=="not_redistributable" and not old.get("source_checked"): return True
         if old.get("status") in (None,"queued","lookup_failed","download_failed","no_pmc_identifier") or (old.get("status")=="stored" and not stored(old,pmid)):
             return True
         try: return (now-dt.datetime.fromisoformat(old["checked_at"])).days>=14
@@ -198,11 +205,14 @@ def refresh(days, max_lookups=300, max_files=65, total_mib=220, new_mib=70, time
                         r["status"]="queued"
                     else:
                         try:
-                            data=fetch(r["source_pdf"], min(MAX_PDF,(total_mib*MIB-size+prior_size),(new_mib*MIB-added)),timeout=25)
+                            limit=min(MAX_PDF,(total_mib*MIB-size+prior_size),(new_mib*MIB-added))
+                            data=fetch(r["source_pdf"],limit,timeout=25)
                             if not valid_pdf(data,r["md5"]): raise ValueError("PDF signature or source checksum mismatch")
                             tmp=f.with_suffix(".tmp");tmp.write_bytes(data);tmp.replace(f)
                             size+=len(data)-prior_size;added+=len(data);written+=1
                             r.update(status="stored",bytes=len(data),sha256=hashlib.sha256(data).hexdigest(),downloaded_at=now.isoformat())
+                        except SizeLimit:
+                            r["status"]="queued" if limit<MAX_PDF else "file_too_large"
                         except Exception as e:
                             print(f"WARNING download PMID {pmid}: {type(e).__name__}: {str(e)[:100]}",flush=True)
                             r["status"]="download_failed";failures+=1
@@ -257,6 +267,7 @@ def card(a,entries,primary_ids):
         reason={"not_redistributable":"No verified permissive redistribution license and PDF combination.",
                 "not_in_dataset":"No file version located in the PMC dataset.",
                 "queued":"Eligible copy awaiting storage/retrieval capacity.",
+                "file_too_large":"File exceeds the local hosting limit; use the source link.",
                 "lookup_failed":"License lookup temporarily unavailable; retry scheduled.",
                 "download_failed":"PDF retrieval or validation did not complete; retry scheduled.",
                 "identity_unverified":"Dataset identity could not be matched.",

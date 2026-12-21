@@ -53,14 +53,11 @@
   function renderStudy(article, catalogOnly, issue) {
     document.title = plainText(article.title) + " | Push Dose Evidence";
     const source = sourceLink(article);
-    const full = typeof article.full_text_url === "string" && /^https:\/\//.test(article.full_text_url) ? article.full_text_url : "";
-    const pdf = typeof article.pdf_url === "string" && /^https:\/\//.test(article.pdf_url) ? article.pdf_url : "";
     const summary = article.journal_club?.review_status ? journalClub(article) : '<p>Independent clinical appraisal is not available. The source abstract and reported outcomes are provided above; confirm population, intervention, comparator, limitations, safety and applicability in the original article.</p>';
     let score = "";
     if (typeof article.score === "number") score = '<details class="method-details"><summary>Screening relevance score: '+htmlEscape(article.score)+' / 100</summary><p>Automated prioritization, not a quality grade or verified clinical recommendation.</p></details>';
     const links=(source?'<a href="'+htmlEscape(source)+'" target="_blank" rel="noopener noreferrer">Original PubMed record ↗</a>':"")+
-      (full?'<a href="'+htmlEscape(full)+'" target="_blank" rel="noopener noreferrer">Full text ↗</a>':"")+
-      (pdf?'<a href="'+htmlEscape(pdf)+'" target="_blank" rel="noopener noreferrer">PDF ↗</a>':"")+
+      articlePDFLinks(article,"../")+
       (issue?'<a href="../issues/'+htmlEscape(issue)+'/">Dated issue</a>':"");
     const evidenceNote=(catalogOnly?"Partial indexed abstract from the study library.":article.abstract_truncated?"Indexed abstract excerpt (truncated).":"Indexed source abstract.")+' Automated source presentation; not independently pharmacist-reviewed.';
     content.innerHTML = '<header class="research-header"><div class="article-meta"><span>'+htmlEscape(article.topic || "Emergency medicine")+'</span><span class="meta-dot"></span><span>'+htmlEscape(normalizedDesign(article))+'</span></div>' +

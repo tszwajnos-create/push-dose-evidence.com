@@ -59,6 +59,12 @@ const delay = ms => new Promise(r => setTimeout(r, ms));
     assert.ok(elements["article-list"].innerHTML.includes("empty-state"), "Empty issue state missing");
     assert.ok(!elements["article-list"].innerHTML.includes("article-card"), "Empty issue contains article cards");
   }
+  const direct=vm.runInNewContext('articlePDFLinks({pmid:"12345",pdf_url:"https://example.org/article.pdf"})',sandbox);
+  assert.ok(direct.includes("article-pdf-link")&&direct.includes("https://example.org/article.pdf"), "Indexed PDF link missing");
+  const full=vm.runInNewContext('articlePDFLinks({pmid:"12345",full_text_url:"https://example.org/full"})',sandbox);
+  assert.ok(full.includes("article-fulltext-link")&&!full.includes("article-pdf-link"), "Full text should not be represented as PDF");
+  const local=vm.runInNewContext('pdfManifest["12345"]={status:"stored",sha256:"a".repeat(64),bytes:1000};articlePDFLinks({pmid:"12345"})',sandbox);
+  assert.ok(local.includes("pdfs/files/12345.pdf"), "Stored PDF link missing");
   assert.ok(elements["static-preview"].wasRemoved, "Static fallback should be removed only after successful JS load");
   console.log("Browser boot smoke test passed: " + report.articles.length + " studies rendered.");
 })().catch(e => { console.error(e); process.exitCode = 1; });
