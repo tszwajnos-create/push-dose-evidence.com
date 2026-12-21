@@ -3198,10 +3198,10 @@
       "downloaded_at": "2026-12-21T16:30:26.730267+00:00"
     }
   },
-  "last_attempt": "2026-12-21T16:30:26.730267+00:00",
+  "last_attempt": "2026-12-21T17:14:25.510378+00:00",
   "last_run": {
-    "checked": 238,
-    "new_pdfs": 126,
+    "checked": 0,
+    "new_pdfs": 0,
     "errors": 0,
     "pending_checks": 0
   }
