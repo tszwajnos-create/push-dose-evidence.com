@@ -1,0 +1,2612 @@
+{
+  "schema": 1,
+  "articles": {
+    "43217500": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13888309",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43219497": {
+      "status": "stored",
+      "pmcid": "PMC13888938",
+      "version": "PMC13888938.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13888938.1/PMC13888938.1.pdf?md5=f634109954b935f564f3a86e9e296d76",
+      "md5": "f634109954b935f564f3a86e9e296d76",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 749753,
+      "sha256": "e5824ffdd008b5fed506071ac2a3d5ae1b53f52190cc58c7e5999d6e9ce421c8",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43208775": {
+      "status": "stored",
+      "pmcid": "PMC13880916",
+      "version": "PMC13880916.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13880916.1/PMC13880916.1.pdf?md5=fcf1f9d6292b79ef773f7690331b9f8f",
+      "md5": "fcf1f9d6292b79ef773f7690331b9f8f",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 1950271,
+      "sha256": "ec0ee3866f5d341024762e63ac3b4833662421b02bcb97c162bbe753f62688a6",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43219704": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13889459",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43214059": {
+      "status": "stored",
+      "pmcid": "PMC13882260",
+      "version": "PMC13882260.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13882260.1/PMC13882260.1.pdf?md5=43c9cc2e93646d419e6be9707b8db3a5",
+      "md5": "43c9cc2e93646d419e6be9707b8db3a5",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 2148132,
+      "sha256": "a196a24aa76189b96b47204bd7488471b13b3924a20950b226ef454a0321f73c",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43213331": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13827100",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43219595": {
+      "status": "stored",
+      "pmcid": "PMC13889328",
+      "version": "PMC13889328.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13889328.1/PMC13889328.1.pdf?md5=c792f5eed04cdc7d79a857215e23f037",
+      "md5": "c792f5eed04cdc7d79a857215e23f037",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 633594,
+      "sha256": "61e9023f8a7c3ff85d204cd777e4664acbad3cfe8eda261b578c171466729ba6",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43194692": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13869698",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43190010": {
+      "status": "not_in_dataset",
+      "pmcid": "PMC13866588",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43214519": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13883248",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43214841": {
+      "status": "stored",
+      "pmcid": "PMC13885205",
+      "version": "PMC13885205.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13885205.1/PMC13885205.1.pdf?md5=15482c280609a78fa66d7ef91024d540",
+      "md5": "15482c280609a78fa66d7ef91024d540",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 2047802,
+      "sha256": "2d3a21c8f6e80d330a1ccddd7b8fb82dec7604048f04d20e18ceaf42f0b6109d",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43214276": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13882780",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43208153": {
+      "status": "not_in_dataset",
+      "pmcid": "PMC13878398",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43213427": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13852439",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43195302": {
+      "status": "stored",
+      "pmcid": "PMC13870426",
+      "version": "PMC13870426.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13870426.1/PMC13870426.1.pdf?md5=739efb79c962bafaf667fcac0fec319b",
+      "md5": "739efb79c962bafaf667fcac0fec319b",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 144939,
+      "sha256": "7483c74252a11c7803e85a4f55a66ec1440a2366edf3daa45f6aad5e462b9abe",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43214699": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13884636",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43214959": {
+      "status": "stored",
+      "pmcid": "PMC13885437",
+      "version": "PMC13885437.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13885437.1/PMC13885437.1.pdf?md5=840c8dba63207ff088d5665eacfc71de",
+      "md5": "840c8dba63207ff088d5665eacfc71de",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 8200045,
+      "sha256": "e7ad1d8c3b2de6d01d2ec1089717b30c0cb6eb5098af7841e87f2563817af440",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43217140": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13886382",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43207056": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13884442",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43207124": {
+      "status": "stored",
+      "pmcid": "PMC13884003",
+      "version": "PMC13884003.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13884003.1/PMC13884003.1.pdf?md5=774baeb0d1823262077b184a7413e0e9",
+      "md5": "774baeb0d1823262077b184a7413e0e9",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 1362543,
+      "sha256": "cdeba8178709e33af411fa08966f93526dfe9cff34f80ce408a5560a9f9e098c",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43193967": {
+      "status": "stored",
+      "pmcid": "PMC13871535",
+      "version": "PMC13871535.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13871535.1/PMC13871535.1.pdf?md5=66ca57d5855b256fcc25ba193970f243",
+      "md5": "66ca57d5855b256fcc25ba193970f243",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 1057610,
+      "sha256": "ffa0baae30a3f5687e9a3ccc045b69f80d0da004c99f35ee77419c45dbf19c97",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43195182": {
+      "status": "stored",
+      "pmcid": "PMC13870423",
+      "version": "PMC13870423.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13870423.1/PMC13870423.1.pdf?md5=1b3d33270a47a7732a270f5bdfa9156f",
+      "md5": "1b3d33270a47a7732a270f5bdfa9156f",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 744279,
+      "sha256": "5552a5b023a0aa8ccc4ab45c964d0228b42a0cf726b4616029005f888685dcdb",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43193899": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13875693",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43188122": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13871806",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43178182": {
+      "status": "stored",
+      "pmcid": "PMC13855693",
+      "version": "PMC13855693.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13855693.1/PMC13855693.1.pdf?md5=6cd559dc09b6eadc02f755eab4cadbaf",
+      "md5": "6cd559dc09b6eadc02f755eab4cadbaf",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 1787143,
+      "sha256": "75a9a4bb8df40d5fc8b3c3640c1526b7b0c353a17723123c0bd424644c6976b4",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43193926": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13876030",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43189710": {
+      "status": "stored",
+      "pmcid": "PMC13865565",
+      "version": "PMC13865565.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13865565.1/PMC13865565.1.pdf?md5=50bc5ad440938cf6c3169b195148bc8a",
+      "md5": "50bc5ad440938cf6c3169b195148bc8a",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 1354131,
+      "sha256": "83c6df5ea189461b9bcb81927ad93c3a5074e8b2376edd26f909bc16e9b186e8",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43195811": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13872288",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43179075": {
+      "status": "stored",
+      "pmcid": "PMC13862352",
+      "version": "PMC13862352.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13862352.1/PMC13862352.1.pdf?md5=672d39af68744cb76ce46d94e3248597",
+      "md5": "672d39af68744cb76ce46d94e3248597",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 1510316,
+      "sha256": "2ec4fcd628d9cb992ee1524a0a2152df418a5b6548e53a99f6485279771d4777",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43206722": {
+      "status": "stored",
+      "pmcid": "PMC13884407",
+      "version": "PMC13884407.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13884407.1/PMC13884407.1.pdf?md5=ec54ee41b3563010bf34e53be98c98b6",
+      "md5": "ec54ee41b3563010bf34e53be98c98b6",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 1098842,
+      "sha256": "a16b265359610f5d717d29cabcbf4b5053f8300ee87f01af67f4d1d371753449",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43197947": {
+      "status": "stored",
+      "pmcid": "PMC13876960",
+      "version": "PMC13876960.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13876960.1/PMC13876960.1.pdf?md5=75422060cafce2382070d6e8f0848c9e",
+      "md5": "75422060cafce2382070d6e8f0848c9e",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 1774880,
+      "sha256": "1227f0dc9aa2d44a50a61c4ea68101870ea7cb55d7e1dc77101d45aaee52fcc7",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43193921": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13871585",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43206877": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13884431",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43208630": {
+      "status": "stored",
+      "pmcid": "PMC13879670",
+      "version": "PMC13879670.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13879670.1/PMC13879670.1.pdf?md5=88cbfefbe974ec784bfe2620dc2ec627",
+      "md5": "88cbfefbe974ec784bfe2620dc2ec627",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 2424893,
+      "sha256": "3025459a436abcb39378bfb20489b8581de8939a0262241f953d910683020e6f",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43195373": {
+      "status": "stored",
+      "pmcid": "PMC13870559",
+      "version": "PMC13870559.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13870559.1/PMC13870559.1.pdf?md5=86e4f966bfed0d32448e5a80657340c2",
+      "md5": "86e4f966bfed0d32448e5a80657340c2",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 145122,
+      "sha256": "f9b9d83bf29ba32d7e5431543d2fa5addb8527914ca6182aa0adc85d8b097c3f",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43169222": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13852640",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43202977": {
+      "status": "stored",
+      "pmcid": "PMC13869291",
+      "version": "PMC13869291.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13869291.1/PMC13869291.1.pdf?md5=4fc5afd3af6da599b95214c6bd124f31",
+      "md5": "4fc5afd3af6da599b95214c6bd124f31",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 386997,
+      "sha256": "e65f99eceb6a8404bde00b300f4c5ab948f9a1c02157e3748c999d5030e6ad49",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43203013": {
+      "status": "stored",
+      "pmcid": "PMC13862344",
+      "version": "PMC13862344.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13862344.1/PMC13862344.1.pdf?md5=e8ccac4885144077e25106fa773138ac",
+      "md5": "e8ccac4885144077e25106fa773138ac",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 589199,
+      "sha256": "81c9f831c459e1a73a8fcf8faf54cb78ea8108b57313591a2b788fe6f189163f",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43196043": {
+      "status": "stored",
+      "pmcid": "PMC13873241",
+      "version": "PMC13873241.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13873241.1/PMC13873241.1.pdf?md5=cf30385a7bda1607c8cf56bd12b46800",
+      "md5": "cf30385a7bda1607c8cf56bd12b46800",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 142992,
+      "sha256": "dcf89edf2cda8d70198af755400e33bdf1053999211dbc346f5e17931aa41d0b",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43195344": {
+      "status": "stored",
+      "pmcid": "PMC13870555",
+      "version": "PMC13870555.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13870555.1/PMC13870555.1.pdf?md5=bcd8d829af73223e0088f23a7f7f54d1",
+      "md5": "bcd8d829af73223e0088f23a7f7f54d1",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 793511,
+      "sha256": "2feff00bb92ed8cfd314c7692b5db563d3e3f90c76788312644b7eed0c6a8897",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43195769": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13872189",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43201474": {
+      "status": "stored",
+      "pmcid": "PMC13874317",
+      "version": "PMC13874317.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13874317.1/PMC13874317.1.pdf?md5=601c00df429804419382947d009484e1",
+      "md5": "601c00df429804419382947d009484e1",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 629600,
+      "sha256": "8f341860360d456cb3f3220b91b4ce3a6ad6e8d55275f228e2d28c64cf40a2ae",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43174441": {
+      "status": "stored",
+      "pmcid": "PMC13857857",
+      "version": "PMC13857857.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13857857.1/PMC13857857.1.pdf?md5=6397611ea1bb61b15fb2a4da37530978",
+      "md5": "6397611ea1bb61b15fb2a4da37530978",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 3213223,
+      "sha256": "32cdd026cc805f92a7742423d933afefb6443b73f2d6a20f86478b35bf309b0c",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43175468": {
+      "status": "stored",
+      "pmcid": "PMC13860274",
+      "version": "PMC13860274.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13860274.1/PMC13860274.1.pdf?md5=e2cf0dedb0e46ff09a731c0164ebf626",
+      "md5": "e2cf0dedb0e46ff09a731c0164ebf626",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 738877,
+      "sha256": "a958806ad3580679ff7562bcbe2b3aad21e639bd097a302a1d8f3e36d7ebccec",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43185201": {
+      "status": "not_in_dataset",
+      "pmcid": "PMC13871173",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43181931": {
+      "status": "stored",
+      "pmcid": "PMC13866495",
+      "version": "PMC13866495.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13866495.1/PMC13866495.1.pdf?md5=404c7b3127bbfea752d8c7327b1057bc",
+      "md5": "404c7b3127bbfea752d8c7327b1057bc",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 1440169,
+      "sha256": "08893c46939aab17b013f1f874d5bbe0ca3d2b9bb92cc81412a559bb57874eae",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43175410": {
+      "status": "stored",
+      "pmcid": "PMC13860629",
+      "version": "PMC13860629.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13860629.1/PMC13860629.1.pdf?md5=8814a2f01abc3da2b37b0ea8c469be2b",
+      "md5": "8814a2f01abc3da2b37b0ea8c469be2b",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 1449449,
+      "sha256": "a9132db8876837e22114f3186f5eb444ba69d6c56974a36f38af09fb63e13cce",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43170269": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13856765",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43169552": {
+      "status": "stored",
+      "pmcid": "PMC13853159",
+      "version": "PMC13853159.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13853159.1/PMC13853159.1.pdf?md5=35cf945c437f2c5706a272207cff76ce",
+      "md5": "35cf945c437f2c5706a272207cff76ce",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 1670724,
+      "sha256": "5c86fc9e1098c9e98294d7435c19b3a471b3f595b739630a6e3ec80a8cddfda0",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43169694": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13853344",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43188364": {
+      "status": "stored",
+      "pmcid": "PMC13870137",
+      "version": "PMC13870137.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13870137.1/PMC13870137.1.pdf?md5=2ec2ab0dedfa5f78fdf618921e563adb",
+      "md5": "2ec2ab0dedfa5f78fdf618921e563adb",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 468692,
+      "sha256": "f30a0c6c7dbb4cc35105b13659c51f38836246f103ff2547f6ca02fad8b1bfc8",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43185214": {
+      "status": "not_in_dataset",
+      "pmcid": "PMC13871143",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43162482": {
+      "status": "stored",
+      "pmcid": "PMC13847739",
+      "version": "PMC13847739.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13847739.1/PMC13847739.1.pdf?md5=8bfd7e1f3ecabdeafad46fd255884e36",
+      "md5": "8bfd7e1f3ecabdeafad46fd255884e36",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 2613374,
+      "sha256": "cf7e72a516f0d39fd5dd7140e1dd4d02a7ea9ff24b497b281ec78b6aab925874",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43151981": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13843306",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43175213": {
+      "status": "stored",
+      "pmcid": "PMC13860729",
+      "version": "PMC13860729.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13860729.1/PMC13860729.1.pdf?md5=fc0fb10eac30bf5cfa61c4ed1c96fb13",
+      "md5": "fc0fb10eac30bf5cfa61c4ed1c96fb13",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 969790,
+      "sha256": "bdf6cbaee5b230bd3607885e3448c84ad0d9b05e636fab2ec851da797f9e37f6",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43167898": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13857336",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43167635": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13853896",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43169773": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13853419",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43175250": {
+      "status": "stored",
+      "pmcid": "PMC13860553",
+      "version": "PMC13860553.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13860553.1/PMC13860553.1.pdf?md5=eeb6cc8be6bba32b3ac49fc80c1f36a0",
+      "md5": "eeb6cc8be6bba32b3ac49fc80c1f36a0",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 7409596,
+      "sha256": "c93d2abd28698cf4f78cd1e69ec27ce0bd5e5d4cd8d91b2ca0b8ef2a936a8bfc",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43151290": {
+      "status": "stored",
+      "pmcid": "PMC13841890",
+      "version": "PMC13841890.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13841890.1/PMC13841890.1.pdf?md5=632647dd0920e5f694bd565360122e5c",
+      "md5": "632647dd0920e5f694bd565360122e5c",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 1062132,
+      "sha256": "12164bb5786d3e0d8522b527f1182f172f77992cf2a658621c2dc7f3437a5e43",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43138392": {
+      "status": "stored",
+      "pmcid": "PMC13838274",
+      "version": "PMC13838274.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13838274.1/PMC13838274.1.pdf?md5=1e33921ea9d092e871de7dfa4788d8a9",
+      "md5": "1e33921ea9d092e871de7dfa4788d8a9",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 502449,
+      "sha256": "7d1a78184c79b55a25b34b2558a881c8b412ff3e7a02bdfb86c54989052c45c8",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43137963": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13839399",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43131148": {
+      "status": "stored",
+      "pmcid": "PMC13833011",
+      "version": "PMC13833011.1",
+      "license": "CC0",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13833011.1/PMC13833011.1.pdf?md5=0d94b104b69d26cdc8e808c57ee93bb7",
+      "md5": "0d94b104b69d26cdc8e808c57ee93bb7",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 180024,
+      "sha256": "35b54ad4a2509e4dccb7312caef9a720f7479cf0cac18d4b730c0199d49888d4",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43123258": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13830407",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42960880": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13859807",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43174413": {
+      "status": "stored",
+      "pmcid": "PMC13857702",
+      "version": "PMC13857702.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13857702.1/PMC13857702.1.pdf?md5=1eac19c666f693185a8d7c0b34a1d6f0",
+      "md5": "1eac19c666f693185a8d7c0b34a1d6f0",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 1288047,
+      "sha256": "0eed9c728e71d774b00c2b740d631909fa2606828c5e63687f03ea94f9a896a9",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43090972": {
+      "status": "stored",
+      "pmcid": "PMC13802877",
+      "version": "PMC13802877.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13802877.1/PMC13802877.1.pdf?md5=78d9630f12171a225791ccc544cd4f12",
+      "md5": "78d9630f12171a225791ccc544cd4f12",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 1152648,
+      "sha256": "2b6c79435ade235e000177933ea3cc694958b8c9c1537b71321a517025dfef54",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43020491": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13775651",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43026563": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13760869",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43016314": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13823338",
+      "license": "TDM",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43105873": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13814010",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43007299": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13750866",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43010021": {
+      "status": "stored",
+      "pmcid": "PMC13753290",
+      "version": "PMC13753290.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13753290.1/PMC13753290.1.pdf?md5=ee4b0430a4a9f618f802102b31851760",
+      "md5": "ee4b0430a4a9f618f802102b31851760",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 1192097,
+      "sha256": "2781dae660f4e13ee106d9e9be9539bfe49f4e77b414d078177642325c47d388",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43004116": {
+      "status": "stored",
+      "pmcid": "PMC13748173",
+      "version": "PMC13748173.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13748173.1/PMC13748173.1.pdf?md5=4d6d4219999dbcc0c9713fc1ddca17e8",
+      "md5": "4d6d4219999dbcc0c9713fc1ddca17e8",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 1474980,
+      "sha256": "292742ce8dc6139758cd5e02f92434f82f503ada092d262afb7fd1f0676da6e4",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43032721": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13761827",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43075061": {
+      "status": "stored",
+      "pmcid": "PMC13789989",
+      "version": "PMC13789989.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13789989.1/PMC13789989.1.pdf?md5=d68fec1166f99a27a80d0a1b9c079a3a",
+      "md5": "d68fec1166f99a27a80d0a1b9c079a3a",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 2354638,
+      "sha256": "e3999978cee822e5079d3a16216c5dbaa6b795d62434d05d0aec0190c7190df6",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43075003": {
+      "status": "stored",
+      "pmcid": "PMC13790039",
+      "version": "PMC13790039.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13790039.1/PMC13790039.1.pdf?md5=852e688e426c664849e14bce25e5992d",
+      "md5": "852e688e426c664849e14bce25e5992d",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 5405492,
+      "sha256": "7637b85df923dbfd190f3c4373b9aef55c689a6c354b84e276a655f249278b5d",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42995194": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13747591",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43030861": {
+      "status": "stored",
+      "pmcid": "PMC13764195",
+      "version": "PMC13764195.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13764195.1/PMC13764195.1.pdf?md5=64427c84dadf9fa8660f5aa9e671bf14",
+      "md5": "64427c84dadf9fa8660f5aa9e671bf14",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 4470267,
+      "sha256": "aa970f8358fd5fdb226b91e38a5bd91cb7c6b62ee761ec15c5442e297afd9328",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43095188": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13797089",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43081576": {
+      "status": "stored",
+      "pmcid": "PMC13797592",
+      "version": "PMC13797592.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13797592.1/PMC13797592.1.pdf?md5=a3768f8d6dc83db4f583124c8d1ba2f8",
+      "md5": "a3768f8d6dc83db4f583124c8d1ba2f8",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 957990,
+      "sha256": "3e0c7232297be81718f4dcd72dd1cb35e323a7cd49f64c832c8a71290573390a",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43041321": {
+      "status": "stored",
+      "pmcid": "PMC13770168",
+      "version": "PMC13770168.2",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13770168.2/PMC13770168.2.pdf?md5=9f84f3e948d3a012f9bb2e464d75fb1b",
+      "md5": "9f84f3e948d3a012f9bb2e464d75fb1b",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 518542,
+      "sha256": "8fa8d49fbe3d411822f9816e3d06f421375df6a489420533c661a700b60a4a00",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42994055": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13761256",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43144072": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13839206",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43030695": {
+      "status": "download_failed",
+      "pmcid": "PMC13763755",
+      "version": "PMC13763755.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13763755.1/PMC13763755.1.pdf?md5=64929fa820358b434eae69d709deae35",
+      "md5": "64929fa820358b434eae69d709deae35",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43082321": {
+      "status": "stored",
+      "pmcid": "PMC13801858",
+      "version": "PMC13801858.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13801858.1/PMC13801858.1.pdf?md5=300b5b43dd0bd1402e0949e745cafb18",
+      "md5": "300b5b43dd0bd1402e0949e745cafb18",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 744383,
+      "sha256": "4f366a83a2e508d1fffda013e9b69df21a7cbf87ac5b0563254a9768a8561652",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42958937": {
+      "status": "stored",
+      "pmcid": "PMC13793936",
+      "version": "PMC13793936.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13793936.1/PMC13793936.1.pdf?md5=bac895d85f1e0ece2cf0ac853cd2dc85",
+      "md5": "bac895d85f1e0ece2cf0ac853cd2dc85",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 247139,
+      "sha256": "080561e1545534bd926068511b02ccdcc62253036b6b20c6eb096fd77812f089",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42968621": {
+      "status": "download_failed",
+      "pmcid": "PMC13782905",
+      "version": "PMC13782905.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13782905.1/PMC13782905.1.pdf?md5=f3fe8711fafadbc327f2fd5f8b4d00ed",
+      "md5": "f3fe8711fafadbc327f2fd5f8b4d00ed",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42993092": {
+      "status": "download_failed",
+      "pmcid": "PMC13741638",
+      "version": "PMC13741638.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13741638.1/PMC13741638.1.pdf?md5=0a37e38e101ea8f7afa0b71f62788c0c",
+      "md5": "0a37e38e101ea8f7afa0b71f62788c0c",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42967154": {
+      "status": "download_failed",
+      "pmcid": "PMC13723160",
+      "version": "PMC13723160.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13723160.1/PMC13723160.1.pdf?md5=ede528f74f10b37b2374b2d6ca953f90",
+      "md5": "ede528f74f10b37b2374b2d6ca953f90",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43016834": {
+      "status": "download_failed",
+      "pmcid": "PMC13752149",
+      "version": "PMC13752149.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13752149.1/PMC13752149.1.pdf?md5=d5a3e6fcff1d5117a4572a27fb21153b",
+      "md5": "d5a3e6fcff1d5117a4572a27fb21153b",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43106976": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13815446",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42959876": {
+      "status": "download_failed",
+      "pmcid": "PMC13717711",
+      "version": "PMC13717711.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13717711.1/PMC13717711.1.pdf?md5=1db8fd92331aa977d4ebefa537810982",
+      "md5": "1db8fd92331aa977d4ebefa537810982",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43144064": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13839211",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43030528": {
+      "status": "download_failed",
+      "pmcid": "PMC13764278",
+      "version": "PMC13764278.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13764278.1/PMC13764278.1.pdf?md5=c08c86c2084177bc9387797f5a048dec",
+      "md5": "c08c86c2084177bc9387797f5a048dec",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43091484": {
+      "status": "download_failed",
+      "pmcid": "PMC13806244",
+      "version": "PMC13806244.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13806244.1/PMC13806244.1.pdf?md5=5eb6a0e7686033b70dfb5ce122644457",
+      "md5": "5eb6a0e7686033b70dfb5ce122644457",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43011034": {
+      "status": "download_failed",
+      "pmcid": "PMC13747837",
+      "version": "PMC13747837.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13747837.1/PMC13747837.1.pdf?md5=15491c51a4a957d6afa1f8b75539e012",
+      "md5": "15491c51a4a957d6afa1f8b75539e012",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42997317": {
+      "status": "download_failed",
+      "pmcid": "PMC13741799",
+      "version": "PMC13741799.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13741799.1/PMC13741799.1.pdf?md5=c07af88045563d54510d3c4fd55223ab",
+      "md5": "c07af88045563d54510d3c4fd55223ab",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43028342": {
+      "status": "download_failed",
+      "pmcid": "PMC13761604",
+      "version": "PMC13761604.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13761604.1/PMC13761604.1.pdf?md5=57bbaf1b0f94834dcef8611f6c038c7d",
+      "md5": "57bbaf1b0f94834dcef8611f6c038c7d",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43030357": {
+      "status": "download_failed",
+      "pmcid": "PMC13763736",
+      "version": "PMC13763736.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13763736.1/PMC13763736.1.pdf?md5=390378c972a686abcdab0e7614ed5823",
+      "md5": "390378c972a686abcdab0e7614ed5823",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42991521": {
+      "status": "download_failed",
+      "pmcid": "PMC13736031",
+      "version": "PMC13736031.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13736031.1/PMC13736031.1.pdf?md5=0cd0811df1e96604a33c6d19af8b9f8a",
+      "md5": "0cd0811df1e96604a33c6d19af8b9f8a",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42923502": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13687583",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42923446": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13687656",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42942105": {
+      "status": "download_failed",
+      "pmcid": "PMC13705557",
+      "version": "PMC13705557.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13705557.1/PMC13705557.1.pdf?md5=826777c940a2431ccdd01a70cb52d812",
+      "md5": "826777c940a2431ccdd01a70cb52d812",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42901551": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13684217",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43054455": {
+      "status": "download_failed",
+      "pmcid": "PMC13779103",
+      "version": "PMC13779103.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13779103.1/PMC13779103.1.pdf?md5=9aec8aba22a505b143cd8711f5449200",
+      "md5": "9aec8aba22a505b143cd8711f5449200",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42942850": {
+      "status": "download_failed",
+      "pmcid": "PMC13708363",
+      "version": "PMC13708363.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13708363.1/PMC13708363.1.pdf?md5=7306bc5861a4069c03782edea7380013",
+      "md5": "7306bc5861a4069c03782edea7380013",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43042184": {
+      "status": "download_failed",
+      "pmcid": "PMC13772653",
+      "version": "PMC13772653.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13772653.1/PMC13772653.1.pdf?md5=0498375684cbf537beb43bd2b02b2d1d",
+      "md5": "0498375684cbf537beb43bd2b02b2d1d",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42965030": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13720996",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43012017": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13750784",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42942538": {
+      "status": "download_failed",
+      "pmcid": "PMC13706784",
+      "version": "PMC13706784.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13706784.1/PMC13706784.1.pdf?md5=dd5672624a40e78fe7291d70940b2803",
+      "md5": "dd5672624a40e78fe7291d70940b2803",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42928669": {
+      "status": "download_failed",
+      "pmcid": "PMC13714479",
+      "version": "PMC13714479.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13714479.1/PMC13714479.1.pdf?md5=cbf2b7fc143477ca31f6d62767225a6c",
+      "md5": "cbf2b7fc143477ca31f6d62767225a6c",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42931147": {
+      "status": "download_failed",
+      "pmcid": "PMC13708256",
+      "version": "PMC13708256.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13708256.1/PMC13708256.1.pdf?md5=d8e4360415be134be95b4aa215c30d59",
+      "md5": "d8e4360415be134be95b4aa215c30d59",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42875251": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13760158",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42959590": {
+      "status": "download_failed",
+      "pmcid": "PMC13717272",
+      "version": "PMC13717272.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13717272.1/PMC13717272.1.pdf?md5=d15938adf0c9a3344c2451749550d4be",
+      "md5": "d15938adf0c9a3344c2451749550d4be",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42872917": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13670127",
+      "license": "TDM",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42953468": {
+      "status": "download_failed",
+      "pmcid": "PMC13714513",
+      "version": "PMC13714513.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13714513.1/PMC13714513.1.pdf?md5=4ac20b383611196f6c904859d507799b",
+      "md5": "4ac20b383611196f6c904859d507799b",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42870289": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13659956",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42855672": {
+      "status": "download_failed",
+      "pmcid": "PMC13653402",
+      "version": "PMC13653402.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13653402.1/PMC13653402.1.pdf?md5=b3d3a589444cee311e8000b1deec93e4",
+      "md5": "b3d3a589444cee311e8000b1deec93e4",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42959979": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13717888",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42898218": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13677423",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42898230": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13677408",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42903397": {
+      "status": "download_failed",
+      "pmcid": "PMC13680824",
+      "version": "PMC13680824.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13680824.1/PMC13680824.1.pdf?md5=5609da9ba9c31e00aacf4e2c24485f33",
+      "md5": "5609da9ba9c31e00aacf4e2c24485f33",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42882158": {
+      "status": "download_failed",
+      "pmcid": "PMC13665887",
+      "version": "PMC13665887.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13665887.1/PMC13665887.1.pdf?md5=4836462d11008bad06198ce771b9ebbd",
+      "md5": "4836462d11008bad06198ce771b9ebbd",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42927132": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13694749",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42828295": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13632460",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42674465": {
+      "status": "download_failed",
+      "pmcid": "PMC13529373",
+      "version": "PMC13529373.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13529373.1/PMC13529373.1.pdf?md5=1957abfa59de71b28cebd56baf3caf42",
+      "md5": "1957abfa59de71b28cebd56baf3caf42",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42905911": {
+      "status": "download_failed",
+      "pmcid": "PMC13685805",
+      "version": "PMC13685805.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13685805.1/PMC13685805.1.pdf?md5=9008e93f409df1d34e551d50352489f6",
+      "md5": "9008e93f409df1d34e551d50352489f6",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43101187": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13810309",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42876784": {
+      "status": "download_failed",
+      "pmcid": "PMC13662144",
+      "version": "PMC13662144.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13662144.1/PMC13662144.1.pdf?md5=4c6844a653e343017ff81335bb260e80",
+      "md5": "4c6844a653e343017ff81335bb260e80",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42876967": {
+      "status": "download_failed",
+      "pmcid": "PMC13662006",
+      "version": "PMC13662006.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13662006.1/PMC13662006.1.pdf?md5=dc08dc3ff04181d21959d3c153c7fc6c",
+      "md5": "dc08dc3ff04181d21959d3c153c7fc6c",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42809156": {
+      "status": "download_failed",
+      "pmcid": "PMC13624219",
+      "version": "PMC13624219.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13624219.1/PMC13624219.1.pdf?md5=3cb16b961582dbd40a8cbc02c50cdf2c",
+      "md5": "3cb16b961582dbd40a8cbc02c50cdf2c",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42804073": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13739987",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42801688": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13661796",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42936260": {
+      "status": "download_failed",
+      "pmcid": "PMC13702302",
+      "version": "PMC13702302.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13702302.1/PMC13702302.1.pdf?md5=3ec69a904b3bbfa6c62133198e43ff86",
+      "md5": "3ec69a904b3bbfa6c62133198e43ff86",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42785982": {
+      "status": "download_failed",
+      "pmcid": "PMC13618156",
+      "version": "PMC13618156.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13618156.1/PMC13618156.1.pdf?md5=2483982d61365fceba93e49e54faac9a",
+      "md5": "2483982d61365fceba93e49e54faac9a",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42871632": {
+      "status": "download_failed",
+      "pmcid": "PMC13659757",
+      "version": "PMC13659757.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13659757.1/PMC13659757.1.pdf?md5=8e4fac33f1d3de9077268c5affddc0d8",
+      "md5": "8e4fac33f1d3de9077268c5affddc0d8",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42786382": {
+      "status": "download_failed",
+      "pmcid": "PMC13820244",
+      "version": "PMC13820244.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13820244.1/PMC13820244.1.pdf?md5=575e8c90b062585c969af8483a5fbf80",
+      "md5": "575e8c90b062585c969af8483a5fbf80",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42777587": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13634779",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42846079": {
+      "status": "download_failed",
+      "pmcid": "PMC13642182",
+      "version": "PMC13642182.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13642182.1/PMC13642182.1.pdf?md5=c415c00436db8274334477640e84d16b",
+      "md5": "c415c00436db8274334477640e84d16b",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42776357": {
+      "status": "download_failed",
+      "pmcid": "PMC13601424",
+      "version": "PMC13601424.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13601424.1/PMC13601424.1.pdf?md5=a21cfb72b7c6a216af1ca3b7a9110da7",
+      "md5": "a21cfb72b7c6a216af1ca3b7a9110da7",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42846226": {
+      "status": "download_failed",
+      "pmcid": "PMC13643401",
+      "version": "PMC13643401.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13643401.1/PMC13643401.1.pdf?md5=569e7e876faf488551ad0030336c8495",
+      "md5": "569e7e876faf488551ad0030336c8495",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42835272": {
+      "status": "download_failed",
+      "pmcid": "PMC13635103",
+      "version": "PMC13635103.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13635103.1/PMC13635103.1.pdf?md5=a2283efb18a6a4484b951a8d66601eeb",
+      "md5": "a2283efb18a6a4484b951a8d66601eeb",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42835343": {
+      "status": "download_failed",
+      "pmcid": "PMC13635665",
+      "version": "PMC13635665.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13635665.1/PMC13635665.1.pdf?md5=37df6189d5b076bd95fbebaa21de9a61",
+      "md5": "37df6189d5b076bd95fbebaa21de9a61",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42866585": {
+      "status": "download_failed",
+      "pmcid": "PMC13656968",
+      "version": "PMC13656968.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13656968.1/PMC13656968.1.pdf?md5=683f62b998f357b1ff720511b83644e9",
+      "md5": "683f62b998f357b1ff720511b83644e9",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42763840": {
+      "status": "download_failed",
+      "pmcid": "PMC13590466",
+      "version": "PMC13590466.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13590466.1/PMC13590466.1.pdf?md5=3149ee0ff79f0cb373df36ed4c0a1632",
+      "md5": "3149ee0ff79f0cb373df36ed4c0a1632",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42625973": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13491171",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42626055": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13491137",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42796046": {
+      "status": "download_failed",
+      "pmcid": "PMC13607829",
+      "version": "PMC13607829.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13607829.1/PMC13607829.1.pdf?md5=811254881b911861536e0982335d858e",
+      "md5": "811254881b911861536e0982335d858e",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42903479": {
+      "status": "download_failed",
+      "pmcid": "PMC13680880",
+      "version": "PMC13680880.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13680880.1/PMC13680880.1.pdf?md5=588cd781cbb523aa00363b7e9e2af034",
+      "md5": "588cd781cbb523aa00363b7e9e2af034",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42902161": {
+      "status": "download_failed",
+      "pmcid": "PMC13685283",
+      "version": "PMC13685283.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13685283.1/PMC13685283.1.pdf?md5=3be6204dbfe64edab826737a5cd99ea8",
+      "md5": "3be6204dbfe64edab826737a5cd99ea8",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42894669": {
+      "status": "download_failed",
+      "pmcid": "PMC13676825",
+      "version": "PMC13676825.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13676825.1/PMC13676825.1.pdf?md5=b4b39f0aab92e987892851d45c577ecb",
+      "md5": "b4b39f0aab92e987892851d45c577ecb",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42893350": {
+      "status": "download_failed",
+      "pmcid": "PMC13676457",
+      "version": "PMC13676457.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13676457.1/PMC13676457.1.pdf?md5=c4aa12efe99f97145e0677f41b1c6858",
+      "md5": "c4aa12efe99f97145e0677f41b1c6858",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42798964": {
+      "status": "not_in_dataset",
+      "pmcid": "PMC13613271",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42795963": {
+      "status": "download_failed",
+      "pmcid": "PMC13607049",
+      "version": "PMC13607049.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13607049.1/PMC13607049.1.pdf?md5=1160c1eb6f89cfcb64d2ccff0f52abdf",
+      "md5": "1160c1eb6f89cfcb64d2ccff0f52abdf",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42751704": {
+      "status": "download_failed",
+      "pmcid": "PMC13581439",
+      "version": "PMC13581439.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13581439.1/PMC13581439.1.pdf?md5=d8a8291056b50acce3eaf9bbde6192f4",
+      "md5": "d8a8291056b50acce3eaf9bbde6192f4",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42818838": {
+      "status": "download_failed",
+      "pmcid": "PMC13624129",
+      "version": "PMC13624129.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13624129.1/PMC13624129.1.pdf?md5=77517d9ffe54baea58a34ec7021e4ab5",
+      "md5": "77517d9ffe54baea58a34ec7021e4ab5",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42748263": {
+      "status": "download_failed",
+      "pmcid": "PMC13580533",
+      "version": "PMC13580533.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13580533.1/PMC13580533.1.pdf?md5=abec51f882f18d06a56efad9e226ecb8",
+      "md5": "abec51f882f18d06a56efad9e226ecb8",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42812611": {
+      "status": "download_failed",
+      "pmcid": "PMC13619931",
+      "version": "PMC13619931.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13619931.1/PMC13619931.1.pdf?md5=ade1ec0a574abe375d7bb5ea347a7dbd",
+      "md5": "ade1ec0a574abe375d7bb5ea347a7dbd",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42831066": {
+      "status": "download_failed",
+      "pmcid": "PMC13634275",
+      "version": "PMC13634275.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13634275.1/PMC13634275.1.pdf?md5=affabd9ea0ce97b8d0204adc3f61cc1d",
+      "md5": "affabd9ea0ce97b8d0204adc3f61cc1d",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42807026": {
+      "status": "download_failed",
+      "pmcid": "PMC13616784",
+      "version": "PMC13616784.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13616784.1/PMC13616784.1.pdf?md5=2340da9700343fc7635bd24faeadc47d",
+      "md5": "2340da9700343fc7635bd24faeadc47d",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42793518": {
+      "status": "download_failed",
+      "pmcid": "PMC13606563",
+      "version": "PMC13606563.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13606563.1/PMC13606563.1.pdf?md5=87f6ea8ea47f8e3afbc17d24c48e98e2",
+      "md5": "87f6ea8ea47f8e3afbc17d24c48e98e2",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42726203": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13574389",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42799449": {
+      "status": "download_failed",
+      "pmcid": "PMC13613980",
+      "version": "PMC13613980.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13613980.1/PMC13613980.1.pdf?md5=a49c0bcba7125ab0e9a40153ac645484",
+      "md5": "a49c0bcba7125ab0e9a40153ac645484",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42847068": {
+      "status": "download_failed",
+      "pmcid": "PMC13645381",
+      "version": "PMC13645381.2",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13645381.2/PMC13645381.2.pdf?md5=22cfd4195fa57a61bc2e897eaab453ce",
+      "md5": "22cfd4195fa57a61bc2e897eaab453ce",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42707871": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13548174",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42827265": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13633629",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42733931": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13571931",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42761050": {
+      "status": "download_failed",
+      "pmcid": "PMC13585581",
+      "version": "PMC13585581.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13585581.1/PMC13585581.1.pdf?md5=a0baefaaf893cf71280bddfb48459191",
+      "md5": "a0baefaaf893cf71280bddfb48459191",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42755529": {
+      "status": "download_failed",
+      "pmcid": "PMC13581532",
+      "version": "PMC13581532.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13581532.1/PMC13581532.1.pdf?md5=1daa8a022e85b2fba6d0c2ef6e6df6c3",
+      "md5": "1daa8a022e85b2fba6d0c2ef6e6df6c3",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43104539": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13813731",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43087025": {
+      "status": "download_failed",
+      "pmcid": "PMC13799215",
+      "version": "PMC13799215.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13799215.1/PMC13799215.1.pdf?md5=5c0805de8af77fa09342bba362373fd1",
+      "md5": "5c0805de8af77fa09342bba362373fd1",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42792005": {
+      "status": "download_failed",
+      "pmcid": "PMC13603439",
+      "version": "PMC13603439.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13603439.1/PMC13603439.1.pdf?md5=0de600be74eed9e1a3344fd85f2ca5d8",
+      "md5": "0de600be74eed9e1a3344fd85f2ca5d8",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42807333": {
+      "status": "not_in_dataset",
+      "pmcid": "PMC13616878",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42634386": {
+      "status": "not_in_dataset",
+      "pmcid": "PMC13501059",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42643151": {
+      "status": "not_in_dataset",
+      "pmcid": "PMC13507871",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42689949": {
+      "status": "download_failed",
+      "pmcid": "PMC13585462",
+      "version": "PMC13585462.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13585462.1/PMC13585462.1.pdf?md5=60028a09fda1b447cc3bf248b6d4e739",
+      "md5": "60028a09fda1b447cc3bf248b6d4e739",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42696280": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13545674",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42669879": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13745090",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42689206": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13537179",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42699670": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13544085",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42658856": {
+      "status": "download_failed",
+      "pmcid": "PMC13521402",
+      "version": "PMC13521402.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13521402.1/PMC13521402.1.pdf?md5=bf1a71c28d6be6d22ad3575c59f7d067",
+      "md5": "bf1a71c28d6be6d22ad3575c59f7d067",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42787073": {
+      "status": "download_failed",
+      "pmcid": "PMC13600789",
+      "version": "PMC13600789.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13600789.1/PMC13600789.1.pdf?md5=83ea728d23cf26008f6e547ff364b00d",
+      "md5": "83ea728d23cf26008f6e547ff364b00d",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42795254": {
+      "status": "download_failed",
+      "pmcid": "PMC13608148",
+      "version": "PMC13608148.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13608148.1/PMC13608148.1.pdf?md5=19f5029c9bb4770258b69a47d0042207",
+      "md5": "19f5029c9bb4770258b69a47d0042207",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42657411": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13511456",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43046131": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13779990",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42948487": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13711286",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43053018": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13779714",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42763620": {
+      "status": "stored",
+      "pmcid": "PMC13589447",
+      "version": "PMC13589447.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13589447.1/PMC13589447.1.pdf?md5=c712f78e261f625fe1336bbb2ed5d6dc",
+      "md5": "c712f78e261f625fe1336bbb2ed5d6dc",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00",
+      "bytes": 179884,
+      "sha256": "cde54cb34ee13411828317da0fae27b480050f96d0810ef746246c670f9acc31",
+      "downloaded_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43035656": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13772389",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42687968": {
+      "status": "download_failed",
+      "pmcid": "PMC13533693",
+      "version": "PMC13533693.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13533693.1/PMC13533693.1.pdf?md5=94236f9cef8598316b45ddcab2b1607f",
+      "md5": "94236f9cef8598316b45ddcab2b1607f",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42701529": {
+      "status": "download_failed",
+      "pmcid": "PMC13545704",
+      "version": "PMC13545704.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13545704.1/PMC13545704.1.pdf?md5=ef1beee9ea22ba51a9d9287ec4440c1f",
+      "md5": "ef1beee9ea22ba51a9d9287ec4440c1f",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42613645": {
+      "status": "download_failed",
+      "pmcid": "PMC13483506",
+      "version": "PMC13483506.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13483506.1/PMC13483506.1.pdf?md5=df9ae5db185c86b8b2c21a4e9af9ee3f",
+      "md5": "df9ae5db185c86b8b2c21a4e9af9ee3f",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42857529": {
+      "status": "download_failed",
+      "pmcid": "PMC13650707",
+      "version": "PMC13650707.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13650707.1/PMC13650707.1.pdf?md5=94b323f771f7ce293f37fc05f5f82dcb",
+      "md5": "94b323f771f7ce293f37fc05f5f82dcb",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42682497": {
+      "status": "download_failed",
+      "pmcid": "PMC13529705",
+      "version": "PMC13529705.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13529705.1/PMC13529705.1.pdf?md5=4840ec1e10c468dad1e96b38b58fad35",
+      "md5": "4840ec1e10c468dad1e96b38b58fad35",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42604885": {
+      "status": "download_failed",
+      "pmcid": "PMC13478031",
+      "version": "PMC13478031.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13478031.1/PMC13478031.1.pdf?md5=bd481533d9b615b7d283a5004319232d",
+      "md5": "bd481533d9b615b7d283a5004319232d",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42621622": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13489048",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43015735": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13753159",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42707307": {
+      "status": "download_failed",
+      "pmcid": "PMC13547784",
+      "version": "PMC13547784.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13547784.1/PMC13547784.1.pdf?md5=4bcd813d95314f59c6eb06bc82893169",
+      "md5": "4bcd813d95314f59c6eb06bc82893169",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43042282": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13772684",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42578148": {
+      "status": "not_in_dataset",
+      "pmcid": "PMC13456159",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42719673": {
+      "status": "download_failed",
+      "pmcid": "PMC13555746",
+      "version": "PMC13555746.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13555746.1/PMC13555746.1.pdf?md5=ebeaa15c69c07b6df8d1c37083ad01c0",
+      "md5": "ebeaa15c69c07b6df8d1c37083ad01c0",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42573415": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13722431",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42652587": {
+      "status": "download_failed",
+      "pmcid": "PMC13513428",
+      "version": "PMC13513428.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13513428.1/PMC13513428.1.pdf?md5=d08ab41ccfd5e1037fc45445712d1bb7",
+      "md5": "d08ab41ccfd5e1037fc45445712d1bb7",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42573172": {
+      "status": "download_failed",
+      "pmcid": "PMC13474228",
+      "version": "PMC13474228.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13474228.1/PMC13474228.1.pdf?md5=0e759c49152fd218337136a4853a3e1f",
+      "md5": "0e759c49152fd218337136a4853a3e1f",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42651155": {
+      "status": "download_failed",
+      "pmcid": "PMC13511144",
+      "version": "PMC13511144.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13511144.1/PMC13511144.1.pdf?md5=8e141cac3aedace2d90d300352da2d5d",
+      "md5": "8e141cac3aedace2d90d300352da2d5d",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "43004247": {
+      "status": "download_failed",
+      "pmcid": "PMC13750039",
+      "version": "PMC13750039.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13750039.1/PMC13750039.1.pdf?md5=4ec15b09e984a8b5432d1ef0ff21a467",
+      "md5": "4ec15b09e984a8b5432d1ef0ff21a467",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42630352": {
+      "status": "download_failed",
+      "pmcid": "PMC13493529",
+      "version": "PMC13493529.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13493529.1/PMC13493529.1.pdf?md5=b0d0ec669fb1f041e596697ba400d8ee",
+      "md5": "b0d0ec669fb1f041e596697ba400d8ee",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42577698": {
+      "status": "download_failed",
+      "pmcid": "PMC13454948",
+      "version": "PMC13454948.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13454948.1/PMC13454948.1.pdf?md5=383b5c906d4aa72db06a458709126237",
+      "md5": "383b5c906d4aa72db06a458709126237",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42583141": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13460004",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42571028": {
+      "status": "download_failed",
+      "pmcid": "PMC13453089",
+      "version": "PMC13453089.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13453089.1/PMC13453089.1.pdf?md5=e5a7afc81dd9c85cfa2065348fe6f395",
+      "md5": "e5a7afc81dd9c85cfa2065348fe6f395",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42626184": {
+      "status": "download_failed",
+      "pmcid": "PMC13490905",
+      "version": "PMC13490905.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13490905.1/PMC13490905.1.pdf?md5=6764fb2dfc22793056bec891e00b930a",
+      "md5": "6764fb2dfc22793056bec891e00b930a",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42983577": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13737850",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42654392": {
+      "status": "download_failed",
+      "pmcid": "PMC13515038",
+      "version": "PMC13515038.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13515038.1/PMC13515038.1.pdf?md5=e597f15213e6b598ecb8acd5129cc2af",
+      "md5": "e597f15213e6b598ecb8acd5129cc2af",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42609684": {
+      "status": "download_failed",
+      "pmcid": "PMC13479885",
+      "version": "PMC13479885.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13479885.1/PMC13479885.1.pdf?md5=89a0afb8eb17265c4ab5e9a463af78cf",
+      "md5": "89a0afb8eb17265c4ab5e9a463af78cf",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42149702": {
+      "status": "not_in_dataset",
+      "pmcid": "PMC13424686",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42487243": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13392062",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42550078": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13492216",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42413038": {
+      "status": "download_failed",
+      "pmcid": "PMC13588632",
+      "version": "PMC13588632.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13588632.1/PMC13588632.1.pdf?md5=6abef7c97035eeb1801cc3011c073e18",
+      "md5": "6abef7c97035eeb1801cc3011c073e18",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42599041": {
+      "status": "download_failed",
+      "pmcid": "PMC13474907",
+      "version": "PMC13474907.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13474907.1/PMC13474907.1.pdf?md5=d894d0d20965716d94e4d201645057ad",
+      "md5": "d894d0d20965716d94e4d201645057ad",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42900935": {
+      "status": "download_failed",
+      "pmcid": "PMC13660581",
+      "version": "PMC13660581.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13660581.1/PMC13660581.1.pdf?md5=530436036ba152f763b9cd083c7764d3",
+      "md5": "530436036ba152f763b9cd083c7764d3",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42601938": {
+      "status": "download_failed",
+      "pmcid": "PMC13472920",
+      "version": "PMC13472920.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13472920.1/PMC13472920.1.pdf?md5=bf64913313cb60d9a698d3023442399e",
+      "md5": "bf64913313cb60d9a698d3023442399e",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42564487": {
+      "status": "download_failed",
+      "pmcid": "PMC13443823",
+      "version": "PMC13443823.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13443823.1/PMC13443823.1.pdf?md5=1a35947c52fd32014336d36a3c7273ed",
+      "md5": "1a35947c52fd32014336d36a3c7273ed",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42591290": {
+      "status": "download_failed",
+      "pmcid": "PMC13461525",
+      "version": "PMC13461525.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13461525.1/PMC13461525.1.pdf?md5=3ba51ee50308a2fab8cdc6f4dc21fdb1",
+      "md5": "3ba51ee50308a2fab8cdc6f4dc21fdb1",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42900929": {
+      "status": "download_failed",
+      "pmcid": "PMC13660616",
+      "version": "PMC13660616.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13660616.1/PMC13660616.1.pdf?md5=f6367fcaa6fafe8b1564baa01a2279e3",
+      "md5": "f6367fcaa6fafe8b1564baa01a2279e3",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42516149": {
+      "status": "download_failed",
+      "pmcid": "PMC13403018",
+      "version": "PMC13403018.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13403018.1/PMC13403018.1.pdf?md5=ea8012fa8732203f2b6edebd9ea560c7",
+      "md5": "ea8012fa8732203f2b6edebd9ea560c7",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42907745": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13685151",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42902140": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13685384",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42907741": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13688769",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42589904": {
+      "status": "download_failed",
+      "pmcid": "PMC13467242",
+      "version": "PMC13467242.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13467242.1/PMC13467242.1.pdf?md5=cd41e15d30f1d17e9f6c1da27528c936",
+      "md5": "cd41e15d30f1d17e9f6c1da27528c936",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42634757": {
+      "status": "download_failed",
+      "pmcid": "PMC13500097",
+      "version": "PMC13500097.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13500097.1/PMC13500097.1.pdf?md5=6ff7735803cb56117b67a83a9d893603",
+      "md5": "6ff7735803cb56117b67a83a9d893603",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42565049": {
+      "status": "download_failed",
+      "pmcid": "PMC13446109",
+      "version": "PMC13446109.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13446109.1/PMC13446109.1.pdf?md5=18846e41c73431d139af92374f7a6982",
+      "md5": "18846e41c73431d139af92374f7a6982",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42478594": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13768783",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42506109": {
+      "status": "download_failed",
+      "pmcid": "PMC13412897",
+      "version": "PMC13412897.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13412897.1/PMC13412897.1.pdf?md5=9db7ad461b4b85fd7c42402203318d0d",
+      "md5": "9db7ad461b4b85fd7c42402203318d0d",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42471723": {
+      "status": "download_failed",
+      "pmcid": "PMC13673796",
+      "version": "PMC13673796.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13673796.1/PMC13673796.1.pdf?md5=aa3224e77be01ae3df59f4cff4ebe714",
+      "md5": "aa3224e77be01ae3df59f4cff4ebe714",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42473468": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13380696",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42492143": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13452011",
+      "license": "TDM",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42631304": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13496476",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42542586": {
+      "status": "download_failed",
+      "pmcid": "PMC13427550",
+      "version": "PMC13427550.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13427550.1/PMC13427550.1.pdf?md5=dbe54c2809f76b4ff61223d66ad7ff91",
+      "md5": "dbe54c2809f76b4ff61223d66ad7ff91",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42518970": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13384098",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42506363": {
+      "status": "download_failed",
+      "pmcid": "PMC13413432",
+      "version": "PMC13413432.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13413432.1/PMC13413432.1.pdf?md5=139a5f9272b45ebb4847086864ba5e39",
+      "md5": "139a5f9272b45ebb4847086864ba5e39",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42456091": {
+      "status": "download_failed",
+      "pmcid": "PMC13632812",
+      "version": "PMC13632812.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13632812.1/PMC13632812.1.pdf?md5=f1d5b9fcecd4050a9044d03f7535db2e",
+      "md5": "f1d5b9fcecd4050a9044d03f7535db2e",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42523884": {
+      "status": "download_failed",
+      "pmcid": "PMC13407837",
+      "version": "PMC13407837.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13407837.1/PMC13407837.1.pdf?md5=cc678c38eff49eb56393d4f9a06df9cd",
+      "md5": "cc678c38eff49eb56393d4f9a06df9cd",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42523826": {
+      "status": "download_failed",
+      "pmcid": "PMC13407535",
+      "version": "PMC13407535.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13407535.1/PMC13407535.1.pdf?md5=a4478128f803b30adcefbe1485fb9e32",
+      "md5": "a4478128f803b30adcefbe1485fb9e32",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42447993": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13729804",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42443966": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13520486",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42512895": {
+      "status": "download_failed",
+      "pmcid": "PMC13413519",
+      "version": "PMC13413519.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13413519.1/PMC13413519.1.pdf?md5=418ca010cadf5893704624b804398a5e",
+      "md5": "418ca010cadf5893704624b804398a5e",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42583609": {
+      "status": "download_failed",
+      "pmcid": "PMC13460278",
+      "version": "PMC13460278.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13460278.1/PMC13460278.1.pdf?md5=da43436198a5dd9182d1abba555a08f3",
+      "md5": "da43436198a5dd9182d1abba555a08f3",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42163778": {
+      "status": "not_in_dataset",
+      "pmcid": "PMC13399008",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42568756": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13448006",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42571570": {
+      "status": "download_failed",
+      "pmcid": "PMC13452731",
+      "version": "PMC13452731.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13452731.1/PMC13452731.1.pdf?md5=726c1d27f6005e3b269fbc3e3e26ffb2",
+      "md5": "726c1d27f6005e3b269fbc3e3e26ffb2",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42583352": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13460706",
+      "license": "CC-BY-NC-SA",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42420880": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13632334",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42415225": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13628800",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42418755": {
+      "status": "download_failed",
+      "pmcid": "PMC13576617",
+      "version": "PMC13576617.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13576617.1/PMC13576617.1.pdf?md5=6574381bc0e672b3855abc07674c53ca",
+      "md5": "6574381bc0e672b3855abc07674c53ca",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42483461": {
+      "status": "download_failed",
+      "pmcid": "PMC13385048",
+      "version": "PMC13385048.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13385048.1/PMC13385048.1.pdf?md5=619b58f216cca8fafe10505fd2d3e5ad",
+      "md5": "619b58f216cca8fafe10505fd2d3e5ad",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42452754": {
+      "status": "download_failed",
+      "pmcid": "PMC13362980",
+      "version": "PMC13362980.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13362980.1/PMC13362980.1.pdf?md5=d3ffb2eb9d361535b73d57c17a14db15",
+      "md5": "d3ffb2eb9d361535b73d57c17a14db15",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42483456": {
+      "status": "download_failed",
+      "pmcid": "PMC13386421",
+      "version": "PMC13386421.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13386421.1/PMC13386421.1.pdf?md5=39ea50ea79f0a32c7eb5542def3ad43d",
+      "md5": "39ea50ea79f0a32c7eb5542def3ad43d",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42403165": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13338558",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42402640": {
+      "status": "download_failed",
+      "pmcid": "PMC13334026",
+      "version": "PMC13334026.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13334026.1/PMC13334026.1.pdf?md5=8a7b1cca63575eddcc4c4694c4623b52",
+      "md5": "8a7b1cca63575eddcc4c4694c4623b52",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42452706": {
+      "status": "download_failed",
+      "pmcid": "PMC13362797",
+      "version": "PMC13362797.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13362797.1/PMC13362797.1.pdf?md5=06e8e7b03220173e8aab02c892f262a1",
+      "md5": "06e8e7b03220173e8aab02c892f262a1",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42401804": {
+      "status": "download_failed",
+      "pmcid": "PMC13613740",
+      "version": "PMC13613740.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13613740.1/PMC13613740.1.pdf?md5=42ab30aa37ea6ae16aa098f0b77307c3",
+      "md5": "42ab30aa37ea6ae16aa098f0b77307c3",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42401768": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13558301",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42769560": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13591037",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42405473": {
+      "status": "download_failed",
+      "pmcid": "PMC13334457",
+      "version": "PMC13334457.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13334457.1/PMC13334457.1.pdf?md5=536bdb1fed3db6668eb40bf1b5941888",
+      "md5": "536bdb1fed3db6668eb40bf1b5941888",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42470008": {
+      "status": "download_failed",
+      "pmcid": "PMC13384687",
+      "version": "PMC13384687.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13384687.1/PMC13384687.1.pdf?md5=b9988a0057bf9afa9dcadb33ac1a1156",
+      "md5": "b9988a0057bf9afa9dcadb33ac1a1156",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42304587": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13272767",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42460071": {
+      "status": "download_failed",
+      "pmcid": "PMC13369609",
+      "version": "PMC13369609.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13369609.1/PMC13369609.1.pdf?md5=03b56fe42bb4b8f38d2927e3254d2710",
+      "md5": "03b56fe42bb4b8f38d2927e3254d2710",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42719777": {
+      "status": "download_failed",
+      "pmcid": "PMC13556307",
+      "version": "PMC13556307.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13556307.1/PMC13556307.1.pdf?md5=ab9ea868cf5e6099accb478e6849dbdc",
+      "md5": "ab9ea868cf5e6099accb478e6849dbdc",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42266166": {
+      "status": "not_in_dataset",
+      "pmcid": "PMC13250669",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42438902": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13358781",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42512807": {
+      "status": "download_failed",
+      "pmcid": "PMC13414364",
+      "version": "PMC13414364.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13414364.1/PMC13414364.1.pdf?md5=08fcfc389f430f12670c4b0e692869ef",
+      "md5": "08fcfc389f430f12670c4b0e692869ef",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42370541": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13533050",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42371400": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13369064",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42371399": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13369120",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42452512": {
+      "status": "download_failed",
+      "pmcid": "PMC13363312",
+      "version": "PMC13363312.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13363312.1/PMC13363312.1.pdf?md5=3b5673da3bcf00215a0919f05a71803c",
+      "md5": "3b5673da3bcf00215a0919f05a71803c",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42535185": {
+      "status": "download_failed",
+      "pmcid": "PMC13422917",
+      "version": "PMC13422917.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13422917.1/PMC13422917.1.pdf?md5=396f6a3695b5fad3fa6bb2dbf525be74",
+      "md5": "396f6a3695b5fad3fa6bb2dbf525be74",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42365368": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13573453",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42388441": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13320996",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42388442": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13318552",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42350542": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13642030",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42495574": {
+      "status": "download_failed",
+      "pmcid": "PMC13393154",
+      "version": "PMC13393154.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13393154.1/PMC13393154.1.pdf?md5=128ab2c55e3da518efb0f3395346f58f",
+      "md5": "128ab2c55e3da518efb0f3395346f58f",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42368890": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13305288",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42337163": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13498523",
+      "license": "CC-BY-NC",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42329405": {
+      "status": "download_failed",
+      "pmcid": "PMC13658337",
+      "version": "PMC13658337.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13658337.1/PMC13658337.1.pdf?md5=7fbb518f8840eef3d07e60d52ed249c4",
+      "md5": "7fbb518f8840eef3d07e60d52ed249c4",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42329498": {
+      "status": "download_failed",
+      "pmcid": "PMC13287178",
+      "version": "PMC13287178.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13287178.1/PMC13287178.1.pdf?md5=05ca6fe722023a1171c02e1f07ad43f1",
+      "md5": "05ca6fe722023a1171c02e1f07ad43f1",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42441267": {
+      "status": "download_failed",
+      "pmcid": "PMC13334846",
+      "version": "PMC13334846.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13334846.1/PMC13334846.1.pdf?md5=3f37eaff8cc16e6ce9bdc64382bdfebe",
+      "md5": "3f37eaff8cc16e6ce9bdc64382bdfebe",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42319567": {
+      "status": "download_failed",
+      "pmcid": "PMC13282230",
+      "version": "PMC13282230.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13282230.1/PMC13282230.1.pdf?md5=aa2850440c74dbbb7e7391c30a8882cd",
+      "md5": "aa2850440c74dbbb7e7391c30a8882cd",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42327596": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13278053",
+      "license": "CC-BY-NC-SA",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42394924": {
+      "status": "download_failed",
+      "pmcid": "PMC13322816",
+      "version": "PMC13322816.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13322816.1/PMC13322816.1.pdf?md5=f7a0e2d0f36378a14f73a98181f95ca4",
+      "md5": "f7a0e2d0f36378a14f73a98181f95ca4",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42774679": {
+      "status": "download_failed",
+      "pmcid": "PMC13594476",
+      "version": "PMC13594476.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13594476.1/PMC13594476.1.pdf?md5=29b4720ba0fb980769c4025f5518be57",
+      "md5": "29b4720ba0fb980769c4025f5518be57",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42308650": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13292675",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42308241": {
+      "status": "download_failed",
+      "pmcid": "PMC13274882",
+      "version": "PMC13274882.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13274882.1/PMC13274882.1.pdf?md5=bfc5804e38b14f1bb68d9bc97f04bdc0",
+      "md5": "bfc5804e38b14f1bb68d9bc97f04bdc0",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42465168": {
+      "status": "retracted",
+      "pmcid": "PMC13375017",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42304184": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13491932",
+      "license": "CC-BY-NC-ND",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42295006": {
+      "status": "not_in_dataset",
+      "pmcid": "PMC13523930",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42608126": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13482005",
+      "license": "TDM",
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    },
+    "42295241": {
+      "status": "download_failed",
+      "pmcid": "PMC13435728",
+      "version": "PMC13435728.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13435728.1/PMC13435728.1.pdf?md5=904331fc29a2545b9dc2824376853c67",
+      "md5": "904331fc29a2545b9dc2824376853c67",
+      "manuscript": false,
+      "checked_at": "2026-12-21T16:26:29.348538+00:00"
+    }
+  },
+  "last_attempt": "2026-12-21T16:26:29.348538+00:00",
+  "last_run": {
+    "checked": 298,
+    "new_pdfs": 46,
+    "errors": 126,
+    "pending_checks": 0
+  }
+}
