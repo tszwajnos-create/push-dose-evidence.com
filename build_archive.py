@@ -12,6 +12,7 @@ import pathlib
 import re
 import evidence_briefs
 import render_static
+import pdf_repository
 from collections import Counter, defaultdict
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -185,8 +186,8 @@ def shell(title, body, prefix, issue=False):
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         '<meta name="description" content="Emergency medicine pharmacotherapy archive and source-based study summaries.">'
         '<title>' + esc(title) + ' | Push Dose Evidence</title>'
-        '<link rel="stylesheet" href="' + prefix + 'styles.css?v=20261221g">'
-        '<link rel="stylesheet" href="' + prefix + 'archive.css?v=20261221g">'
+        '<link rel="stylesheet" href="' + prefix + 'styles.css?v=20261221h">'
+        '<link rel="stylesheet" href="' + prefix + 'archive.css?v=20261221h">'
         '<script src="' + prefix + 'reader.js?v=20261221g" defer></script></head><body'+page_class+'>'
         '<a class="skip-link" href="#archived-content">Skip to content</a>'
         '<header class="site-header"><div class="shell publication-utility"><span>Emergency medicine &amp; critical care</span>'
@@ -196,7 +197,7 @@ def shell(title, body, prefix, issue=False):
         '<span class="wordmark">Push Dose <em>Evidence</em></span>'
         '<span class="brand-description">A daily review of emergency medicine pharmacotherapy</span></a></div>'
         '<div class="nav-band"><nav class="shell main-nav" aria-label="Main navigation"><a href="' + prefix + '">Latest issue</a>'
-        '<a href="' + prefix + 'archive/"'+(' class="current" aria-current="true"' if issue else '')+'>Issue archive</a><a href="' + prefix + 'browse/">Study library</a>'
+        '<a href="' + prefix + 'archive/"'+(' class="current" aria-current="true"' if issue else '')+'>Issue archive</a><a href="' + prefix + 'browse/">Study library</a><a href="' + prefix + 'pdfs/">PDF library</a>'
         '<a href="' + prefix + 'trials/">Next Dose</a><a href="' + prefix + 'editorial/">Editorial standards</a></nav></div></header>'
         '<main id="archived-content" class="'+('shell home' if issue else 'archive-shell')+'">' + body + '</main>'
         '<footer class="archive-footer"><div class="archive-shell">Automated literature discovery and AI-assisted evidence presentation. '
@@ -238,6 +239,7 @@ def issue_page(r, visuals, previous, following):
         '<form action="../../browse/" method="get" class="library-search"><label for="library-query" class="visually-hidden">Search the full archive</label>'
         '<input id="library-query" name="q" type="search" placeholder="e.g. ketamine, magnesium"><button type="submit">Search</button></form>'
         '<a href="../../browse/">Explore all dates and study types →</a></section>'
+        '<section class="sidebar-section"><h2>Article PDFs</h2><p>Full text and downloadable copies for this edition.</p><a href="../../pdfs/#date-'+esc(date)+'">Open this issue’s PDF library →</a></section>'
         '<section class="sidebar-section"><h2>About this issue</h2><p class="issue-status">'+esc(label)+'</p><p>'+esc(provenance)+'</p>'
         + ('<details class="method-details"><summary>Search coverage and methods</summary><p class="source-note">'+esc(r.get("note"))+'</p></details>' if r.get("note") else '')+'</section>'
         '<section class="sidebar-section"><h2>Browse the archive</h2><p>Choose any date, or navigate to an adjacent edition.</p>'
@@ -405,6 +407,7 @@ def build():
                     "source":"Selective, non-exhaustive PubMed and Europe PMC research index"},
                    ensure_ascii=False, separators=(",", ":")), encoding="utf8")
     (BROWSE_DIR/"index.html").write_text(browse_home(catalog), encoding="utf8")
+    pdf_repository.build_page(bydate,shell)
     print(f"Generated {len(all_dates)} permanent date pages and {len(catalog)} searchable studies.")
 
 

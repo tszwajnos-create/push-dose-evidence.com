@@ -18,6 +18,9 @@ name: Rebuild editorial presentation
       - 'render_static.py'
       - 'feature_figures.json'
       - 'build_archive.py'
+      - 'pdf_repository.py'
+      - 'pdfs.js'
+      - 'test_pdf_repository.py'
       - 'test_static.py'
       - 'test_browser.cjs'
       - 'test_reader.cjs'
@@ -46,7 +49,7 @@ jobs:
           python-version: '3.12'
       - name: Validate and rebuild existing publications (no database re-query)
         run: |
-          python -m unittest -q test_static.py test_archive.py
+          python -m unittest -q test_static.py test_archive.py test_pdf_repository.py
           node --check reader.js
           node --check study.js
           node --check browse.js
@@ -59,7 +62,7 @@ jobs:
         run: |
           git config user.name "Literature Bot"
           git config user.email "bot@users.noreply.github.com"
-          git add index.html archive_index.json catalog.json briefs.json archive/ browse/ issues/
+          git add index.html archive_index.json catalog.json briefs.json archive/ browse/ issues/ pdfs/index.html
           if ! git diff --cached --quiet; then
             git commit -m "Rebuild editorial issue pages from existing data"
             git push origin HEAD:main

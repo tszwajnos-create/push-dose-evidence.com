@@ -1,0 +1,42 @@
+name: Refresh PDF library
+'on':
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths:
+      - 'pdf_repository.py'
+      - 'test_pdf_repository.py'
+      - '.github/workflows/pdfs.yml'
+  schedule:
+    # Independent of daily literature retrieval; retry pending and newly indexed copies.
+    - cron: '30 16 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: push-dose-publishing
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify license, identity and file integrity gates
+        run: python -m unittest -v test_pdf_repository.py
+      - name: Retrieve licensed original PDF files
+        run: python pdf_repository.py --refresh
+      - name: Publish file library
+        run: |
+          git config user.name "Literature Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add pdfs/ data/pdf_manifest.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh source-verified PDF library"
+            git push origin HEAD:main
+          fi

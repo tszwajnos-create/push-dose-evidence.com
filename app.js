@@ -342,6 +342,7 @@ function renderArticles() {
 }
 function render() {
   const report = selectedReport(); const articles = report?.articles || [];
+  const pdfLink=byId("issue-pdf-link"); if (pdfLink && report?.date) pdfLink.href="pdfs/#date-"+report.date;
   byId("hero-date").textContent = report ? "Issue: " + formatDate(report.date) : "No reports available";
   byId("stat-screened").textContent = typeof report?.records_unique === "number" ? fmtNumber(report.records_unique) : "Not recorded";
   byId("stat-selected").textContent = fmtNumber(articles.length);
