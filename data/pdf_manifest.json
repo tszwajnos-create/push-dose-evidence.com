@@ -3196,12 +3196,51 @@
       "bytes": 2154618,
       "sha256": "6b4202730f51fcedda5211cebd90a2c70fa262bd84c5fdf462f32c049bcec8e4",
       "downloaded_at": "2026-12-21T16:30:26.730267+00:00"
+    },
+    "43225125": {
+      "status": "not_in_dataset",
+      "pmcid": "PMC13889715",
+      "checked_at": "2026-12-22T17:15:40.694252+00:00"
+    },
+    "43224558": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13891165",
+      "license": "CC-BY-NC-ND",
+      "source_checked": true,
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13891165.1/PMC13891165.1.pdf?md5=c4421ab123720d0c3f3680dbb3fce55d",
+      "checked_at": "2026-12-22T17:15:40.694252+00:00"
+    },
+    "43203060": {
+      "status": "stored",
+      "pmcid": "PMC13885183",
+      "version": "PMC13885183.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13885183.1/PMC13885183.1.pdf?md5=ee5cbf702c7a556aaa8702b8c62fb8fb",
+      "md5": "ee5cbf702c7a556aaa8702b8c62fb8fb",
+      "manuscript": false,
+      "checked_at": "2026-12-22T17:15:40.694252+00:00",
+      "bytes": 1462546,
+      "sha256": "31f9833770aa25ffb40f586a7e5990fa7f18974d14471ec07fcc74edb6d7b126",
+      "downloaded_at": "2026-12-22T17:15:40.694252+00:00"
+    },
+    "43195064": {
+      "status": "stored",
+      "pmcid": "PMC13870023",
+      "version": "PMC13870023.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13870023.1/PMC13870023.1.pdf?md5=34468c03cdf561692c75ae096fe2fce9",
+      "md5": "34468c03cdf561692c75ae096fe2fce9",
+      "manuscript": false,
+      "checked_at": "2026-12-22T17:15:40.694252+00:00",
+      "bytes": 5254940,
+      "sha256": "aab8d6cd73b185d25c174c83dc746ab0fbb3b266e53850b5817fda4e8d688ad5",
+      "downloaded_at": "2026-12-22T17:15:40.694252+00:00"
     }
   },
-  "last_attempt": "2026-12-21T17:14:25.510378+00:00",
+  "last_attempt": "2026-12-22T17:15:40.694252+00:00",
   "last_run": {
-    "checked": 0,
-    "new_pdfs": 0,
+    "checked": 4,
+    "new_pdfs": 2,
     "errors": 0,
     "pending_checks": 0
   }
