@@ -6,6 +6,7 @@ os.makedirs(out,exist_ok=True)
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
  t=b.new_page()
+ t.on('response',lambda r:print('missing',r.url) if r.status>=400 else None)
  t.on('pageerror',lambda e:print('error',e))
  t.on('console',lambda e:print(e.text[:100]) if e.type=='error' else None)
  for n in sys.argv[3:] or routes:
@@ -16,4 +17,5 @@ with sync_playwright() as p:
    t.evaluate("document.fonts.ready")
    if t.evaluate("document.documentElement.scrollWidth")>w: print('overflow',n,w)
    t.screenshot(path=f'{out}/{n}{w}.jpg',quality=90)
+ t.goto('https://push-dose-evidence.com/',timeout=12000,wait_until='domcontentloaded') if False else None
  b.close()
