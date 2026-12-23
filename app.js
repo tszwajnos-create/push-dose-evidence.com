@@ -543,7 +543,7 @@ async function fetchJSON(url) {
 function loadPresentation(prefix="./") {
   return Promise.allSettled([fetchJSON(prefix+"briefs.json").then(data=>{sourceBriefs=data?.briefs || {};}),fetchJSON(prefix+"visuals.json").then(data=>{editorialVisuals=data?.articles || {};}),fetchJSON(prefix+"feature_figures.json").then(data=>{featureFigures=data || {};}),fetchJSON(prefix+"data/pdf_manifest.json").then(data=>{pdfManifest=data?.articles || {};})]);
 }
-if (byId("article-list")) {
+if (!globalThis.fieldbook && byId("article-list")) {
   byId("search").addEventListener("input",ev=>{state.search=ev.target.value;state.visible=8;renderArticles();});
   byId("topic-filter").addEventListener("change",ev=>{state.topic=ev.target.value;state.visible=8;renderArticles();});
   byId("design-filter").addEventListener("change",ev=>{state.design=ev.target.value;state.visible=8;renderArticles();});
@@ -607,7 +607,7 @@ function renderNextDose(data) {
   filters.oninput=filterTrials;
   filterTrials();
 }
-if (byId("trial-grid")) fetchJSON("../trials.json").then(renderNextDose).catch(()=>{
+if (!globalThis.fieldbook && byId("trial-grid")) fetchJSON("../trials.json").then(renderNextDose).catch(()=>{
   byId("trial-summary").textContent="Registry snapshot unavailable";
   byId("trial-grid").innerHTML='<p class="empty-state">Unable to load the trial index. <a href="https://clinicaltrials.gov/">Search ClinicalTrials.gov</a>.</p>';
 });

@@ -1,4 +1,6 @@
 "use strict";
+if (!window.fieldbook) {
+"use strict";
 (() => {
   const root=document.getElementById("pdf-days"),date=document.getElementById("pdf-date"),
         query=document.getElementById("pdf-search"), availability=document.getElementById("pdf-availability"),
@@ -65,3 +67,5 @@
   window.addEventListener("hashchange",syncHash);
   syncHash();
 })();
+
+}
