@@ -1,0 +1,22 @@
+name: Atlas browser review
+on:
+  push:
+    branches: [proof/atlas-1223]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python -m pip install playwright==1.55.0
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/access.log 2>&1 &
+          python proof.py proof 390,768,1024,1440,1920
+      - uses: actions/upload-artifact@v4
+        with:
+          name: proof
+          path: proof/
