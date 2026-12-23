@@ -82,3 +82,76 @@
   window.PDEReader = {controls, isSaved, isRead, savedStudies, savedCount, update};
   initArchive();
 })();
+
+/* Shared publication furniture for generated issues and permanent routes. */
+(() => {
+  const one = selector => document.querySelector(selector);
+  const header = one('.site-header');
+  if (!header) return;
+  const root = one('.brand').href;
+  const url = path => new URL(path,root).href;
+  const page = location.pathname.slice(new URL(root).pathname.length).split('/')[0];
+  const icon = document.createElement('link');
+  icon.rel = 'icon';
+  icon.href = url('folio.svg');
+  if(!one('link[rel="icon"]'))document.head.append(icon);
+  const links = [
+    ['', 'Latest issue'], ['archive/', 'Archive'], ['browse/', 'Study library'],
+    ['browse/?view=topics','Clinical topics'], ['browse/?view=designs','Study designs'],
+    ['trials/','Trial watch'], ['pdfs/','PDF library'], ['editorial/','Methods']
+  ];
+  const view = new URLSearchParams(location.search).get('view');
+  const active = page==='issues' ? 1 : page==='study' ? 2 :
+    page==='browse' && view==='topics' ? 3 : page==='browse' && view==='designs' ? 4 :
+    links.findIndex(([path])=>path.split('/')[0]===page);
+  const tools = one('.header-tools');
+  header.innerHTML = `<div class="shell masthead">
+    <a class="brand" href="${root}"><img src="${icon.href}" width="46" height="52" alt="">Push Dose <em>Evidence</em></a>
+    <span class="discipline">Emergency medicine<br> &amp; clinical pharmacotherapy</span>
+    <button class="menu" aria-expanded="false" aria-controls="sections">Menu</button></div>
+    <nav class="shell main-nav" id="sections" aria-label="Publication">${links.map(([path,name],i)=>
+      `<a href="${url(path)}" ${active===i?'aria-current="page"':''}>${name}</a>`).join('')}
+      <a class="lookup" href="${url('browse/?search=1')}"><svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="8" r="6"/><path d="M12.5 12.5L18 18"/></svg>Search</a></nav>`;
+  if(tools) one('.masthead').append(tools);
+  const menu=one('.menu');
+  function toggle(open) {
+    header.classList.toggle('expanded',open);
+    menu.setAttribute('aria-expanded',String(open));
+    menu.textContent=open?'Close':'Menu';
+  }
+  menu.onclick=()=>toggle(!header.classList.contains('expanded'));
+  header.onkeydown=e=>{if(e.key==='Escape'){toggle(false);menu.focus();}};
+  if(!one('.skip-link')){
+    one('main').id ||= 'main';
+    header.insertAdjacentHTML('beforebegin','<a class="skip-link" href="#'+one('main').id+'">Skip to content</a>');
+  }
+  if(one('.issue-sidebar')){
+    const watch=document.createElement('section');
+    watch.className='sidebar-section focus';
+    watch.innerHTML='<h2>Research watch</h2><h3>Push-dose vasopressors</h3>';
+    for(const drug of ['epinephrine','norepinephrine','phenylephrine']){
+      watch.insertAdjacentHTML('beforeend',`<a href="${url('browse/?q=push+dose+'+drug)}">${drug[0].toUpperCase()+drug.slice(1)} ↗</a>`);
+    }
+    watch.insertAdjacentHTML('beforeend','<h3>Magnesium</h3>');
+    for(const [q,label] of [['migraine','Acute migraine'],['atrial+fibrillation','AF with rapid ventricular response'],['metoprolol','With metoprolol'],['diltiazem','With diltiazem']]){
+      watch.insertAdjacentHTML('beforeend',`<a href="${url('browse/?q=magnesium+'+q)}">${label} ↗</a>`);
+    }
+    watch.insertAdjacentHTML('beforeend',`<a href="${url('trials/')}">Ongoing clinical trials →</a>`);
+    one('.issue-sidebar').prepend(watch);
+  }
+  if(one('#trials-heading')) one('#trials-heading').textContent='Trial watch';
+})();
+(() => {
+  const feed=document.querySelector('.static-feed');
+  document.querySelectorAll('.static-study h3 a[title]').forEach(a=>{if(a.title)a.textContent=a.title;});
+  const important=document.querySelector('.issue-sidebar .method-details')?.closest('.sidebar-section');
+  const rail=document.querySelector('.issue-sidebar');
+  if(important && rail)rail.insertBefore(important,rail.children[1]||null);
+  if(feed){
+    const following=document.createElement('div');
+    following.className='following';
+    if(feed.querySelector('.compact-study'))following.innerHTML='<h2 class="continued">Also in this issue</h2>';
+    following.append(...feed.querySelectorAll(':scope > .compact-study'));
+    feed.append(following);
+  }
+})();

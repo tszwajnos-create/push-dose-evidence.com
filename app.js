@@ -247,11 +247,66 @@ function featureOrder(articles, date) {
   return [...articles].sort((a,b)=>Number(low(a))-Number(low(b)) || (Number(b.score)||0)-(Number(a.score)||0) || String(b.date||"").localeCompare(String(a.date||"")));
 }
 function articleDateLabel(article) {
+  if (article.date && article.date>state.date)return "Journal date "+formatDate(article.date);
   return (olderEvidence(article, state.date) ? "Earlier publication · " : "Published ") + formatDate(article.date);
 }
-function featureGraphic(article, position) {
+// Signed differences and ratios share one axis per endpoint. Never infer a
+// confidence level, comparator, direction of benefit or denominator.
+function clinicalPlot(f, article) {
+  const rows=f.rows, ratio=f.type==='interval';
+  if(!Array.isArray(rows)||!rows.length || !f.title || !f.unit || !f.note ||
+    !rows.every(r=>r.label && [r.low,r.value,r.high].every(Number.isFinite) &&
+      r.low<=r.value && r.value<=r.high && (!ratio||r.low>0)))return "";
+  const ref=ratio?1:0;
+  const min=Math.min(ref,...rows.map(r=>r.low)),max=Math.max(ref,...rows.map(r=>r.high));
+  if(max<=min)return "";
+  const step=10**Math.floor(Math.log10((max-min)/2));
+  if(!Number.isFinite(step)||step<=0)return "";
+  const tick=[1,2,5,10].map(x=>x*step).find(x=>(max-min)/x<=4);
+  const lo=Math.floor((min-ref)/tick),hi=Math.ceil((max-ref)/tick);
+  if(!Number.isFinite(hi-lo)||hi<=lo||hi-lo>8)return "";
+  const start=ratio?Math.max(0,ref+lo*tick):ref+lo*tick;
+  const end=ref+hi*tick;
+  const x=v=>100*(v-start)/(end-start);
+  const e=htmlEscape;
+  const ticks=Array.from({length:hi-lo+1},(_,i)=>i+lo).filter(i=>ref+i*tick>=start);
+  const lines=ticks.map(i=>`<i class="gridline ${i===0?'null':''}" style="left:${x(ref+i*tick)}%"></i>`).join('');
+  return `<figure class="feature-graphic forest"><div class="graphic-top"><span>${e(f.basis||'Study results')}</span><span>Abstract data</span></div>
+    <h4>${e(f.title)}</h4><p class="measure">${e(f.measure||f.unit)} · ${e(f.interval||'95% CI')}</p>
+    ${rows.map(r=>`<div class="plot-label"><span>${e(r.label)}</span><strong>${r.value} <small>(${r.low} to ${r.high})</small></strong></div>
+      <div class="plot" aria-hidden="true">${lines}<b style="left:${x(r.low)}%;width:${x(r.high)-x(r.low)}%"></b><s style="left:${x(r.value)}%"></s></div>`).join('')}
+    <div class="ticks" aria-hidden="true">${ticks.map(i=>`<span style="left:${x(ref+i*tick)}%">${+((ref+i*tick).toPrecision(6))}</span>`).join('')}</div>
+    <figcaption>${e(f.note)} <a href="${e(sourceLink(article))}">Source ↗</a></figcaption>
+    ${f.quote?'<details><summary>View source statement</summary><p>'+e(f.quote)+'</p></details>':''}</figure>`;
+}
+
+// For source-reported longitudinal outcomes and NNT/NNH, display only
+// explicitly supplied timepoints and estimates. Do not interpolate or
+// derive a treatment threshold from rounded percentages.
+function observedSeries(f,article) {
+  const e=htmlEscape;
+  if(!f.title||!f.note||!f.unit||!f.basis||!f.rows?.length||!sourceLink(article))return "";
+  const counts=f.type==="number-needed";
+  if(!counts && f.type!=="timepoints")return "";
+  if(counts && !["NNT","NNH"].includes(f.unit))return "";
+  if(f.rows.some(r=>!r.label||!r.period||!Number.isFinite(r.value)||(counts&&r.value<1)))return "";
+  const low=Math.min(0,...f.rows.map(r=>r.value)),high=Math.max(0,...f.rows.map(r=>r.value));
+  if(high===low)return "";
+  const pos=v=>100*(v-low)/(high-low);
+  const rows=f.rows.map(r=>`<div class="series-row">
+    <span>${e(r.period)} · ${e(r.label)}${Number.isInteger(r.n)&&r.n>0?' (n = '+r.n+')':''}</span>
+    <strong>${r.value} ${e(f.unit)}</strong>
+    ${counts?'':`<div class="series-scale" aria-hidden="true"><b style="left:${Math.min(pos(0),pos(r.value))}%;width:${Math.abs(pos(0)-pos(r.value))}%"></b></div>`}
+    </div>`).join('');
+  return `<figure class="feature-graphic"><div class="graphic-top">${e(f.basis)}</div><h4>${e(f.title)}</h4>
+    ${rows}${counts?'':`<div class="feature-axis"><span>${low}</span><span>${high}</span></div>`}
+    <figcaption>${e(f.note)} <a href="${e(sourceLink(article))}">Source ↗</a></figcaption></figure>`;
+}
+
+function featureGraphic(article, position, additional) {
   const feature = featureFigures[String(article.pmid || "")];
-  let figure = feature?.figure;
+  let figure = additional || feature?.figure;
+  if (additional && (!Array.isArray(additional.rows)||!additional.rows.length))return "";
   if (!figure || !Array.isArray(figure.rows) || !figure.rows.length) {
     const evidence = editorialVisuals[String(article.pmid || "")];
     const brief = sourceBriefs[String(article.pmid || "")];
@@ -266,16 +321,14 @@ function featureGraphic(article, position) {
       return quote ? '<figure class="feature-graphic feature-light feature-quotation"><div class="graphic-top"><span>From the abstract</span><span>Source excerpt</span></div><blockquote>'+htmlEscape(quote)+'</blockquote><figcaption>Exact source statement. Verify endpoint and methods in the publication. <a href="'+htmlEscape(sourceLink(article))+'" target="_blank" rel="noopener noreferrer">Source ↗</a></figcaption></figure>' : "";
     }
   }
+  if (["interval","difference"].includes(figure.type)) return clinicalPlot(figure,article);
+  if(["number-needed","timepoints"].includes(figure.type))return observedSeries(figure,article);
   const rows = figure.rows;
   const metric = htmlEscape(figure.unit || "");
   const format = value => htmlEscape(String(value));
   let body = "";
   if (figure.type === "bars" && Number(figure.max)>0 && rows.every(r=>Number.isFinite(r.value)&&r.value>=0&&r.value<=figure.max)) {
-    body = '<div class="feature-bars">'+rows.map((r,i)=>'<div class="feature-row"><div class="feature-row-label"><span>'+htmlEscape(r.label)+'</span><strong>'+format(r.value)+metric+'</strong></div><div class="feature-track"><i style="width:'+((r.value/figure.max)*100).toFixed(2)+'%"></i></div></div>').join("")+'</div><div class="feature-axis"><span>0'+metric+'</span><span>'+format(figure.max)+metric+'</span></div>';
-  } else if (figure.type === "interval" && rows.every(r=>[r.low,r.value,r.high].every(x=>Number.isFinite(x)&&x>0)&&r.low<=r.value&&r.value<=r.high)) {
-    const lower=Math.min(1,...rows.map(r=>r.low))*.87, upper=Math.max(1,...rows.map(r=>r.high))*1.13;
-    const scale=v=>((v-lower)/(upper-lower)*100).toFixed(2);
-    body='<div class="feature-intervals">'+rows.map(r=>'<div class="feature-row"><div class="feature-row-label"><span>'+htmlEscape(r.label)+'</span><strong>'+metric+' '+format(r.value)+'</strong></div><div class="feature-interval-track"><i class="null-marker" style="left:'+scale(1)+'%"></i><i class="interval-range" style="left:'+scale(r.low)+'%;width:'+(scale(r.high)-scale(r.low))+'%"></i><i class="interval-point" style="left:'+scale(r.value)+'%"></i></div><small class="interval-label">95% CI '+format(r.low)+' to '+format(r.high)+'</small></div>').join("")+'</div><div class="feature-axis"><span>Linear ratio scale</span><span>Null = 1</span></div>';
+    body = '<div class="feature-bars">'+rows.map((r,i)=>'<div class="feature-row"><div class="feature-row-label"><span>'+htmlEscape(r.label)+(Number.isInteger(r.n)&&r.n>0?' (n = '+r.n+')':'')+'</span><strong>'+format(r.value)+metric+'</strong></div><div class="feature-track"><i style="width:'+((r.value/figure.max)*100).toFixed(2)+'%"></i></div></div>').join("")+'</div><div class="feature-axis"><span>0'+metric+'</span><span>'+format(figure.max)+metric+'</span></div>';
   } else return "";
   return '<figure class="feature-graphic '+(position===0?'feature-dark':'feature-light')+'"><div class="graphic-top"><span>Study results</span><span>'+htmlEscape(figure.basis || "Abstract data")+'</span></div><h4>'+htmlEscape(figure.title)+'</h4>'+body+'<figcaption>'+htmlEscape(figure.note)+' <a href="'+htmlEscape(sourceLink(article))+'" target="_blank" rel="noopener noreferrer">Source ↗</a></figcaption>'+(figure.quote?'<details class="feature-source-quote"><summary>Quoted abstract statement</summary><p>'+htmlEscape(figure.quote)+'</p></details>':"")+'</figure>';
 }
@@ -297,22 +350,24 @@ function makeArticleCard(article, position, secondary = false) {
   const study = studyHref(article);
   const excerpt = plainText(article.abstract).trim();
   const featured = position === 0 && !secondary;
-  const topStory = !secondary && position < 2;
+
   const feature = featureFigures[String(article.pmid || "")];
-  const limit = featured ? 320 : topStory ? 230 : 145;
+  const conclusion=excerpt.match(/\bCONCLUSIONS?(?: AND RELEVANCE)?:\s*([^]+?)(?: (?:TRIAL REGISTRATION|PROSPERO REGISTRATION NUMBER|FUNDING):|$)/)?.[1];
+  const limit=featured ? 320 : 190;
   const cut = excerpt.length > limit ? excerpt.slice(0, limit).replace(/\s+\S*$/, "") + "…" : excerpt;
   const minutes=readingMinutes(article);
-  const figure = !secondary ? featureGraphic(article, position) : "";
+  const figure = featured ? featureGraphic(article, position) : "";
   const extra = !secondary && !figure ? '<details class="outcome-disclosure"><summary>Reported results &amp; figures</summary>' + dailyVisual(article) + '</details>' : "";
   const older = olderEvidence(article,state.date);
-  const byline = [article.journal || "Journal not supplied",articleDateLabel(article),minutes].filter(Boolean).map(htmlEscape).join(" · ");
+  const byline = [article.journal?.replace(/^JAMA pediatrics$/i,"JAMA Pediatrics") || "Journal not supplied",articleDateLabel(article),minutes].filter(Boolean).map(htmlEscape).join(" · ");
   return '<article class="article-card' + (featured ? ' lead-study first-story' : ' compact-study') +
     (position === 1 && !secondary ? ' second-story' : '') + (figure ? ' has-feature-graphic' : '') + (window.PDEReader?.isRead(article.pmid) ? ' has-been-read' : '') + '">' +
     '<div class="story-copy"><div class="article-meta"><span class="story-topic">' + htmlEscape(older ? "Second Look" : article.topic || "Acute care") + '</span><span class="meta-dot"></span><span>' + htmlEscape(normalizedDesign(article)) + '</span></div>' +
-    '<h3>' + (study ? '<a href="' + htmlEscape(study) + '" title="' + displayTitle(article) + '">' + htmlEscape(feature?.headline || plainText(article.title)) + '</a>' : htmlEscape(feature?.headline || plainText(article.title))) + '</h3>' +
+    '<h3>' + (study ? '<a href="' + htmlEscape(study) + '" title="' + displayTitle(article) + '">' + htmlEscape(plainText(article.title)) + '</a>' : htmlEscape(plainText(article.title))) + '</h3>' +
     '<p class="journal">' + byline + '</p>' +
-    ((feature?.deck || cut) ? '<p class="abstract-preview">' + htmlEscape(feature?.deck || cut) + '</p>' : '<p class="abstract-preview">Abstract unavailable. Consult the original publication.</p>') +
-    '<div class="article-actions">' + (study ? '<a class="study-link" href="' + htmlEscape(study) + '">Read study summary</a>' : "") +
+    ((feature?.deck || cut) ? '<p class="abstract-preview">' + htmlEscape(feature?.deck || (conclusion?.length<=360 ? conclusion : cut)) + '</p>' : '<p class="abstract-preview">Abstract unavailable. Consult the original publication.</p>') +
+    (feature?.implication?'<p class="context"><strong>ED perspective</strong> '+htmlEscape(feature.implication)+'</p>':'') +
+    '<div class="article-actions">' + (study ? '<a class="study-link" href="' + htmlEscape(study) + '">Study summary →</a>' : "") +
     (source ? '<a href="' + htmlEscape(source) + '" target="_blank" rel="noopener noreferrer">Original article ↗</a>' : "") + articlePDFLinks(article) + readerControls(article) + '</div></div>' +
     figure + extra + '</article>';
 }
@@ -348,9 +403,12 @@ function renderSecondary() {
 }
 function renderArticles() {
   const list = featureOrder(filteredArticles(), state.date);
-  byId("results-label").textContent = fmtNumber(list.length) + " studies";
-  byId("article-list").innerHTML = list.length ? list.slice(0,state.visible).map((a,i) => makeArticleCard(a,i)).join("") :
-    '<p class="empty-state">No studies match these filters. Try another topic or search the full archive.</p>';
+  byId("results-label").textContent = list.length===allArticles().length?"":fmtNumber(list.length)+" matching";
+  byId("article-list").innerHTML = list.length ? makeArticleCard(list[0],0) +
+    '<div class="following">'+(list.length>1?'<h2 class="continued">Also in this issue</h2>':'')+
+    list.slice(1,state.visible).map((a,i)=>makeArticleCard(a,i+1)).join("")+'</div>'  :
+    '<p class="empty-state">' + (allArticles().length ? 'No studies match these filters. Try another topic or search the full archive.' : 'No treatment studies were selected for this issue. Check search coverage and additional research below.') + '</p>';
+  byId("article-list").parentElement?.classList.toggle("sparse",list.length<=1);
   byId("load-more").hidden = list.length <= state.visible;
   window.PDEReader?.update();
 }
@@ -418,7 +476,7 @@ function renderNextDose(data) {
     const status = String(study.status || "").replace(/_/g, " ").toLowerCase();
     const phase = Array.isArray(study.phase) && study.phase.length ?
       study.phase.join(" / ").replace(/PHASE/g, "Phase ").replace(/_/g, " ") : "Phase not listed";
-    const meds = (study.interventions || []).slice(0, 4).map(i => htmlEscape(i.name)).join(", ");
+    const meds = (study.interventions || []).map(i => htmlEscape(i.name)).join(", ");
     const complete = study.primary_completion_date ?
       htmlEscape(study.primary_completion_date) +
       (study.primary_completion_date_type === "ESTIMATED" ? " (estimated)" : " (registry date)") :
@@ -428,7 +486,7 @@ function renderNextDose(data) {
     return '<article class="trial-card"><div class="trial-card-top"><span class="trial-status">' +
       htmlEscape(status) + '</span><small>' + htmlEscape(id) + '</small></div>' +
       '<h3>' + htmlEscape(study.title) + '</h3>' +
-      '<p class="trial-meta">' + htmlEscape(study.topic || "EM research") + ' · ' + htmlEscape(phase) + '</p>' +
+      '<p class="trial-meta">' + htmlEscape(study.topic || "EM research") + ' · ' + htmlEscape(phase) + htmlEscape([study.allocation,study.masking && study.masking+' masking'].filter(Boolean).map(s=>' · '+s.toLowerCase().replaceAll('_',' ')).join('')) + '</p>' +
       '<dl><div><dt>Investigational medications</dt><dd>' + (meds || "Not listed") + '</dd></div>' +
       '<div><dt>Primary completion</dt><dd>' + complete + '</dd></div>' +
       '<div><dt>Target enrollment</dt><dd>' + htmlEscape(study.enrollment ?? "Not listed") +

@@ -1,0 +1,20 @@
+// Exercise source safeguards without introducing dependencies.
+const fs = require("node:fs");
+const vm = require("node:vm");
+const assert = require("node:assert/strict");
+const context = {document:{getElementById:()=>null}};
+vm.runInNewContext(fs.readFileSync("app.js","utf8"),context);
+const entry=JSON.parse(fs.readFileSync("feature_figures.json","utf8"))["43222190"];
+const source={pmid:"43222190"};
+const plot=context.clinicalPlot(entry.figure,source);
+assert.match(plot,/95% simultaneous CI/);
+assert.match(plot,/0.39/);
+assert.match(plot,/0.71/);
+assert.match(plot,/left:33.333/);
+assert.equal(context.clinicalPlot({...entry.figure,type:"interval"},source),"");
+assert.equal(context.clinicalPlot({...entry.figure,rows:[]},source),"");
+assert.equal(context.clinicalPlot({...entry.figure,rows:[{label:"Invalid",low:1,value:0,high:2}]},source),"");
+assert.match(context.featureGraphic(source,2,entry.safety),/24\/128/);
+assert.equal(context.observedSeries({...entry.figure,type:"timepoints"},source),"");
+assert.equal(context.observedSeries({...entry.figure,type:"number-needed"},source),"");
+console.log("Folio interval, safety, and missing-data checks passed.");

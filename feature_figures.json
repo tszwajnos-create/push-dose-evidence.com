@@ -25,7 +25,7 @@
     "deck": "An umbrella review finds overlapping syntheses and limited independent evidence for inhaled versus intravenous sedation.",
     "figure": {
       "type": "interval",
-      "title": "Mortality \u00b7 randomized evidence",
+      "title": "Mortality · randomized evidence",
       "unit": "RR",
       "rows": [
         {
@@ -78,7 +78,7 @@
     "deck": "A retrospective cohort examined associations between ADHD, stimulant treatment and recurrence; associations do not establish causality.",
     "figure": {
       "type": "interval",
-      "title": "Recurrence \u00b7 stimulant treatment",
+      "title": "Recurrence · stimulant treatment",
       "unit": "HR",
       "rows": [
         {
@@ -138,6 +138,55 @@
         }
       ],
       "note": "81 patients; exploratory composite outcome and individual outcomes may overlap."
+    }
+  },
+  "43222190": {
+    "deck": "In 386 children included in the primary analysis, neither regimen significantly increased time alive and free of inotropes or vasopressors through day 7 compared with standard care.",
+    "implication": "The trial enrolled children already receiving vasoactive support in a PICU. It did not test either regimen during initial ED resuscitation.",
+    "figure": {
+      "type": "difference",
+      "basis": "Primary outcome",
+      "title": "Days alive without inotropes or vasopressors",
+      "unit": "days",
+      "measure": "Adjusted median difference, days",
+      "interval": "95% simultaneous CI",
+      "rows": [
+        {
+          "label": "Vitamin C + hydrocortisone",
+          "low": -0.49,
+          "value": 0.39,
+          "high": 1.27
+        },
+        {
+          "label": "Hydrocortisone alone",
+          "low": -0.19,
+          "value": 0.71,
+          "high": 1.61
+        }
+      ],
+      "note": "Both groups were compared with standard care (n = 136). The vertical line at zero indicates no difference. Both intervals cross zero."
+    },
+    "safety": {
+      "type": "bars",
+      "basis": "Safety outcome",
+      "title": "Hypernatremia",
+      "unit": "%",
+      "max": 20,
+      "rows": [
+        {
+          "label": "Vitamin C + hydrocortisone (24/128)",
+          "value": 18.8
+        },
+        {
+          "label": "Hydrocortisone alone (11/122)",
+          "value": 9.0
+        },
+        {
+          "label": "Standard care (9/136)",
+          "value": 6.6
+        }
+      ],
+      "note": "Reported event rates. The abstract did not give confidence intervals for this comparison."
     }
   }
 }

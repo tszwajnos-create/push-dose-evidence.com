@@ -401,6 +401,14 @@ def build():
         for a in report.get("articles", []) + report.get("secondary_articles", []):
             if str(a.get("pmid") or "").isdigit():
                 studies[str(a["pmid"])] = catalog_record(a)
+    # Some reconstructed secondary studies were omitted from the original
+    # selective catalog. Index their existing records without replacing any
+    # daily publication or changing study selection.
+    for day in bydate.values():
+        for article in day.get("articles", []) + day.get("secondary_articles", []):
+            pmid = str(article.get("pmid") or "")
+            if pmid.isdigit() and pmid not in studies:
+                studies[pmid] = catalog_record(article)
     catalog = sorted(studies.values(), key=lambda a:(a["date"],a["title"]), reverse=True)
     (ROOT/"catalog.json").write_text(
         json.dumps({"updated_on":all_dates[-1], "studies":catalog,

@@ -5,21 +5,43 @@
         result=document.getElementById("pdf-results"), form=document.getElementById("pdf-filters");
   if(!root||!date||!query||!availability||!result||!form)return;
   const days=[...root.querySelectorAll(".pdf-day")];
+  for(const card of root.querySelectorAll('.pdf-entry[data-pdf-state="record"]')){
+    const label=card.querySelector('.pdf-state');
+    if(label && label.textContent.includes("Publisher"))label.textContent="Publisher / PubMed · Access unverified";
+  }
+  const fields=['journal','topic','study_type'];
+  const filters=new Map();
+  const records=new Map();
+  fetch('../catalog.json').then(r=>r.json()).then(({studies})=>{
+    studies.forEach(a=>records.set(String(a.pmid),a));
+    fields.forEach((key,i)=>{
+      const label=document.createElement('label'),select=document.createElement('select');
+      label.textContent=['Journal','Clinical topic','Study design'][i];
+      select.add(new Option('All',''));
+      for(const value of [...new Set(studies.map(a=>a[key]).filter(Boolean))].sort())select.add(new Option(value,value));
+      select.onchange=apply;
+      filters.set(key,select);
+      label.append(select); form.append(label);
+    });
+    apply();
+  }).catch(()=>{result.textContent+=' Additional catalog filters unavailable.'});
   function apply() {
     const q=query.value.trim().toLowerCase(), status=availability.value, selected=date.value;
+    const chosen=[...filters].filter(([,s])=>s.value);
     let count=0, issues=0;
     for(const day of days) {
       let matches=0;
       for(const card of day.querySelectorAll(".pdf-entry")) {
-        const yes=(!q||card.dataset.pdfSearch.includes(q))&&(!status||card.dataset.pdfState===status);
+        const id=card.querySelector('a[href*="study/?pmid="]')?.href.split('pmid=')[1];
+        const yes=chosen.every(([key,select])=>records.get(id)?.[key]===select.value)&&(!q||card.dataset.pdfSearch.includes(q))&&(!status||card.dataset.pdfState===status);
         card.hidden=!yes;
         if(yes)matches++;
       }
-      const show=(!selected||day.dataset.date===selected)&&(!(q||status)||matches>0);
+      const show=(!selected||day.dataset.date===selected)&&(!(q||status||chosen.length)||matches>0);
       day.hidden=!show;
       if(show) {
         count+=matches;issues++;
-        if(selected||q||status)day.open=true;
+        if(selected||q||status||chosen.length)day.open=true;
       }
     }
     result.textContent=count+" article records in "+issues+" issue"+(issues===1?"":"s")+(count===0?". Try another date or availability filter.":".");
