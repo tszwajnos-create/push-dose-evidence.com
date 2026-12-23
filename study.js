@@ -50,11 +50,91 @@
     });
     byId("print-study").addEventListener("click",()=>window.print());
   }
+  function readingDesk(article, feature) {
+    const body=content.querySelector('.research-body');
+    const overview=byId('overview'),outcomes=byId('outcomes'),appraisal=byId('appraisal');
+    const abstract=overview.querySelector('.abstract-panel');
+    const take=overview.querySelector('.take');
+    const provenance=abstract.querySelector('.source-note');
+    const related=body.querySelector('.related');
+    const desk=document.createElement('section');
+    desk.className='desk';
+    desk.id='brief';
+    desk.innerHTML='<div class="tag">Briefing</div>';
+    if(take)desk.append(take);
+    else{
+      const extract=sourceBriefs[id]?.result_quotes?.[0];
+      const p=document.createElement('p');
+      p.textContent=extract?'From the abstract: '+extract:'A concise conclusion is unavailable. Check the indexed text and original publication.';
+      desk.append(p);
+    }
+    desk.append(provenance);
+    const context=appraisal.querySelector('.context');
+    if(context)desk.append(context);
+    body.prepend(desk);
+    overview.querySelector('h2').textContent='Source abstract';
+    body.insertBefore(outcomes,overview);
+    const nav=content.querySelector('.article-contents');
+    nav.innerHTML='<h2>Read</h2><a href="#brief">Briefing</a><a href="#outcomes">Results</a><a href="#overview">Abstract</a><a href="#appraisal">Appraisal</a><a href="#club">Journal club</a>';
+    const notes=document.createElement('section');
+    notes.className='reader-section';notes.id='club';
+    notes.innerHTML=`<h2>Journal club</h2><p class="source-note">Prompts for discussion. Notes stay in this browser. Do not enter patient identifiers.</p>
+     <form id="worksheet">${['Which patients in your ED resemble the study population?', 'Was the comparison appropriate for your usual practice?', 'What effect size, uncertainty and safety findings matter here?', 'What limits applicability, and would you change practice?'].map((q,i)=>`<label>${q}<textarea rows="3" maxlength="4000" name="answer${i}"></textarea></label>`).join('')}
+      <button type="submit">Export notes</button> <span role="status"></span></form>`;
+    appraisal.after(notes);
+    if(related){related.id='related';nav.insertAdjacentHTML('beforeend','<a href="#related">Same topic</a>');related.querySelector('h2').textContent='More in '+(article.topic||'this topic');}
+    const sheet=notes.querySelector('form'),fields=[...sheet.querySelectorAll('textarea')];
+    const key='pde-notes-v1:'+id,signal=sheet.querySelector('span');
+    try{
+      const prior=JSON.parse(localStorage.getItem(key)||'[]');
+      fields.forEach((f,i)=>f.value=prior[i]||'');
+    }catch{signal.textContent='Local notes unavailable.'}
+    sheet.oninput=()=>{
+      try{
+        const data=fields.map(f=>f.value);
+        if(data.some(Boolean))localStorage.setItem(key,JSON.stringify(data));else localStorage.removeItem(key);
+        signal.textContent=data.some(Boolean)?'Saved on this device.':'Notes cleared.';
+      }catch{signal.textContent='Unable to save locally. Export before leaving.'}
+    };
+    sheet.onsubmit=e=>{
+      e.preventDefault();
+      const data=[citationText(article),sourceLink(article),'Personal discussion notes',...fields.map(f=>f.parentNode.firstChild.textContent+'\n'+f.value)].join('\n\n');
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([data],{type:'text/plain'}));
+      a.download='journal-club-'+id+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    };
+    // Table cells share the structured source rows used by the plotted figures.
+    for(const [i,fig] of [...outcomes.querySelectorAll('figure.feature-graphic')].entries()){
+      const data=i===0?feature?.figure:feature?.safety;
+      if(!data?.rows||fig.querySelector('h4')?.textContent!==data.title)continue;
+      const hasCI=data.rows.every(r=>Number.isFinite(r.low)&&Number.isFinite(r.high));
+      const table=document.createElement('table');
+      table.className='values';table.hidden=true;
+      table.innerHTML=`<caption>${htmlEscape(data.measure||data.title)}</caption><thead><tr><th>Group</th><th>${htmlEscape(data.unit||'Value')}</th>${hasCI?'<th>'+htmlEscape(data.interval||'95% CI')+'</th>':''}</tr></thead>
+       <tbody>${data.rows.map(r=>`<tr><th scope="row">${htmlEscape(r.label)}</th><td>${htmlEscape(r.value)}</td>${hasCI?'<td>'+htmlEscape(r.low)+' to '+htmlEscape(r.high)+'</td>':''}</tr>`).join('')}</tbody>`;
+      const switcher=document.createElement('button');
+      switcher.className='table-switch';switcher.textContent='View table';
+      const marks=[...fig.querySelectorAll('.plot,.ticks,.plot-label,.feature-bars,.feature-axis')];
+      if(!marks.length)continue;
+      switcher.onclick=()=>{
+        table.hidden=!table.hidden;
+        marks.forEach(el=>el.hidden=!table.hidden);
+        switcher.textContent=table.hidden?'View table':'View plot';
+      };
+      fig.querySelector('figcaption').before(table);
+      fig.querySelector('.graphic-top').append(switcher);
+    }
+    if(location.hash){
+      const target=document.getElementById(location.hash.slice(1));
+      if(target)requestAnimationFrame(()=>target.scrollIntoView());
+    }
+  }
+
   function renderStudy(article, catalogOnly, issue, records) {
     document.title = plainText(article.title) + " | Push Dose Evidence";
     const source = sourceLink(article);
     document.querySelector(".reader-toolbar a").textContent="Study library";
-    const summary = article.journal_club?.review_status ? journalClub(article) : '<p>Independent clinical appraisal is not available. The source abstract and reported outcomes are provided above; confirm population, intervention, comparator, limitations, safety and applicability in the original article.</p>';
+    const summary = article.journal_club?.review_status ? journalClub(article) : '<p>Independent clinical appraisal is not available. Confirm population, intervention, comparator, limitations and safety in the original publication.</p>';
     let score = "";
     if (typeof article.score === "number") score = '<details class="method-details"><summary>Screening relevance score: '+htmlEscape(article.score)+' / 100</summary><p>Automated prioritization, not a quality grade or verified clinical recommendation.</p></details>';
     const links=(source?'<a href="'+htmlEscape(source)+'" target="_blank" rel="noopener noreferrer">Original PubMed record ↗</a>':"")+
@@ -82,6 +162,7 @@
       '<aside class="publication-sidebar"><section><h2>Publication details</h2>'+score+'<dl>'+(indexed?'<dt>Indexed</dt><dd>'+htmlEscape(indexed)+'</dd>':'')+'<dt>Journal</dt><dd>'+htmlEscape(article.journal || "Not supplied")+'</dd><dt>Journal date</dt><dd>'+htmlEscape(formatDate(article.date))+'</dd><dt>Study design</dt><dd>'+htmlEscape(normalizedDesign(article))+'</dd>'+(article.pmid?'<dt>PMID</dt><dd>'+htmlEscape(article.pmid)+'</dd>':"")+(article.doi?'<dt>DOI</dt><dd><a href="https://doi.org/'+htmlEscape(encodeURIComponent(article.doi).replace('%2F','/'))+'" target="_blank" rel="noopener noreferrer">'+htmlEscape(article.doi)+'</a></dd>':'')+'</dl></section><section><h2>Read the source</h2><div class="source-links">'+links+'</div></section><section><h2>Evidence note</h2><p>Study summaries support literature discovery. Verify outcomes, methods and safety in the source before clinical application.</p></section></aside></div>';
     if(related.length)content.querySelector('.research-body').insertAdjacentHTML('beforeend',
       '<section class="reader-section related"><h2>Related research</h2>'+related.map(a=>'<a href="?pmid='+a.pmid+'">'+displayTitle(a)+'</a>').join('')+'</section>');
+    readingDesk(article,feature);
     status.hidden=true; content.hidden=false; activateCitationTools(article); window.PDEReader?.update();
   }
   if (!/^\d+$/.test(id || "")) { status.textContent="Select a study from the study library."; return; }

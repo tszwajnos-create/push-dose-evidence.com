@@ -55,6 +55,13 @@
   form.addEventListener("submit",e=>e.preventDefault());
   query.addEventListener("input",apply);availability.addEventListener("change",apply);
   date.addEventListener("change",()=>{const url=new URL(location.href);url.hash=date.value?"date-"+date.value:"";history.replaceState({}, "",url);apply();});
+  const reset=document.createElement('button');
+  reset.type='button';reset.textContent='Clear filters and show all dates';
+  reset.onclick=()=>{
+    for(const el of form.querySelectorAll('select,input'))el.value='';
+    date.dispatchEvent(new Event('change'));
+  };
+  result.after(reset);
   window.addEventListener("hashchange",syncHash);
   syncHash();
 })();

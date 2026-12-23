@@ -401,6 +401,97 @@ function renderSecondary() {
   byId("secondary-counter").textContent = "(" + items.length + ")";
   byId("secondary-list").innerHTML = items.length ? items.map((a,i) => makeArticleCard(a,i,true)).join("") : '<p class="empty-state">No additional studies selected.</p>';
 }
+// Edition engraving. Draw a closed braid of projected elliptical sections,
+// ordered by depth. Geometry is ornamental and independent of clinical data.
+function engraving(seed) {
+  const paths=[];
+  const tau=2*Math.PI;
+  const n=320;
+  const phase=(Number(seed.slice(-2))%8)*.13;
+  const curve=t=>[Math.sin(t)+1.9*Math.sin(2*t+phase),Math.cos(t)-1.9*Math.cos(2*t+phase),-Math.sin(3*t+phase)];
+  for(let i=0;i<n;i++){
+    const t=i*tau/n,[x,y,z]=curve(t),[a,b,c]=curve(t+.001);
+    const angle=Math.atan2(b-y,a-x)*180/Math.PI;
+    const depth=Math.abs(c-z)/Math.hypot(a-x,b-y,c-z);
+    const radius=57+12*Math.sin(3*t+.4);
+    paths.push({z,svg:`<ellipse transform="translate(${(310+x*82).toFixed(1)} ${(283+y*78).toFixed(1)}) rotate(${angle.toFixed(1)})" rx="${Math.max(1,radius*depth).toFixed(1)}" ry="${radius.toFixed(1)}" stroke="hsl(${18+Math.round(z*5)} 100% ${Math.round(64+z*13)}%)"/>`});
+  }
+  return `<svg aria-hidden="true" class="engraving" viewBox="0 0 620 560"><g transform="rotate(-23 310 280)" fill="#0d2936" stroke-width="1.45">${paths.sort((a,b)=>a.z-b.z).map(p=>p.svg).join('')}</g></svg>`;
+}
+function arrangeEdition(){
+  const one=s=>document.querySelector(s);
+  const lead=one('#article-list .lead-study');
+  const report=selectedReport();
+  if(!report)return;
+  const stamp=report.date;
+  one('#hero-date').textContent=new Date(stamp+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
+  const first=lead?.querySelector('h3 a');
+  const copy=lead?.querySelector('.story-copy');
+  if(!copy||!first)return;
+  const id=new URL(first.href).searchParams.get('pmid');
+  const title=first.textContent;
+  const question={
+    '43222190':'Can vitamin C and hydrocortisone reverse pediatric septic shock faster?',
+    '42901749':'Does dispensing medication in the ED reduce return visits?',
+    '43219946':'Early antibiotics and cardiac dysfunction in sepsis',
+    '43223534':'How do medications affect trauma drug screens?',
+    '43219942':'Comparing postoperative analgesia after cesarean delivery',
+    '43225125':'Two approaches to treating acute hyperkalemia'
+  }[id]||featureFigures[id]?.headline;
+  if(question)first.textContent=question;
+  if(first.textContent.length>110)first.classList.add('long-title');
+  const fig=lead.querySelector('figure');
+  const extra=lead.querySelector('.outcome-disclosure');
+  const plate=document.createElement('div');
+  plate.className='plate';
+  plate.innerHTML=engraving(stamp);
+  lead.prepend(plate);
+  const notes=document.createElement('section');
+  notes.className='findings';
+  notes.innerHTML='<div class="tag">Study record</div>';
+  const citation=document.createElement('a');
+  citation.href=first.href;
+  citation.textContent=title;
+  notes.append(citation,copy.querySelector('.journal'));
+  const context=copy.querySelector('.context');
+  if(context)notes.append(context);
+  if(fig){
+    notes.append(fig);
+    const toggle=document.createElement('div');
+    toggle.className='plate-switch';
+    toggle.innerHTML='<button type="button" aria-pressed="true">Cover</button><button type="button" aria-pressed="false">Study figure</button>';
+    const figureCopy=fig.cloneNode(true);
+    figureCopy.hidden=true;
+    plate.append(figureCopy,toggle);
+    const switchTo=active=>{
+      plate.querySelector('svg').style.display=active?'none':'block';
+      figureCopy.hidden=!active;
+      Array.from(toggle.children).forEach((button,i)=>button.setAttribute('aria-pressed',String(i===Number(active))));
+    };
+    toggle.onclick=e=>{if(e.target.tagName==='BUTTON')switchTo(e.target===toggle.lastElementChild)};
+    const small=matchMedia('(max-width:940px)');
+    small.onchange=()=>{if(small.matches)switchTo(false)};
+  }
+  if(extra)notes.append(extra);
+  const panel=document.createElement('div');
+  panel.className='edition-body';
+  const rest=one('#article-list .following');
+  lead.after(panel);
+  panel.append(notes,rest);
+  if(!rest.children.length)panel.classList.add('solo');
+  const actions=copy.querySelector('.article-actions');
+  const read=actions.querySelector('.study-link');
+  if(read)read.textContent='Read study →';
+  const jump=document.createElement('a');
+  jump.href='#evidence';
+  notes.id='evidence';
+  jump.textContent=fig?'View results ↓':'Study record ↓';
+  if(read)read.after(jump);
+  for(const link of actions.querySelectorAll('a[target]'))notes.append(link);
+  const h=rest.querySelector('.continued');
+  if(h)h.textContent='In this edition';
+}
+
 function renderArticles() {
   const list = featureOrder(filteredArticles(), state.date);
   byId("results-label").textContent = list.length===allArticles().length?"":fmtNumber(list.length)+" matching";
@@ -408,6 +499,7 @@ function renderArticles() {
     '<div class="following">'+(list.length>1?'<h2 class="continued">Also in this issue</h2>':'')+
     list.slice(1,state.visible).map((a,i)=>makeArticleCard(a,i+1)).join("")+'</div>'  :
     '<p class="empty-state">' + (allArticles().length ? 'No studies match these filters. Try another topic or search the full archive.' : 'No treatment studies were selected for this issue. Check search coverage and additional research below.') + '</p>';
+  if(document.querySelector)arrangeEdition();
   byId("load-more").hidden = list.length <= state.visible;
   window.PDEReader?.update();
 }
@@ -493,6 +585,27 @@ function renderNextDose(data) {
       (url ? '<a href="' + url + '" target="_blank" rel="noopener noreferrer">View registered trial ↗</a>' : "") +
       '</article>';
   }).join("") : '<div class="empty-state">No selected active medication trials in the current registry snapshot.</div>';
+  if(!studies.length)return;
+  const grid=byId('trial-grid'), rows=[...grid.children];
+  const filters=document.createElement('div');
+  filters.className='registry-tools';
+  filters.innerHTML='<label>Find a trial<input type="search" placeholder="Drug, title or NCT number"></label><label>Recruitment<select><option value="">All statuses</option></select></label><label>Order<select><option>Registry selection</option><option>Primary completion date</option></select></label><output aria-live="polite"></output>';
+  grid.before(filters);
+  const [status,order]=filters.querySelectorAll('select'),term=filters.querySelector('input');
+  for(const v of new Set(studies.map(s=>s.status).filter(Boolean)))status.add(new Option(v.toLowerCase().replaceAll('_',' '),v));
+  function filterTrials(){
+    const indexes=studies.map((_,i)=>i);
+    if(order.selectedIndex)indexes.sort((a,b)=>(studies[a].primary_completion_date||'9999').localeCompare(studies[b].primary_completion_date||'9999'));
+    let count=0;
+    for(const i of indexes){
+      rows[i].hidden=!!((status.value&&studies[i].status!==status.value)||!rows[i].textContent.toLowerCase().includes(term.value.trim().toLowerCase()));
+      if(!rows[i].hidden)count++;
+      grid.append(rows[i]);
+    }
+    filters.querySelector('output').textContent=count+' of '+rows.length+' trials';
+  }
+  filters.oninput=filterTrials;
+  filterTrials();
 }
 if (byId("trial-grid")) fetchJSON("../trials.json").then(renderNextDose).catch(()=>{
   byId("trial-summary").textContent="Registry snapshot unavailable";

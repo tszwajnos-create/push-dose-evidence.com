@@ -70,15 +70,6 @@
     update();
   };
   window.addEventListener("storage", e => { if (e.key === key) { try { prefs = JSON.parse(e.newValue || "{}") || {}; } catch { prefs = {}; } update(); document.dispatchEvent(new CustomEvent("pde-reading-change", {detail:{action:"sync"}})); } });
-  document.addEventListener("keydown", event => {
-    if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target?.tagName || "") || event.target?.isContentEditable) return;
-    const search = document.getElementById("study-search") || document.getElementById("library-query") || document.getElementById("search");
-    if (search && !search.disabled) { event.preventDefault(); search.focus(); }
-    else {
-      const library=document.querySelector('.main-nav a[href*="browse/"]');
-      if (library) {event.preventDefault();window.location.href=library.href;}
-    }
-  });
   window.PDEReader = {controls, isSaved, isRead, savedStudies, savedCount, update};
   initArchive();
 })();
@@ -95,24 +86,34 @@
   icon.rel = 'icon';
   icon.href = url('folio.svg');
   if(!one('link[rel="icon"]'))document.head.append(icon);
-  const links = [
-    ['', 'Latest issue'], ['archive/', 'Archive'], ['browse/', 'Study library'],
-    ['browse/?view=topics','Clinical topics'], ['browse/?view=designs','Study designs'],
-    ['trials/','Trial watch'], ['pdfs/','PDF library'], ['editorial/','Methods']
+  const params=new URLSearchParams(location.search);
+  const view=params.get('view');
+  const links=[
+    ['', 'Edition'],['browse/?view=atlas','Explore'],['browse/','Studies'],
+    ['archive/','Archive'],['trials/','Trials'],['pdfs/','Full text'],['editorial/','Methods']
   ];
-  const view = new URLSearchParams(location.search).get('view');
-  const active = page==='issues' ? 1 : page==='study' ? 2 :
-    page==='browse' && view==='topics' ? 3 : page==='browse' && view==='designs' ? 4 :
+  const active=page==='issues'?0:page==='study'?2:page==='browse'?(view==='atlas'?1:2):
     links.findIndex(([path])=>path.split('/')[0]===page);
-  const tools = one('.header-tools');
-  header.innerHTML = `<div class="shell masthead">
-    <a class="brand" href="${root}"><img src="${icon.href}" width="46" height="52" alt="">Push Dose <em>Evidence</em></a>
-    <span class="discipline">Emergency medicine<br> &amp; clinical pharmacotherapy</span>
-    <button class="menu" aria-expanded="false" aria-controls="sections">Menu</button></div>
-    <nav class="shell main-nav" id="sections" aria-label="Publication">${links.map(([path,name],i)=>
-      `<a href="${url(path)}" ${active===i?'aria-current="page"':''}>${name}</a>`).join('')}
-      <a class="lookup" href="${url('browse/?search=1')}"><svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="8" r="6"/><path d="M12.5 12.5L18 18"/></svg>Search</a></nav>`;
+  const tools=one('.header-tools');
+  header.innerHTML=`<div class="shell masthead">
+    <a class="brand" href="${root}"><img src="${icon.href}" alt="" width="39" height="39">Push Dose <span>Evidence</span></a>
+    <nav class="main-nav" id="sections" aria-label="Publication">${links.map(([path,name],i)=>
+    `<a href="${url(path)}" ${active===i?'aria-current="page"':''}>${name}</a>`).join('')}</nav>
+    <button type="button" class="lookup" aria-label="Search studies" aria-haspopup="dialog"><svg width="21" height="21" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6"/><path d="M12.5 12.5L18 18"/></svg></button>
+    <button class="menu" aria-expanded="false" aria-controls="sections">Menu</button></div>`;
   if(tools) one('.masthead').append(tools);
+  const search=document.createElement('dialog');
+  search.setAttribute('aria-label','Search studies');
+  search.innerHTML=`<form action="${url('browse/')}" class="quick"><label>Search the research library<input autofocus type="search" name="q" placeholder="Medication, title, PMID or DOI"></label><button>Search</button></form>
+    <div class="shortcuts"><a href="${url('browse/?view=topics')}">Clinical topics</a><a href="${url('browse/?view=designs')}">Study designs</a><a href="${url('browse/?view=atlas')}">Research collections</a><button>Close</button></div>`;
+  document.body.append(search);
+  one('.lookup').onclick=()=>search.showModal();
+  search.querySelector('.shortcuts button').onclick=()=>search.close();
+  document.addEventListener('keydown',e=>{
+    if(e.key==='/'&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){
+      e.preventDefault();search.showModal();
+    }
+  });
   const menu=one('.menu');
   function toggle(open) {
     header.classList.toggle('expanded',open);
@@ -125,20 +126,7 @@
     one('main').id ||= 'main';
     header.insertAdjacentHTML('beforebegin','<a class="skip-link" href="#'+one('main').id+'">Skip to content</a>');
   }
-  if(one('.issue-sidebar')){
-    const watch=document.createElement('section');
-    watch.className='sidebar-section focus';
-    watch.innerHTML='<h2>Research watch</h2><h3>Push-dose vasopressors</h3>';
-    for(const drug of ['epinephrine','norepinephrine','phenylephrine']){
-      watch.insertAdjacentHTML('beforeend',`<a href="${url('browse/?q=push+dose+'+drug)}">${drug[0].toUpperCase()+drug.slice(1)} ↗</a>`);
-    }
-    watch.insertAdjacentHTML('beforeend','<h3>Magnesium</h3>');
-    for(const [q,label] of [['migraine','Acute migraine'],['atrial+fibrillation','AF with rapid ventricular response'],['metoprolol','With metoprolol'],['diltiazem','With diltiazem']]){
-      watch.insertAdjacentHTML('beforeend',`<a href="${url('browse/?q=magnesium+'+q)}">${label} ↗</a>`);
-    }
-    watch.insertAdjacentHTML('beforeend',`<a href="${url('trials/')}">Ongoing clinical trials →</a>`);
-    one('.issue-sidebar').prepend(watch);
-  }
+  if(one('.edition-title h1'))one('.edition-title h1').textContent=page==='issues'?'Archived edition':'Daily edition';
   if(one('#trials-heading')) one('#trials-heading').textContent='Trial watch';
 })();
 (() => {
@@ -148,6 +136,20 @@
   const rail=document.querySelector('.issue-sidebar');
   if(important && rail)rail.insertBefore(important,rail.children[1]||null);
   if(feed){
+    const lead=feed.querySelector('.lead-study:not(.has-feature-graphic)');
+    const stories=[...feed.querySelectorAll('.compact-study')];
+    if(lead&&stories.length){
+      const contents=document.createElement('ol');
+      contents.className='archive-lead';
+      stories.slice(0,3).forEach((item,i)=>{
+        const link=item.querySelector('h3 a');
+        if(!link)return;
+        const row=document.createElement('li');
+        row.innerHTML='<span>0'+(i+2)+' / ALSO IN THIS ISSUE</span>';
+        row.append(link.cloneNode(true));contents.append(row);
+      });
+      lead.append(contents);
+    }
     const following=document.createElement('div');
     following.className='following';
     if(feed.querySelector('.compact-study'))following.innerHTML='<h2 class="continued">Also in this issue</h2>';
