@@ -1,6 +1,6 @@
 from playwright.sync_api import sync_playwright
 import sys,os
-routes=dict(home='',study='study/?pmid=43222190',archive='archive/',issue='issues/2026-12-15/',library='browse/',search='browse/?q=sepsis',topic='browse/?view=topics&topic=Pediatrics',design='browse/?view=designs&type=Meta-analysis',pdf='pdfs/',trials='trials/',methods='editorial/',empty='issues/2026-12-16/')
+routes=dict(single="issues/2026-12-11/",home='',study='study/?pmid=43222190',archive='archive/',issue='issues/2026-12-15/',library='browse/',search='browse/?q=sepsis',topic='browse/?view=topics&topic=Pediatrics',design='browse/?view=designs&type=Meta-analysis',pdf='pdfs/',trials='trials/',methods='editorial/',empty='issues/2026-12-16/')
 out=sys.argv[1]
 os.makedirs(out,exist_ok=True)
 with sync_playwright() as p:

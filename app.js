@@ -408,7 +408,6 @@ function renderArticles() {
     '<div class="following">'+(list.length>1?'<h2 class="continued">Also in this issue</h2>':'')+
     list.slice(1,state.visible).map((a,i)=>makeArticleCard(a,i+1)).join("")+'</div>'  :
     '<p class="empty-state">' + (allArticles().length ? 'No studies match these filters. Try another topic or search the full archive.' : 'No treatment studies were selected for this issue. Check search coverage and additional research below.') + '</p>';
-  byId("article-list").parentElement?.classList.toggle("sparse",list.length<=1);
   byId("load-more").hidden = list.length <= state.visible;
   window.PDEReader?.update();
 }
