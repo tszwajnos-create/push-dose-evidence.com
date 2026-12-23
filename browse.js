@@ -122,7 +122,7 @@ const collections=[
   ['critical','Critical care',/intensive care|critical care|critically ill|\bICU\b/i],
   ['ketamine','Ketamine',/ketamine/i],['txa','Tranexamic acid',/tranexamic|\bTXA\b/i]
 ];
-let scope=null,trialData,knownDates=new Map(),withText=new Map();
+let scope=null,knownDates=new Map(),withText=new Map();
 function hit(group,a){
   const text=[a.title,a.abstract,a.topic,...(a.conditions||[]),...(a.interventions||[]).map(v=>v.name)].join(" ");
   return group.slice(2).every(pattern=>pattern.test(text));
@@ -141,9 +141,15 @@ function atlas(){
   stage.innerHTML=`<div class="tag">Collection / ${String(collections.indexOf(scope)+1).padStart(2,'0')}</div><h2>${esc(scope[1])}</h2>
   <div id="plot-months"></div><div id="trial-matches"></div><a href="?">Search all studies →</a>`;
   const panel=document.createElement('div');panel.className='atlas-wrap';
-  panel.append(nav,stage);form.before(panel);
+  const picker=document.createElement('label'),choice=document.createElement('select');
+  picker.className='choose-collection';
+  picker.textContent='Research collection';
+  for(const a of nav.children)choice.add(new Option(a.textContent,a.href,false,a.hasAttribute('aria-current')));
+  choice.onchange=()=>location.assign(choice.value);
+  picker.append(choice);
+  panel.append(nav,picker,stage);form.before(panel);
   fetch('../trials.json').then(r=>r.json()).then(d=>{
-    trialData=d;
+
     const fits=d.studies.filter(a=>hit(scope,a)&&/^NCT\d{8}$/.test(a.nct_id));
     $('trial-matches').innerHTML=`<h3>Trial registry · ${esc(d.as_of)}</h3>`+
       (fits.length?fits.map(a=>`<a href="https://clinicaltrials.gov/study/${a.nct_id}">${esc(a.title)} ↗</a><small>${esc(a.status.replaceAll('_',' '))} · ${a.nct_id}</small>`).join(''):'<p>No keyword matches in this registry snapshot.</p>');
@@ -158,7 +164,7 @@ function timeline(rows){
   const max=Math.max(1,...counts.values());
   const dates=[...counts.keys()].sort();
   $('plot-months').innerHTML=dates.length?`<p>Matching studies by journal month · ${rows.length} total</p>
-   <div class="spark">${dates.map(m=>`<button type="button" data-month="${m}" aria-label="Filter to ${m}, ${counts.get(m)} studies"><b>${counts.get(m)}</b><i style="height:${counts.get(m)/max*75}px"></i><small>${m.slice(2).replace('-','/')}</small></button>`).join('')}</div>
+   <div class="spark">${dates.map(m=>`<button type="button" data-month="${m}" aria-label="Filter to ${m}, ${counts.get(m)} studies"><b>${counts.get(m)}</b><i style="height:${counts.get(m)/max*75}px"></i><small>${new Date(m+'-01T00:00:00').toLocaleString('en-US',{month:'short'})+' '+m.slice(2,4)}</small></button>`).join('')}</div>
    <small>Only months with matches are shown. Journal dates may follow online publication. Select a bar to narrow the list.</small>`:
    '<p>No matches in this selection. Try a broader collection or clear study filters.</p>';
   $('plot-months').onclick=e=>{

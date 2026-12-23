@@ -408,3 +408,9 @@ textarea{font:16px/1.55 var(--sans);color:var(--ink);background:var(--paper);bor
 .registry-tools output{padding:.7rem 0}
 .trial-card[hidden]{display:none!important}
 #pdf-results+button{background:none;color:inherit;text-decoration:underline;padding:.6rem 0;border:0;cursor:pointer}
+.library-search input{min-width:0;flex:1}
+.library-search button{white-space:nowrap;flex:none}
+@media(max-width:600px){
+.feature-graphic .graphic-top{flex-wrap:wrap;gap:4px 12px}
+.table-switch{min-height:32px}
+}

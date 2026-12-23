@@ -88,3 +88,13 @@ th{background:var(--wash)}
 #plot-months{padding:16px}
 .pdf-entry-actions{border:none;padding-left:0}
 }
+.choose-collection{display:none}
+@media(max-width:760px){
+.atlas-nav{display:none}
+.choose-collection{display:block;font-size:14px;margin-bottom:1rem}
+.choose-collection select{display:block;width:100%;padding:.65rem;font-size:16px;margin-top:5px}
+.index-links{white-space:normal;flex-wrap:wrap;gap:0 8px}
+.spark{gap:5px}
+.spark button{min-width:36px;min-height:44px}
+.spark small{font-size:12px;white-space:normal;line-height:1.2}
+}

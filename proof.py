@@ -98,6 +98,30 @@ with sync_playwright() as p:
   t.fill('dialog input','sepsis')
   t.press('dialog input','Enter')
   t.wait_for_selector('.browse-item')
+ def extra():
+  goto('study')
+  t.locator('.table-switch').first.click()
+  verify('1.27' in t.locator('table.values').first.inner_text())
+  t.locator('#outcomes').evaluate('e=>e.scrollIntoView()')
+  t.screenshot(path=out+'/table.jpg')
+  t.locator('#club').evaluate('e=>e.scrollIntoView()')
+  t.screenshot(path=out+'/worksheet.jpg')
+  goto('home')
+  t.keyboard.press('/')
+  t.wait_for_selector('dialog[open]')
+  t.keyboard.press('Escape')
+  verify(not t.is_visible('dialog'))
+  goto('atlas')
+  t.locator('[data-month]').first.click()
+  verify(t.input_value('#study-from')!='')
+  t.set_viewport_size(dict(width=390,height=844))
+  t.select_option('.choose-collection select',index=1)
+  t.wait_for_url('**/*collection=push')
+  t.wait_for_selector('.browse-item')
+  t.set_viewport_size(dict(width=1440,height=960))
+  goto('pdf')
+  t.click('#pdf-results+button')
+  verify(t.input_value('#pdf-date')=='')
  def trial():
   goto('trials')
   t.fill('.registry-tools input','zzzzz')
@@ -109,7 +133,7 @@ with sync_playwright() as p:
   goto('atlas')
   t.locator('.atlas-nav a').nth(2).click()
   t.wait_for_selector('.browse-item')
- for fn in [home,browse,pdf,arch,desk,trial,atlas,mobile]:check(fn.__name__,fn)
+ for fn in [home,browse,pdf,arch,desk,trial,atlas,extra,mobile]:check(fn.__name__,fn)
  goto('study')
  t.locator('#outcomes').scroll_into_view_if_needed()
  t.screenshot(path=out+'/outcomes.jpg')
@@ -140,3 +164,25 @@ for path in Path('.').rglob('index.html'):
   if 'pmid=' in u.query and u.query.split('pmid=')[-1] not in ids:missing.add(href)
 print('LINKS',len(paths),'missing',len(missing),sorted(missing)[:8])
 
+
+import subprocess, hashlib
+def snapshot():
+ return {str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in Path('.').rglob('*.json')}
+before=snapshot()
+manifest=json.load(open('data/pdf_manifest.json'))['articles']
+stored=[k for k,v in manifest.items() if v['status']=='stored']
+bad=[k for k in stored if hashlib.sha256(Path(f'pdfs/files/{k}.pdf').read_bytes()).hexdigest()!=manifest[k]['sha256']]
+print('VERIFY PDF checksums',len(stored),'invalid',bad[:4])
+for script in ['render_static.py','build_archive.py']:
+ subprocess.run(['python',script],check=True)
+after=snapshot()
+print('VERIFY',len(before),'json files changed',sorted(k for k in before if before[k]!=after.get(k)),len(ids),'same study IDs',ids=={str(a['pmid']) for a in json.load(open('catalog.json'))['studies']})
+print('VERIFY generated pages',len(list(Path('issues').glob('*/index.html'))),'missing reader',sum('reader.js' not in p.read_text() for p in Path('issues').glob('*/index.html')))
+
+import http.client,socket
+for host,path in [('push-dose-evidence.com','/'),('www.push-dose-evidence.com','/'),('tszwajnos-create.github.io','/push-dose-evidence.com/')]:
+ try:
+  print('DNS',host,socket.gethostbyname_ex(host))
+  c=http.client.HTTPSConnection(host,timeout=10);c.request('GET',path)
+  resp=c.getresponse(); print('HTTPS',host,resp.status,resp.getheader('Location'))
+ except Exception as e:print('HTTPS',host,str(e)[:230])
