@@ -63,7 +63,7 @@
     const evidenceNote=(catalogOnly?"Partial indexed abstract from the study library.":article.abstract_truncated?"Indexed abstract excerpt (truncated).":"Indexed source abstract.")+' Automated source presentation; not independently pharmacist-reviewed.';
     const feature=featureFigures[id];
     const related=records.filter(a=>a.topic===article.topic && String(a.pmid)!==id && /^\d+$/.test(a.pmid)).slice(0,3);
-    const take=feature?.deck||plainText(article.abstract).match(/\bCONCLUSIONS?(?: AND RELEVANCE)?:\s*([^]+?)(?: TRIAL REGISTRATION:|$)/)?.[1];
+    const take=feature?.deck||plainText(article.abstract).match(/\bCONCLUSIONS?(?: AND RELEVANCE)?:\s*([^]+?)(?: (?:TRIAL REGISTRATION|PROSPERO REGISTRATION NUMBER|FUNDING):|$)/)?.[1];
     const lead=take && take.length<500?'<section class="take"><h2>'+(feature?.deck?'Study summary':'Authors’ conclusion')+'</h2><p>'+htmlEscape(take)+'</p></section>':'';
     const implications=feature?.implication?'<p class="context"><strong>ED perspective</strong> '+htmlEscape(feature.implication)+'</p>':'';
     const indexed=article.indexed_date||article.entry_date||article.indexing_date;

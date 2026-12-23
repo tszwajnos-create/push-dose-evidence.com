@@ -265,15 +265,17 @@ function clinicalPlot(f, article) {
   const tick=[1,2,5,10].map(x=>x*step).find(x=>(max-min)/x<=4);
   const lo=Math.floor((min-ref)/tick),hi=Math.ceil((max-ref)/tick);
   if(!Number.isFinite(hi-lo)||hi<=lo||hi-lo>8)return "";
-  const x=v=>100*((v-ref)/tick-lo)/(hi-lo);
+  const start=ratio?Math.max(0,ref+lo*tick):ref+lo*tick;
+  const end=ref+hi*tick;
+  const x=v=>100*(v-start)/(end-start);
   const e=htmlEscape;
-  const ticks=Array.from({length:hi-lo+1},(_,i)=>i+lo);
-  const lines=ticks.map(i=>`<i class="gridline ${i===0?'null':''}" style="left:${100*(i-lo)/(hi-lo)}%"></i>`).join('');
+  const ticks=Array.from({length:hi-lo+1},(_,i)=>i+lo).filter(i=>ref+i*tick>=start);
+  const lines=ticks.map(i=>`<i class="gridline ${i===0?'null':''}" style="left:${x(ref+i*tick)}%"></i>`).join('');
   return `<figure class="feature-graphic forest"><div class="graphic-top"><span>${e(f.basis||'Study results')}</span><span>Abstract data</span></div>
     <h4>${e(f.title)}</h4><p class="measure">${e(f.measure||f.unit)} · ${e(f.interval||'95% CI')}</p>
     ${rows.map(r=>`<div class="plot-label"><span>${e(r.label)}</span><strong>${r.value} <small>(${r.low} to ${r.high})</small></strong></div>
       <div class="plot" aria-hidden="true">${lines}<b style="left:${x(r.low)}%;width:${x(r.high)-x(r.low)}%"></b><s style="left:${x(r.value)}%"></s></div>`).join('')}
-    <div class="ticks" aria-hidden="true">${ticks.map(i=>`<span style="left:${100*(i-lo)/(hi-lo)}%">${+((ref+i*tick).toPrecision(6))}</span>`).join('')}</div>
+    <div class="ticks" aria-hidden="true">${ticks.map(i=>`<span style="left:${x(ref+i*tick)}%">${+((ref+i*tick).toPrecision(6))}</span>`).join('')}</div>
     <figcaption>${e(f.note)} <a href="${e(sourceLink(article))}">Source ↗</a></figcaption>
     ${f.quote?'<details><summary>View source statement</summary><p>'+e(f.quote)+'</p></details>':''}</figure>`;
 }
@@ -350,7 +352,7 @@ function makeArticleCard(article, position, secondary = false) {
   const featured = position === 0 && !secondary;
 
   const feature = featureFigures[String(article.pmid || "")];
-  const conclusion=excerpt.match(/\bCONCLUSIONS?(?: AND RELEVANCE)?:\s*([^]+?)(?: TRIAL REGISTRATION:|$)/)?.[1];
+  const conclusion=excerpt.match(/\bCONCLUSIONS?(?: AND RELEVANCE)?:\s*([^]+?)(?: (?:TRIAL REGISTRATION|PROSPERO REGISTRATION NUMBER|FUNDING):|$)/)?.[1];
   const limit=featured ? 320 : 190;
   const cut = excerpt.length > limit ? excerpt.slice(0, limit).replace(/\s+\S*$/, "") + "…" : excerpt;
   const minutes=readingMinutes(article);

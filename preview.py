@@ -12,6 +12,7 @@ with sync_playwright() as p:
  for n in sys.argv[3:] or routes:
   t.goto('http://127.0.0.1:8765/'+routes[n])
   t.wait_for_timeout(180)
+  t.wait_for_timeout(200)
   for w in map(int,sys.argv[2].split(',')):
    t.set_viewport_size(dict(width=w,height=960 if w>500 else 844))
    t.evaluate("document.fonts.ready")
@@ -88,6 +89,9 @@ with sync_playwright() as p:
  t.screenshot(path=out+'/continued.jpg')
  t.locator('.continued').evaluate("e=>e.scrollIntoView()")
  t.screenshot(path=out+'/continued.jpg')
+ t.goto('http://127.0.0.1:8765/study/?pmid=42403165')
+ t.wait_for_selector('.research-header')
+ print('PASS historical secondary')
  b.close()
 
 from pathlib import Path
