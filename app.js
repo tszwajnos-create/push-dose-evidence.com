@@ -252,16 +252,18 @@ function articleDateLabel(article) {
 // Signed differences and ratios share one axis per endpoint. Never infer a
 // confidence level, comparator, direction of benefit or denominator.
 function clinicalPlot(f, article) {
-  const rows=f.rows, ratio=['RR','OR','HR','aOR','aHR','IRR'].includes(f.unit);
-  if(!rows?.length || !f.title || !f.unit || !f.note ||
+  const rows=f.rows, ratio=f.type==='interval';
+  if(!Array.isArray(rows)||!rows.length || !f.title || !f.unit || !f.note ||
     !rows.every(r=>r.label && [r.low,r.value,r.high].every(Number.isFinite) &&
       r.low<=r.value && r.value<=r.high && (!ratio||r.low>0)))return "";
   const ref=ratio?1:0;
   const min=Math.min(ref,...rows.map(r=>r.low)),max=Math.max(ref,...rows.map(r=>r.high));
   if(max<=min)return "";
   const step=10**Math.floor(Math.log10((max-min)/2));
+  if(!Number.isFinite(step)||step<=0)return "";
   const tick=[1,2,5,10].map(x=>x*step).find(x=>(max-min)/x<=4);
   const lo=Math.floor((min-ref)/tick),hi=Math.ceil((max-ref)/tick);
+  if(!Number.isFinite(hi-lo)||hi<=lo||hi-lo>8)return "";
   const x=v=>100*((v-ref)/tick-lo)/(hi-lo);
   const e=htmlEscape;
   const ticks=Array.from({length:hi-lo+1},(_,i)=>i+lo);
@@ -320,16 +322,16 @@ function makeArticleCard(article, position, secondary = false) {
   const study = studyHref(article);
   const excerpt = plainText(article.abstract).trim();
   const featured = position === 0 && !secondary;
-  const topStory = !secondary && position < 2;
+
   const feature = featureFigures[String(article.pmid || "")];
   const conclusion=excerpt.match(/\bCONCLUSIONS?(?: AND RELEVANCE)?:\s*([^]+?)(?: TRIAL REGISTRATION:|$)/)?.[1];
   const limit=featured ? 320 : 190;
   const cut = excerpt.length > limit ? excerpt.slice(0, limit).replace(/\s+\S*$/, "") + "…" : excerpt;
   const minutes=readingMinutes(article);
-  const figure = !secondary ? featureGraphic(article, position) : "";
+  const figure = featured ? featureGraphic(article, position) : "";
   const extra = !secondary && !figure ? '<details class="outcome-disclosure"><summary>Reported results &amp; figures</summary>' + dailyVisual(article) + '</details>' : "";
   const older = olderEvidence(article,state.date);
-  const byline = [article.journal || "Journal not supplied",articleDateLabel(article),minutes].filter(Boolean).map(htmlEscape).join(" · ");
+  const byline = [article.journal?.replace(/^JAMA pediatrics$/i,"JAMA Pediatrics") || "Journal not supplied",articleDateLabel(article),minutes].filter(Boolean).map(htmlEscape).join(" · ");
   return '<article class="article-card' + (featured ? ' lead-study first-story' : ' compact-study') +
     (position === 1 && !secondary ? ' second-story' : '') + (figure ? ' has-feature-graphic' : '') + (window.PDEReader?.isRead(article.pmid) ? ' has-been-read' : '') + '">' +
     '<div class="story-copy"><div class="article-meta"><span class="story-topic">' + htmlEscape(older ? "Second Look" : article.topic || "Acute care") + '</span><span class="meta-dot"></span><span>' + htmlEscape(normalizedDesign(article)) + '</span></div>' +
@@ -378,6 +380,7 @@ function renderArticles() {
     '<div class="following">'+(list.length>1?'<h2 class="continued">Also in this issue</h2>':'')+
     list.slice(1,state.visible).map((a,i)=>makeArticleCard(a,i+1)).join("")+'</div>'  :
     '<p class="empty-state">' + (allArticles().length ? 'No studies match these filters. Try another topic or search the full archive.' : 'No treatment studies were selected for this issue. Check search coverage and additional research below.') + '</p>';
+  byId("article-list").parentElement?.classList.toggle("sparse",list.length<=1);
   byId("load-more").hidden = list.length <= state.visible;
   window.PDEReader?.update();
 }
@@ -445,7 +448,7 @@ function renderNextDose(data) {
     const status = String(study.status || "").replace(/_/g, " ").toLowerCase();
     const phase = Array.isArray(study.phase) && study.phase.length ?
       study.phase.join(" / ").replace(/PHASE/g, "Phase ").replace(/_/g, " ") : "Phase not listed";
-    const meds = (study.interventions || []).slice(0, 4).map(i => htmlEscape(i.name)).join(", ");
+    const meds = (study.interventions || []).map(i => htmlEscape(i.name)).join(", ");
     const complete = study.primary_completion_date ?
       htmlEscape(study.primary_completion_date) +
       (study.primary_completion_date_type === "ESTIMATED" ? " (estimated)" : " (registry date)") :
@@ -455,7 +458,7 @@ function renderNextDose(data) {
     return '<article class="trial-card"><div class="trial-card-top"><span class="trial-status">' +
       htmlEscape(status) + '</span><small>' + htmlEscape(id) + '</small></div>' +
       '<h3>' + htmlEscape(study.title) + '</h3>' +
-      '<p class="trial-meta">' + htmlEscape(study.topic || "EM research") + ' · ' + htmlEscape(phase) + '</p>' +
+      '<p class="trial-meta">' + htmlEscape(study.topic || "EM research") + ' · ' + htmlEscape(phase) + htmlEscape([study.allocation,study.masking && study.masking+' masking'].filter(Boolean).map(s=>' · '+s.toLowerCase().replaceAll('_',' ')).join('')) + '</p>' +
       '<dl><div><dt>Investigational medications</dt><dd>' + (meds || "Not listed") + '</dd></div>' +
       '<div><dt>Primary completion</dt><dd>' + complete + '</dd></div>' +
       '<div><dt>Target enrollment</dt><dd>' + htmlEscape(study.enrollment ?? "Not listed") +

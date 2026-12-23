@@ -13,7 +13,7 @@
   const paragraphAbstract = article => {
     if (!article.abstract) return '<p>Indexed abstract unavailable. Read the original publication.</p>';
     const excerpt = plainText(article.abstract);
-    const labels = /(?:^|\s)((?:BACKGROUND|OBJECTIVE[S]?|METHODS|RESULTS|CONCLUSION[S]?|DESIGN|SETTING|PARTICIPANTS|INTERVENTION[S]?|MAIN OUTCOME[S] AND MEASURES|IMPORTANCE|LIMITATIONS|SAFETY|DISCUSSION)):\s*/g;
+    const labels = /(?:^|\s)((?:BACKGROUND|OBJECTIVE[S]?|METHODS|RESULTS|CONCLUSION[S]?|DESIGN, SETTING, AND PARTICIPANTS|CONCLUSIONS AND RELEVANCE|TRIAL REGISTRATION|DESIGN|SETTING|PARTICIPANTS|INTERVENTION[S]?|MAIN OUTCOME[S] AND MEASURES|IMPORTANCE|LIMITATIONS|SAFETY|DISCUSSION)):\s*/g;
     const matches = [...excerpt.matchAll(labels)];
     if (matches.length < 2) return '<p class="source-abstract">' + htmlEscape(excerpt) + '</p>';
     const fields = matches.map((m,i) => {
@@ -50,9 +50,10 @@
     });
     byId("print-study").addEventListener("click",()=>window.print());
   }
-  function renderStudy(article, catalogOnly, issue) {
+  function renderStudy(article, catalogOnly, issue, records) {
     document.title = plainText(article.title) + " | Push Dose Evidence";
     const source = sourceLink(article);
+    document.querySelector(".reader-toolbar a").textContent="Study library";
     const summary = article.journal_club?.review_status ? journalClub(article) : '<p>Independent clinical appraisal is not available. The source abstract and reported outcomes are provided above; confirm population, intervention, comparator, limitations, safety and applicability in the original article.</p>';
     let score = "";
     if (typeof article.score === "number") score = '<details class="method-details"><summary>Screening relevance score: '+htmlEscape(article.score)+' / 100</summary><p>Automated prioritization, not a quality grade or verified clinical recommendation.</p></details>';
@@ -60,14 +61,27 @@
       articlePDFLinks(article,"../")+
       (issue?'<a href="../issues/'+htmlEscape(issue)+'/">Dated issue</a>':"");
     const evidenceNote=(catalogOnly?"Partial indexed abstract from the study library.":article.abstract_truncated?"Indexed abstract excerpt (truncated).":"Indexed source abstract.")+' Automated source presentation; not independently pharmacist-reviewed.';
+    const feature=featureFigures[id];
+    const related=records.filter(a=>a.topic===article.topic && String(a.pmid)!==id && /^\d+$/.test(a.pmid)).slice(0,3);
+    const take=feature?.deck||plainText(article.abstract).match(/\bCONCLUSIONS?(?: AND RELEVANCE)?:\s*([^]+?)(?: TRIAL REGISTRATION:|$)/)?.[1];
+    const lead=take && take.length<500?'<section class="take"><h2>'+(feature?.deck?'Study summary':'Authors’ conclusion')+'</h2><p>'+htmlEscape(take)+'</p></section>':'';
+    const implications=feature?.implication?'<p class="context"><strong>ED perspective</strong> '+htmlEscape(feature.implication)+'</p>':'';
+    const indexed=article.indexed_date||article.entry_date||article.indexing_date;
+    const meta=document.createElement("meta");
+    meta.name="description";
+    meta.content=plainText(take||article.title).slice(0,180);
+    document.head.append(meta);
+    document.querySelector('.reader-toolbar a').insertAdjacentHTML('beforebegin','<a href="../">Latest issue</a><span aria-hidden="true">/</span>');
     content.innerHTML = '<header class="research-header"><div class="article-meta"><span>'+htmlEscape(article.topic || "Emergency medicine")+'</span><span class="meta-dot"></span><span>'+htmlEscape(normalizedDesign(article))+'</span></div>' +
       '<h1>'+displayTitle(article)+'</h1>'+(article.authors?'<p class="source-authors">'+htmlEscape(article.authors)+'</p>':'')+'<p class="source-citation">'+htmlEscape(article.journal || "Journal unavailable")+' · '+htmlEscape(formatDate(article.date))+(readingMinutes(article)?" · "+readingMinutes(article):"")+'</p>'+
        '<div class="article-actions">'+links+readerControls(article)+'</div><div class="citation-tools"><button id="copy-citation" type="button">Copy AMA-style citation</button><button id="export-ris" type="button">Export RIS</button><button id="print-study" type="button">Print journal club</button></div><p class="citation-status" id="citation-status" role="status"></p></header>'+
       '<div class="research-layout"><nav class="article-contents" aria-label="In this article"><h2>Article contents</h2><a href="#overview">Study overview</a><a href="#outcomes">Reported outcomes</a><a href="#appraisal">Journal club</a></nav>'+
-      '<div class="research-body"><section class="reader-section" id="overview"><h2>Study overview</h2><div class="abstract-panel"><p class="source-note">'+htmlEscape(evidenceNote)+'</p>'+paragraphAbstract(article)+'</div></section>'+
+      '<div class="research-body"><section class="reader-section" id="overview"><h2>Study overview</h2>'+lead+'<div class="abstract-panel"><p class="source-note">'+htmlEscape(evidenceNote)+'</p>'+paragraphAbstract(article)+'</div></section>'+
       '<section class="reader-section" id="outcomes"><h2>Reported outcomes</h2>'+dailyVisual(article)+'</section>'+
-      '<section class="reader-section" id="appraisal"><h2>Under the Microscope</h2>'+summary+score+'</section></div>'+
-      '<aside class="publication-sidebar"><section><h2>Publication details</h2><dl><dt>Journal</dt><dd>'+htmlEscape(article.journal || "Not supplied")+'</dd><dt>Published</dt><dd>'+htmlEscape(formatDate(article.date))+'</dd><dt>Study design</dt><dd>'+htmlEscape(normalizedDesign(article))+'</dd>'+(article.pmid?'<dt>PMID</dt><dd>'+htmlEscape(article.pmid)+'</dd>':"")+(article.doi?'<dt>DOI</dt><dd><a href="https://doi.org/'+htmlEscape(encodeURIComponent(article.doi).replace('%2F','/'))+'" target="_blank" rel="noopener noreferrer">'+htmlEscape(article.doi)+'</a></dd>':'')+'</dl></section><section><h2>Read the source</h2><div class="source-links">'+links+'</div></section><section><h2>Evidence note</h2><p>Study summaries support literature discovery. Verify outcomes, methods and safety in the source before clinical application.</p></section></aside></div>';
+      '<section class="reader-section" id="appraisal"><h2>Clinical appraisal</h2>'+implications+summary+'</section></div>'+
+      '<aside class="publication-sidebar"><section><h2>Publication details</h2>'+score+'<dl>'+(indexed?'<dt>Indexed</dt><dd>'+htmlEscape(indexed)+'</dd>':'')+'<dt>Journal</dt><dd>'+htmlEscape(article.journal || "Not supplied")+'</dd><dt>Published</dt><dd>'+htmlEscape(formatDate(article.date))+'</dd><dt>Study design</dt><dd>'+htmlEscape(normalizedDesign(article))+'</dd>'+(article.pmid?'<dt>PMID</dt><dd>'+htmlEscape(article.pmid)+'</dd>':"")+(article.doi?'<dt>DOI</dt><dd><a href="https://doi.org/'+htmlEscape(encodeURIComponent(article.doi).replace('%2F','/'))+'" target="_blank" rel="noopener noreferrer">'+htmlEscape(article.doi)+'</a></dd>':'')+'</dl></section><section><h2>Read the source</h2><div class="source-links">'+links+'</div></section><section><h2>Evidence note</h2><p>Study summaries support literature discovery. Verify outcomes, methods and safety in the source before clinical application.</p></section></aside></div>';
+    if(related.length)content.querySelector('.research-body').insertAdjacentHTML('beforeend',
+      '<section class="reader-section related"><h2>Related research</h2>'+related.map(a=>'<a href="?pmid='+a.pmid+'">'+displayTitle(a)+'</a>').join('')+'</section>');
     status.hidden=true; content.hidden=false; activateCitationTools(article); window.PDEReader?.update();
   }
   if (!/^\d+$/.test(id || "")) { status.textContent="Select a study from the study library."; return; }
@@ -87,6 +101,6 @@
     }
     if (!article) {article = catalog?.studies?.find(a=>String(a.pmid)===id) || window.PDEReader?.savedStudies().find(a=>String(a.pmid)===id);catalogOnly=true;}
     if (!article) { status.innerHTML='Study not found in the current archive. <a href="https://pubmed.ncbi.nlm.nih.gov/'+id+'/">Open PubMed record ↗</a>'; return; }
-    renderStudy(article,catalogOnly,issue);
+    renderStudy(article,catalogOnly,issue,catalog?.studies||[]);
   }).catch(()=>{status.textContent="Unable to load the study. Use the study library or PubMed.";});
 })();

@@ -15,7 +15,7 @@ body.dark{color-scheme:dark;--ink:#f9f4e8;--wine:#ffaeb8;--muted:#cbc6bb;--line:
 .shell,.archive-shell,.archive-footer{width:min(1240px,90%);margin-inline:auto}
 main{min-height:65vh}
 h1,h2,h3,h4,p,figure,blockquote,dd{margin:0}
-h1,h2,h3,h4{font:400 1.14 var(--serif);letter-spacing:-.035em;text-wrap:pretty}
+h1,h2,h3,h4{font:400 1rem/1.14 var(--serif);letter-spacing:-.035em;text-wrap:pretty}
 h1{font-size:clamp(36px,4vw,60px)}h2{font-size:30px}h3{font-size:24px}h4{font-size:21px}
 a,button,summary{color:var(--wine);text-decoration:none;cursor:pointer;text-underline-offset:4px}
 a:hover,button:hover,summary:hover{text-decoration:underline;text-decoration-thickness:1px}
@@ -58,13 +58,15 @@ details>p,.source-note,.journal,.paper-citation,.source-authors,.archive-disclai
 .list-heading,.static-preview-head{grid-column:1;grid-row:1;justify-content:start}
 .list-heading h2,.static-preview-head h2,.graphic-top,.article-meta,.paper-byline,.kicker,.pdf-entry-meta,.trial-status,.figure-kicker,.mini-brief-head,.jc-head{font:bold 12px/1.45 var(--sans);letter-spacing:.095em;text-transform:uppercase;color:var(--wine)}
 .issue-filter-panel{grid-column:2;grid-row:1;text-align:right}
-.issue-filter-panel[open]{grid-column:1/-1;grid-row:auto}
+.issue-filter-panel[open]{grid-column:1/-1;grid-row:1;align-self:start}
+.issue-filter-panel[open] summary{margin-left:auto;width:fit-content}
+.editorial-layout:has(.issue-filter-panel[open]) .list-heading{align-self:start;padding-top:9px}
 .filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin:10px 0}
 .lead-study,.empty-state,.empty-issue,.static-footer-note,.supplementary-panel,#load-more,.edition-details{grid-column:1/-1}
 .lead-study{display:grid;align-items:center;grid-template-columns:1.18fr 1fr;gap:5%;border-bottom:2px solid var(--ink);padding:16px 0 36px}
 .lead-study:not(.has-feature-graphic){display:block;max-width:100%}
 .lead-study:not(.has-feature-graphic) .story-copy{max-width:910px}
-.lead-study h3{font-size:clamp(36px,3.32vw,52px);line-height:1.09;letter-spacing:-.045em;margin:13px 0 16px;text-wrap:balance}
+.lead-study h3{font-size:clamp(36px,3.05vw,49px);line-height:1.09;letter-spacing:-.045em;margin:13px 0 16px;text-wrap:pretty}
 .article-meta,.article-actions,.paper-links,.citation-tools,.reading-actions,.source-links,.jc-actions{display:flex;gap:9px 18px;align-items:center;flex-wrap:wrap}
 .article-meta{gap:10px}
 .meta-dot{height:3px;width:3px;background:currentColor}
@@ -202,3 +204,23 @@ body{--ink:black!important;--paper:white!important;--wine:black!important;--mute
 .research-layout,.editorial-layout,.lead-study{display:block}
 figure{break-inside:avoid;print-color-adjust:exact}
 }
+.reader-toolbar{justify-content:start}.reader-toolbar button{margin-left:auto}
+.take{margin:20px 0 24px;padding-left:20px;border-left:3px solid var(--wine)}
+.take h2{font:700 13px var(--sans);text-transform:uppercase;letter-spacing:.09em;color:var(--wine)}
+.take p{font:21px/1.46 var(--serif)}
+.related a{display:block;font:20px/1.35 var(--serif);padding:16px 0;border-bottom:1px solid var(--line)}
+.mini-brief-head,.abstract-visual-head,.mini-ci-name,.published-visual footer{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin:10px 0}
+.figure-item{margin:18px 0;padding-top:12px;border-top:1px solid var(--line)}
+.figure-bar-row{margin:12px 0}
+.reader-section .feature-graphic h4{line-height:1.15}
+.editorial-layout:has(.sparse,.static-feed:not(:has(.compact-study))) .issue-sidebar{grid-column:1/-1;grid-row:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px 35px;padding:24px 0;border:0;border-top:1px solid var(--ink)}
+.editorial-layout:has(.sparse,.static-feed:not(:has(.compact-study))) .following{display:none}
+.static-preview-head{padding:10px 0}
+.empty-state{font:23px/1.4 var(--serif);max-width:48ch}
+@media(min-width:931px){
+.lead-study:not(.has-feature-graphic) .story-copy{max-width:none;display:grid;grid-template-columns:1.22fr 1fr;gap:10px 5%;align-items:start}
+.lead-study:not(.has-feature-graphic) .story-copy>*{grid-column:1}
+.lead-study:not(.has-feature-graphic) .story-copy .abstract-preview{grid-column:2;grid-row:2/4;margin:12px 0}
+.lead-study:not(.has-feature-graphic) .story-copy .article-actions{grid-column:2;grid-row:4}
+}
+@media(max-width:700px){.reader-toolbar{gap:7px;font-size:13px}.research-header h1{font-size:30px}.reader-toolbar button{font-size:13px}}

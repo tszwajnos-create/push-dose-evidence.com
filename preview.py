@@ -1,6 +1,6 @@
 from playwright.sync_api import sync_playwright
 import sys,os
-routes=dict(home='',study='study/?pmid=43222190',archive='archive/',issue='issues/2026-12-15/',library='browse/',search='browse/?q=sepsis',topic='browse/?topic=Sepsis',design='browse/?type=Meta-analysis',pdf='pdfs/',trials='trials/',methods='editorial/',empty='issues/2026-12-16/')
+routes=dict(home='',study='study/?pmid=43222190',archive='archive/',issue='issues/2026-12-15/',library='browse/',search='browse/?q=sepsis',topic='browse/?view=topics&topic=Pediatrics',design='browse/?view=designs&type=Meta-analysis',pdf='pdfs/',trials='trials/',methods='editorial/',empty='issues/2026-12-16/')
 out=sys.argv[1]
 os.makedirs(out,exist_ok=True)
 with sync_playwright() as p:
@@ -17,5 +17,66 @@ with sync_playwright() as p:
    t.evaluate("document.fonts.ready")
    if t.evaluate("document.documentElement.scrollWidth")>w: print('overflow',n,w)
    t.screenshot(path=f'{out}/{n}{w}.jpg',quality=90)
- t.goto('https://push-dose-evidence.com/',timeout=12000,wait_until='domcontentloaded') if False else None
+ t.set_default_timeout(3000)
+ def goto(n):
+  t.goto('http://127.0.0.1:8765/'+routes[n])
+  t.wait_for_timeout(300)
+ def check(name,fn):
+  try:
+   fn()
+   print('PASS',name)
+  except Exception as e: print('FAIL',name,str(e)[:300])
+ def verify(x):
+  assert x
+ def home():
+  goto('home')
+  t.click('.lead-study [data-reading-action=save]')
+  t.click('#theme-button')
+  t.screenshot(path=out+'/dark.jpg')
+  t.click('#theme-button')
+  t.click('.issue-filter-panel summary')
+  t.fill('#search','norecordhere')
+  verify(t.is_visible('.empty-state'))
+  t.fill('#search','')
+  t.click('.issue-tile[data-date="2026-12-16"]')
+  verify(t.is_visible('.empty-state'))
+  t.click('.issue-tile[data-date="2026-12-22"]')
+  t.click('.study-link >> nth=0')
+  t.wait_for_selector('.research-header')
+  t.click('#reading-mode')
+  verify(t.is_visible('.reading-mode'))
+  with t.expect_download() as dl:t.click('#export-ris')
+  verify(dl.value.suggested_filename.endswith('.ris'))
+ def browse():
+  goto('library')
+  t.click('.more-filters summary')
+  t.select_option('#rank','80')
+  verify(t.locator('.browse-item').count()>0)
+  t.click('#study-reset')
+  t.fill('#study-search','sepsis')
+  t.locator('[data-compare]').first.click()
+  t.locator('[data-compare]').nth(1).click()
+  verify(t.is_visible('.compare-table'))
+  t.click('.saved-nav')
+  t.wait_for_selector('.browse-item')
+  verify(t.locator('.browse-item').count()==1)
+ def pdf():
+  goto('pdf')
+  t.select_option('#pdf-date','')
+  t.select_option('#pdf-filters label select >> nth=3',index=1)
+  verify(t.locator('.pdf-entry:visible').count()>0)
+ def arch():
+  goto('archive')
+  t.fill('#archive-date','2026-12-15')
+  t.click('#archive-open')
+  t.wait_for_selector('.static-study')
+ def mobile():
+  t.set_viewport_size(dict(width=390,height=844))
+  goto('home')
+  t.click('.menu')
+  t.click('a[href*="view=topics"]')
+  t.wait_for_selector('.directory')
+  t.click('.directory a >> nth=0')
+  t.wait_for_selector('.browse-item')
+ for fn in [home,browse,pdf,arch,mobile]:check(fn.__name__,fn)
  b.close()
