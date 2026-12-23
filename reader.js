@@ -126,6 +126,7 @@
     one('main').id ||= 'main';
     header.insertAdjacentHTML('beforebegin','<a class="skip-link" href="#'+one('main').id+'">Skip to content</a>');
   }
+  if(one('.edition-title h1'))one('.edition-title h1').textContent=page==='issues'?'Archived edition':'Daily edition';
   if(one('#trials-heading')) one('#trials-heading').textContent='Trial watch';
 })();
 (() => {
@@ -135,6 +136,20 @@
   const rail=document.querySelector('.issue-sidebar');
   if(important && rail)rail.insertBefore(important,rail.children[1]||null);
   if(feed){
+    const lead=feed.querySelector('.lead-study:not(.has-feature-graphic)');
+    const stories=[...feed.querySelectorAll('.compact-study')];
+    if(lead&&stories.length){
+      const contents=document.createElement('ol');
+      contents.className='archive-lead';
+      stories.slice(0,3).forEach((item,i)=>{
+        const link=item.querySelector('h3 a');
+        if(!link)return;
+        const row=document.createElement('li');
+        row.innerHTML='<span>0'+(i+2)+' / ALSO IN THIS ISSUE</span>';
+        row.append(link.cloneNode(true));contents.append(row);
+      });
+      lead.append(contents);
+    }
     const following=document.createElement('div');
     following.className='following';
     if(feed.querySelector('.compact-study'))following.innerHTML='<h2 class="continued">Also in this issue</h2>';

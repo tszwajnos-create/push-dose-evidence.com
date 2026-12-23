@@ -48,3 +48,20 @@ years.forEach(y=>yearSelect.add(new Option(y,y)));
 yearSelect.onchange=()=>months.forEach(m=>m.hidden=!m.id.startsWith('month-'+yearSelect.value));
 picker.prepend(yearSelect);
 picker.insertAdjacentHTML('afterend','<p class="calendar-help">Superscripts show selected studies. Open a date for coverage notes and additional research. <a href="../browse/">Search by publication date →</a></p>');
+
+const overview=document.createElement('section');
+overview.innerHTML='<div class="tag">Selected studies per issue month</div><nav aria-label="Jump to month" class="month-map"></nav>';
+const links=overview.querySelector('nav');
+const counts=months.map(m=>[...m.querySelectorAll('.calendar-day small')].reduce((sum,s)=>sum+Number(s.textContent),0));
+months.forEach((m,i)=>{
+  const link=document.createElement('a');
+  link.href='#'+m.id;
+  link.textContent=m.querySelector('h2').textContent.slice(0,3)+' · '+counts[i];
+  link.title=m.querySelector('h2').textContent+' · '+counts[i]+' studies';
+  const bar=document.createElement('i');
+  bar.style.height=3+counts[i]*65/Math.max(1,...counts)+'px';
+  link.prepend(bar);
+  links.prepend(link);
+});
+yearSelect.addEventListener('change',()=>[...links.children].forEach(a=>a.hidden=document.getElementById(a.hash.slice(1)).hidden));
+picker.before(overview);

@@ -455,7 +455,23 @@ function arrangeEdition(){
   notes.append(citation,copy.querySelector('.journal'));
   const context=copy.querySelector('.context');
   if(context)notes.append(context);
-  if(fig)notes.append(fig);
+  if(fig){
+    notes.append(fig);
+    const toggle=document.createElement('div');
+    toggle.className='plate-switch';
+    toggle.innerHTML='<button type="button" aria-pressed="true">Cover</button><button type="button" aria-pressed="false">Study figure</button>';
+    const figureCopy=fig.cloneNode(true);
+    figureCopy.hidden=true;
+    plate.append(figureCopy,toggle);
+    const switchTo=active=>{
+      plate.querySelector('svg').style.display=active?'none':'block';
+      figureCopy.hidden=!active;
+      Array.from(toggle.children).forEach((button,i)=>button.setAttribute('aria-pressed',String(i===Number(active))));
+    };
+    toggle.onclick=e=>{if(e.target.tagName==='BUTTON')switchTo(e.target===toggle.lastElementChild)};
+    const small=matchMedia('(max-width:940px)');
+    small.onchange=()=>{if(small.matches)switchTo(false)};
+  }
   if(extra)notes.append(extra);
   const panel=document.createElement('div');
   panel.className='edition-body';

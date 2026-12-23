@@ -26,7 +26,7 @@ $("watch-terms").addEventListener("click",e=>{
 function renderCompare() {
   const entries=[...compared.values()]; $("compare-panel").hidden=!entries.length;
   $("compare-help").textContent=entries.length+" of 3 studies selected. Indexed metadata and excerpts only; not a comparative efficacy analysis.";
-  const fields=[["Journal",a=>a.journal],["First publication",a=>a.date],["Design",normalizeType],["Topic",a=>a.topic],["Authors",a=>a.authors],["Study methods (source excerpt)",a=>(briefs[a.pmid]?.methods_quotes||[])[0]],["Reported outcomes (source excerpt)",a=>(briefs[a.pmid]?.statistical_quotes||[])[0]||(briefs[a.pmid]?.result_quotes||[])[0]],["Indexed abstract excerpt",a=>a.abstract],["Original source",a=>a.pmid]];
+  const fields=[["Journal",a=>a.journal],["Journal date",a=>a.date],["Design",normalizeType],["Topic",a=>a.topic],["Authors",a=>a.authors],["Study methods (source excerpt)",a=>(briefs[a.pmid]?.methods_quotes||[])[0]],["Reported outcomes (source excerpt)",a=>(briefs[a.pmid]?.statistical_quotes||[])[0]||(briefs[a.pmid]?.result_quotes||[])[0]],["Indexed abstract excerpt",a=>a.abstract],["Original source",a=>a.pmid]];
   if(!entries.length){$("compare-results").innerHTML="";return;}
   $("compare-results").innerHTML='<div class="compare-scroll"><table class="compare-table"><thead><tr><th>Study</th>'+entries.map(a=>'<th><a href="../study/?pmid='+esc(a.pmid)+'">'+esc(a.title)+'</a></th>').join("")+'</tr></thead><tbody>'+fields.map(([label,fn])=>'<tr><th scope="row">'+esc(label)+'</th>'+entries.map(a=>'<td>'+(label==="Original source"&&/^\d+$/.test(a.pmid)?'<a href="https://pubmed.ncbi.nlm.nih.gov/'+a.pmid+'/" target="_blank" rel="noopener noreferrer">PubMed ↗</a>':esc(fn(a)||"Not indexed"))+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
 }
@@ -102,6 +102,89 @@ function buildDirectory(view,all){
   }
   $('browse-form').before(nav);
 }
+// The atlas matches source text only. Keyword overlap never establishes
+// treatment assignment, trial identity, or effect.
+const bolus=/bolus|push[ -]?dose|push[ -]?press|intermittent dose/i;
+const magnesium=/magnesium|mgso4/i;
+const af=/atrial fibrillation|afib|rapid ventricular|\bAF\b|\bRVR\b/i;
+const collections=[
+  ['pressor','Vasopressors',/\b(?:vasopressors?|epinephrine|adrenaline|norepinephrine|noradrenaline|phenylephrine|vasopressin)\b/i],
+  ['push','Bolus vasopressors',bolus,/pressors?|epinephrine|adrenaline|phenylephrine|vasopressin/i],
+  ['epi','Epinephrine bolus',bolus,/\b(epinephrine|adrenaline)\b/i],
+  ['norepi','Norepinephrine bolus',bolus,/norepinephrine|noradrenaline/i],
+  ['phenyl','Phenylephrine bolus',bolus,/phenylephrine/i],
+  ['mg','Magnesium',magnesium],['migraine','Mg + migraine',magnesium,/migraine/i],
+  ['af','Mg + atrial fibrillation',magnesium,af],
+  ['metoprolol','Mg + metoprolol',magnesium,/metoprolol/i],
+  ['diltiazem','Mg + diltiazem',magnesium,/diltiazem/i],
+  ['resus','Resuscitation',/cardiac arrest|CPR|resuscitation/i],
+  ['tox','Toxicology',/toxicol|overdose|poisoning|antidote/i],
+  ['critical','Critical care',/intensive care|critical care|critically ill|\bICU\b/i],
+  ['ketamine','Ketamine',/ketamine/i],['txa','Tranexamic acid',/tranexamic|\bTXA\b/i]
+];
+let scope=null,trialData,knownDates=new Map(),withText=new Map();
+function hit(group,a){
+  const text=[a.title,a.abstract,a.topic,...(a.conditions||[]),...(a.interventions||[]).map(v=>v.name)].join(" ");
+  return group.slice(2).every(pattern=>pattern.test(text));
+}
+function atlas(){
+  scope=collections.find(c=>c[0]===qp.get('collection'))||collections[0];
+  $('library-title').textContent='Evidence atlas';
+  document.title='Evidence atlas | Push Dose Evidence';
+  intro.textContent='Explore papers and registered trials by medication or clinical question. Matches reflect terms in indexed text. They do not establish that drugs were given together.';
+  const nav=document.createElement('nav');
+  nav.className='atlas-nav';
+  nav.setAttribute('aria-label','Research collections');
+  nav.innerHTML=collections.map(c=>`<a href="?view=atlas&amp;collection=${c[0]}" ${scope===c?'aria-current="page"':''}>${esc(c[1])} <small>${studies.filter(a=>hit(c,a)).length}</small></a>`).join('');
+  const stage=document.createElement('section');
+  stage.className='atlas-stage';
+  stage.innerHTML=`<div class="tag">Collection / ${String(collections.indexOf(scope)+1).padStart(2,'0')}</div><h2>${esc(scope[1])}</h2>
+  <div id="plot-months"></div><div id="trial-matches"></div><a href="?">Search all studies →</a>`;
+  const panel=document.createElement('div');panel.className='atlas-wrap';
+  panel.append(nav,stage);form.before(panel);
+  fetch('../trials.json').then(r=>r.json()).then(d=>{
+    trialData=d;
+    const fits=d.studies.filter(a=>hit(scope,a)&&/^NCT\d{8}$/.test(a.nct_id));
+    $('trial-matches').innerHTML=`<h3>Trial registry · ${esc(d.as_of)}</h3>`+
+      (fits.length?fits.map(a=>`<a href="https://clinicaltrials.gov/study/${a.nct_id}">${esc(a.title)} ↗</a><small>${esc(a.status.replaceAll('_',' '))} · ${a.nct_id}</small>`).join(''):'<p>No keyword matches in this registry snapshot.</p>');
+  }).catch(()=>{$('trial-matches').textContent='Trial snapshot unavailable.'});
+}
+function timeline(rows){
+  const counts=new Map();
+  for(const a of rows){
+    const date=(a.date||'').slice(0,7);
+    if(/^\d{4}-\d\d$/.test(date))counts.set(date,(counts.get(date)||0)+1);
+  }
+  const max=Math.max(1,...counts.values());
+  const dates=[...counts.keys()].sort();
+  $('plot-months').innerHTML=dates.length?`<p>Matching studies by journal month · ${rows.length} total</p>
+   <div class="spark">${dates.map(m=>`<button type="button" data-month="${m}" aria-label="Filter to ${m}, ${counts.get(m)} studies"><b>${counts.get(m)}</b><i style="height:${counts.get(m)/max*75}px"></i><small>${m.slice(2).replace('-','/')}</small></button>`).join('')}</div>
+   <small>Only months with matches are shown. Journal dates may follow online publication. Select a bar to narrow the list.</small>`:
+   '<p>No matches in this selection. Try a broader collection or clear study filters.</p>';
+  $('plot-months').onclick=e=>{
+    const m=e.target.closest('button')?.dataset.month;
+    if(!m)return;
+    const [y,n]=m.split('-').map(Number);
+    $('study-from').value=m+'-01';$('study-to').value=m+'-'+new Date(y,n,0).getDate();
+    more.open=true;pageSize=25;show();form.scrollIntoView();
+  };
+}
+const availability=createSelect('access','Access',[['','Any access'],['open','Open or linked full text'],['stored','Stored PDF']]);
+more.lastElementChild.append(availability.parentElement);
+function indexDates(results){
+  const issues=results.flatMap(r=>r.value?.reports||r.value?.days||[]).sort((a,b)=>b.date.localeCompare(a.date));
+  for(const issue of issues)for(const a of [...issue.articles||[],...issue.secondary_articles||[]]){
+    const id=String(a.pmid);
+    if(!knownDates.has(id))knownDates.set(id,issue.date);
+    if(a.full_text_url||a.pdf_url||a.is_open_access)withText.set(id,'open');
+  }
+  for(const [id,a] of Object.entries(results[2]?.value?.articles||{})){
+    if(a.status==='stored')withText.set(id,'stored');
+    else if(a.status==='retracted')withText.delete(id);
+    else if(a.source_pdf)withText.set(id,'open');
+  }
+}
+
 function compare(a,b) {
   if(sort.value==='score')return (scoreOf(b)??-1)-(scoreOf(a)??-1)||byDate(a,b);
   return sort.value==='old'?byDate(b,a):byDate(a,b);
@@ -117,6 +200,9 @@ function normalizeType(a) {
   return a.study_type;
 }
 function matches(a) {
+  if(scope&&!hit(scope,a))return false;
+  const access=withText.get(String(a.pmid));
+  if(availability.value && (!access || (availability.value==='stored'&&access!=='stored')))return false;
   const kind = $("study-type").value, topic = $("study-topic").value;
   const terms = $("study-search").value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   const from = $("study-from").value, to = $("study-to").value, read = $("study-reading").value;
@@ -131,16 +217,20 @@ function matches(a) {
 }
 function row(a) {
   const id = /^\d+$/.test(String(a.pmid||"")) ? String(a.pmid) : "";
+  const date=knownDates.get(id);
+  const edition=date&&/^\d{4}-\d{2}-\d{2}$/.test(date)?'<a href="../issues/'+date+'/">Issue '+date+'</a>':'';
+  const pdf=withText.get(id)==='stored'?'<a href="../pdfs/files/'+id+'.pdf">PDF ↗</a>':'';
   const source = id ? "https://pubmed.ncbi.nlm.nih.gov/"+id+"/" : "";
   const title = String(a.title||"").replace(/<\/?(?:i|em|b|sup|sub)>/gi,"");
   return '<article class="browse-item'+(window.PDEReader.isRead(id)?' has-been-read':'')+'"><div class="paper-byline">'+esc(normalizeType(a))+' · '+esc(a.topic)+(scoreOf(a)!=null?" · Relevance "+scoreOf(a)+"/100":"")+'</div>'+
     '<h2><a href="../study/?pmid='+id+'">'+esc(title)+'</a></h2><p>'+esc(a.date)+' · '+esc(a.journal)+'</p>'+
-    '<div class="paper-links"><a href="../study/?pmid='+id+'">Study summary →</a>'+(source?'<a href="'+source+'" target="_blank" rel="noopener noreferrer">Original article ↗</a>':"")+window.PDEReader.controls(a)+(id?'<button type="button" class="reading-button" data-compare="'+id+'" aria-pressed="'+compared.has(id)+'">'+(compared.has(id)?'Remove comparison':'Compare')+'</button>':'')+'</div></article>';
+    '<div class="paper-links"><a href="../study/?pmid='+id+'">Study summary →</a>'+(source?'<a href="'+source+'" target="_blank" rel="noopener noreferrer">Original article ↗</a>':"")+pdf+edition+window.PDEReader.controls(a)+(id?'<button type="button" class="reading-button" data-compare="'+id+'" aria-pressed="'+compared.has(id)+'">'+(compared.has(id)?'Remove comparison':'Compare')+'</button>':'')+'</div></article>';
 }
 function show() {
   const all = new Map(window.PDEReader.savedStudies().map(a=>[String(a.pmid),a]));
   studies.forEach(a=>all.set(String(a.pmid),a));
   const filtered=[...all.values()].filter(matches).sort(compare);
+  if(scope)timeline(filtered);
   $("study-result-count").textContent=filtered.length+" matching studies"+(!loaded?" · archive index unavailable":"");
   $("study-results").innerHTML=filtered.slice(0,pageSize).map(row).join("")||'<div class="empty-issue"><h2>No matching studies</h2><p>Clear the filters or search for another medication. Saved studies are stored on this device.</p></div>';
   $("study-more").hidden=filtered.length<=pageSize;
@@ -152,6 +242,8 @@ $("study-more").addEventListener("click",()=>{pageSize+=25;show();});
 $("study-reset").addEventListener("click",()=>{pageSize=25;setTimeout(show,0);});
 document.addEventListener("pde-reading-change",()=>{if($("study-reading").value)show();});
 const qp=new URLSearchParams(location.search);
+document.querySelector('.archive-intro').insertAdjacentHTML('afterend',
+  '<nav class="index-links" aria-label="Study views"><a href="?">All studies</a><a href="?view=topics">Clinical topics</a><a href="?view=designs">Study designs</a><a href="?view=atlas">Evidence atlas</a><a href="?saved=1">Saved</a></nav>');
 $("study-search").value=qp.get("q")||"";
 if(qp.get("saved")==="1"){ $("study-reading").value="saved"; $("library-title").textContent="Your reading list"; }
 fetch("../catalog.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(data=>{
@@ -164,6 +256,7 @@ fetch("../catalog.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("H
   for(const title of [...new Set(studies.map(a=>a.journal).filter(Boolean))].sort())journal.add(new Option(title,title));
   if(topics.includes(qp.get('topic')))$("study-topic").value=qp.get('topic');
   const view=qp.get("view");
+  if(view==="atlas")atlas();
   if(["topics","designs"].includes(view))buildDirectory(view,studies);
   if(qp.get("search"))$("study-search").focus();
   if(location.hash==="#browse-form")form.scrollIntoView();
@@ -175,7 +268,8 @@ fetch("../briefs.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
 
 // Keep score metadata separate from the historical catalog. Missing scores
 // stay unscored and never become zero.
-Promise.allSettled(["reports.json","data/historical.json"].map(path=>fetch("../"+path).then(r=>r.ok?r.json():null))).then(results=>{
+Promise.allSettled(["reports.json","data/historical.json","data/pdf_manifest.json"].map(path=>fetch("../"+path).then(r=>r.ok?r.json():null))).then(results=>{
+  indexDates(results);
   for(const {value} of results){
     for(const issue of value?.reports||value?.days||[]){
       for(const a of [...issue.articles||[],...issue.secondary_articles||[]]){
