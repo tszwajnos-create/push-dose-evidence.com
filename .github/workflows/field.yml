@@ -1,0 +1,24 @@
+name: Field tests
+on:
+  push:
+    branches: [proof/fieldbook]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          mkdir proof
+          python -m pip install playwright==1.55.0
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/server.log 2>&1 &
+          python qa.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: previews
+          path: proof/
