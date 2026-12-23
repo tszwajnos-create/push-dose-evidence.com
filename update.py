@@ -146,7 +146,9 @@ def editorial_lane(article: dict) -> tuple[str, str]:
     """
     title = clean(article.get("title"))
     design = clean(article.get("design"))
-    if NON_DRUG_INTERVENTION.search(title):
+    if re.search(r"\b(?:nursing students?|medical students?|pharmacy students?|game.based learning|knowledge retention)\b", title, re.I):
+        return "secondary", "Training and education study."
+    if NON_DRUG_INTERVENTION.search(title) or (re.search(r"\b(?:guide catheter|balloon catheter|thrombectomy device)\b", title, re.I) and not STRONG_DRUG.search(title)):
         return "secondary", "Non-drug intervention, device/procedure, study protocol or supportive-care overview."
     if NON_THERAPEUTIC.search(title):
         return "secondary", "Care delivery, measurement, medication process, or non-treatment research."
@@ -170,10 +172,10 @@ def clean(value: object) -> str:
 
 def determine_design(title: str, types: str) -> tuple[str, int, int]:
     combined = (title + " " + types).lower()
-    if re.search(r"\b(?:randomized|randomised)\b", combined) and "trial" in combined:
-        return "Randomized trial", 15, 20
     if "meta-analysis" in combined or "systematic review" in combined:
         return "Systematic review / meta-analysis", 13, 16
+    if re.search(r"\b(?:randomized|randomised)\b", combined) and "trial" in combined:
+        return "Randomized trial", 15, 20
     if re.search(r"\b(?:cohort|observational|case.control|registry|propensity|retrospective)\b", combined):
         return "Observational study", 10, 11
     if "guideline" in combined or "consensus statement" in combined:

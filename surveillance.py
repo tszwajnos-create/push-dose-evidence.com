@@ -11,7 +11,7 @@ from update import request_bytes, LOCAL_TIME, error_detail
 
 FILE = Path("surveillance.json")
 FEEDS = {
-    "FDA MedWatch": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/medwatch/rss.xml",
+    "FDA Drug Safety": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/drug-safety-communications/rss.xml",
     "NEJM contents": "https://www.nejm.org/action/showFeed?jc=nejm&type=etoc&feed=rss",
 }
 NOTICE = {"RetractionIn": "Retracted", "ErratumIn": "Correction",
