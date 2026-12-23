@@ -146,7 +146,9 @@ def editorial_lane(article: dict) -> tuple[str, str]:
     """
     title = clean(article.get("title"))
     design = clean(article.get("design"))
-    if NON_DRUG_INTERVENTION.search(title):
+    if re.search(r"\b(?:nursing students?|medical students?|pharmacy students?|game.based learning|knowledge retention)\b", title, re.I):
+        return "secondary", "Training and education study."
+    if NON_DRUG_INTERVENTION.search(title) or (re.search(r"\b(?:guide catheter|balloon catheter|thrombectomy device)\b", title, re.I) and not STRONG_DRUG.search(title)):
         return "secondary", "Non-drug intervention, device/procedure, study protocol or supportive-care overview."
     if NON_THERAPEUTIC.search(title):
         return "secondary", "Care delivery, measurement, medication process, or non-treatment research."
@@ -170,10 +172,10 @@ def clean(value: object) -> str:
 
 def determine_design(title: str, types: str) -> tuple[str, int, int]:
     combined = (title + " " + types).lower()
-    if re.search(r"\b(?:randomized|randomised)\b", combined) and "trial" in combined:
-        return "Randomized trial", 15, 20
     if "meta-analysis" in combined or "systematic review" in combined:
         return "Systematic review / meta-analysis", 13, 16
+    if re.search(r"\b(?:randomized|randomised)\b", combined) and "trial" in combined:
+        return "Randomized trial", 15, 20
     if re.search(r"\b(?:cohort|observational|case.control|registry|propensity|retrospective)\b", combined):
         return "Observational study", 10, 11
     if "guideline" in combined or "consensus statement" in combined:
@@ -484,7 +486,7 @@ def parse_pubmed(raw: bytes) -> list[dict]:
 
 
 PUBMED_DATE_RANGE = re.compile(
-    r'\("(?P<start>\d{4}/\d{2}/\d{2})"\[(?P<field>dp|edat)\]\s*:\s*"(?P<end>\d{4}/\d{2}/\d{2})"\[(?P=field)\]\)'
+    r'\("(?P<start>\d{4}/\d{2}/\d{2})"\[(?P<field>dp|edat|epdat|crdt)\]\s*:\s*"(?P<end>\d{4}/\d{2}/\d{2})"\[(?P=field)\]\)'
 )
 
 
@@ -512,7 +514,7 @@ def search_pubmed(query: str) -> SearchResults:
                                     "retmax": PUBMED_UID_LIMIT, "sort": "pub date"})
     try:
         result = json.loads(request_bytes(endpoint + "esearch.fcgi?" + params)).get("esearchresult")
-        if not isinstance(result, dict) or "idlist" not in result or result.get("ERROR"):
+        if not isinstance(result, dict) or "idlist" not in result or result.get("ERROR") or result.get("errorlist", {}).get("fieldsnotfound"):
             raise ValueError("PubMed search response was incomplete")
         matched = int(result["count"])
         ids = list(dict.fromkeys(str(uid) for uid in result["idlist"]))
@@ -572,11 +574,13 @@ def search_plan(start: dt.date, today: dt.date, include_pubmed: bool) -> tuple[l
             europe.append((f"Europe PMC/{field}/{topic}", f"({terms}) AND ({ED_TERMS}) AND ({MED_TERMS}) AND {date} AND SRC:MED"))
     if include_pubmed:
         topics = " OR ".join("(" + terms + ")" for terms in TOPIC_SEARCHES.values())
-        for field in ("dp", "edat"):
+        for field in ("dp", "edat", "epdat", "crdt"):
             a, b = start.strftime("%Y/%m/%d"), today.strftime("%Y/%m/%d")
             date = f'("{a}"[{field}] : "{b}"[{field}])'
             query = f"({topics}) AND ({ED_TERMS}) AND ({MED_TERMS}) AND {date}"
             pubmed.append((f"PubMed/{field}/all topics", query))
+            if field in {"epdat", "crdt"}:
+                continue
             for i in range(0, len(JOURNALS), 10):
                 group = JOURNALS[i:i+10]
                 journals = " OR ".join(f'"{journal}"[jour]' for journal in group)
@@ -606,6 +610,15 @@ def build_report(existing: dict, today: dt.date, include_pubmed: bool = False) -
         }
     prior_primary = prior_ids("articles")
     prior_secondary = prior_ids("secondary_articles")
+    # Include backfilled issues in the duplicate ledger without copying them into daily reports.
+    history = HERE / "data/historical.json"
+    if history.exists() and include_pubmed:
+        for day in json.loads(history.read_text(encoding="utf-8"))["days"]:
+            if day["date"] >= str(today):
+                continue
+            for field, ledger in (("articles", prior_primary), ("secondary_articles", prior_secondary)):
+                for item in day.get(field, []):
+                    ledger.update(article_keys(item))
     records = {}
     failures, counts, details = [], {}, {}
     successful = 0
@@ -780,7 +793,7 @@ def build_report(existing: dict, today: dt.date, include_pubmed: bool = False) -
         "eligible_before_daily_cap": len(candidates),
         "searches_succeeded": successful, "searches_attempted": len(europe) + len(pubmed) + len(fallback),
         "failed_topics": failures, "capped_searches": [], "source_counts": counts,
-        "search_details": details, "screening_version": 6,
+        "search_details": details, "screening_version": 7, "completed_at": dt.datetime.now(LOCAL_TIME).isoformat(),
     }
     return {**existing, "reports": sorted([report] + old_reports, key=lambda r: r["date"], reverse=True)}
 

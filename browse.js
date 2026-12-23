@@ -1,4 +1,6 @@
 "use strict";
+if (!window.fieldbook) {
+"use strict";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let studies = [];
@@ -285,3 +287,5 @@ Promise.allSettled(["reports.json","data/historical.json","data/pdf_manifest.jso
   }
   if(loaded)show();
 });
+
+}

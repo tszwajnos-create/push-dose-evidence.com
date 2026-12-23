@@ -1,4 +1,6 @@
 "use strict";
+if (!window.fieldbook) {
+"use strict";
 const archiveDate = document.getElementById("archive-date");
 const archiveOpen = document.getElementById("archive-open");
 const archiveNote = document.getElementById("archive-note");
@@ -65,3 +67,5 @@ months.forEach((m,i)=>{
 });
 yearSelect.addEventListener('change',()=>[...links.children].forEach(a=>a.hidden=document.getElementById(a.hash.slice(1)).hidden));
 picker.before(overview);
+
+}

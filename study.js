@@ -1,3 +1,5 @@
+"use strict";
+if (!window.fieldbook) {
 /* Dedicated, bookmarkable study view. Uses stored source records, never invented findings. */
 (() => {
   const id = new URLSearchParams(location.search).get("pmid");
@@ -185,3 +187,5 @@
     renderStudy(article,catalogOnly,issue,catalog?.studies||[]);
   }).catch(()=>{status.textContent="Unable to load the study. Use the study library or PubMed.";});
 })();
+
+}
