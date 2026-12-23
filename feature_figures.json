@@ -165,6 +165,28 @@
         }
       ],
       "note": "Both groups were compared with standard care (n = 136). The vertical line at zero indicates no difference. Both intervals cross zero."
+    },
+    "safety": {
+      "type": "bars",
+      "basis": "Safety outcome",
+      "title": "Hypernatremia",
+      "unit": "%",
+      "max": 20,
+      "rows": [
+        {
+          "label": "Vitamin C + hydrocortisone (24/128)",
+          "value": 18.8
+        },
+        {
+          "label": "Hydrocortisone alone (11/122)",
+          "value": 9.0
+        },
+        {
+          "label": "Standard care (9/136)",
+          "value": 6.6
+        }
+      ],
+      "note": "Reported event rates. The abstract did not give confidence intervals for this comparison."
     }
   }
 }

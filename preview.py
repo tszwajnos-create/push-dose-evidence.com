@@ -38,9 +38,9 @@ with sync_playwright() as p:
   t.fill('#search','norecordhere')
   verify(t.is_visible('.empty-state'))
   t.fill('#search','')
-  t.click('.issue-tile[data-date="2026-12-16"]')
+  t.fill('#issue-calendar','2026-12-16')
   verify(t.is_visible('.empty-state'))
-  t.click('.issue-tile[data-date="2026-12-22"]')
+  t.fill('#issue-calendar','2026-12-22')
   t.click('.study-link >> nth=0')
   t.wait_for_selector('.research-header')
   t.click('#reading-mode')
@@ -79,4 +79,30 @@ with sync_playwright() as p:
   t.click('.directory a >> nth=0')
   t.wait_for_selector('.browse-item')
  for fn in [home,browse,pdf,arch,mobile]:check(fn.__name__,fn)
+ goto('study')
+ t.locator('#outcomes').scroll_into_view_if_needed()
+ t.screenshot(path=out+'/outcomes.jpg')
+ t.set_viewport_size(dict(width=1440,height=960))
+ goto('home')
+ t.locator('.continued').scroll_into_view_if_needed()
+ t.screenshot(path=out+'/continued.jpg')
+ t.locator('.continued').evaluate("e=>e.scrollIntoView()")
+ t.screenshot(path=out+'/continued.jpg')
  b.close()
+
+from pathlib import Path
+import re,json,urllib.parse
+missing=set()
+paths=set()
+ids={str(a['pmid']) for a in json.load(open('catalog.json'))['studies']}
+for path in Path('.').rglob('index.html'):
+ for href in re.findall(r'(?:href|src)="([^"]+)"',path.read_text()):
+  u=urllib.parse.urlsplit(href)
+  if u.scheme or not u.path:continue
+  target=path.parent/u.path
+  if target.is_dir():target=target/'index.html'
+  paths.add(target.resolve())
+  if not target.is_file():missing.add(str(target))
+  if 'pmid=' in u.query and u.query.split('pmid=')[-1] not in ids:missing.add(href)
+print('LINKS',len(paths),'missing',len(missing),sorted(missing)[:8])
+

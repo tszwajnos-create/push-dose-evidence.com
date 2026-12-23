@@ -94,7 +94,7 @@
   const icon = document.createElement('link');
   icon.rel = 'icon';
   icon.href = url('folio.svg');
-  document.head.append(icon);
+  if(!one('link[rel="icon"]'))document.head.append(icon);
   const links = [
     ['', 'Latest issue'], ['archive/', 'Archive'], ['browse/', 'Study library'],
     ['browse/?view=topics','Clinical topics'], ['browse/?view=designs','Study designs'],
@@ -143,6 +143,10 @@
 })();
 (() => {
   const feed=document.querySelector('.static-feed');
+  document.querySelectorAll('.static-study h3 a[title]').forEach(a=>{if(a.title)a.textContent=a.title;});
+  const important=document.querySelector('.issue-sidebar .method-details')?.closest('.sidebar-section');
+  const rail=document.querySelector('.issue-sidebar');
+  if(important && rail)rail.insertBefore(important,rail.children[1]||null);
   if(feed){
     const following=document.createElement('div');
     following.className='following';

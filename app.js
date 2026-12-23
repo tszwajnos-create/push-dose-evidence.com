@@ -247,6 +247,7 @@ function featureOrder(articles, date) {
   return [...articles].sort((a,b)=>Number(low(a))-Number(low(b)) || (Number(b.score)||0)-(Number(a.score)||0) || String(b.date||"").localeCompare(String(a.date||"")));
 }
 function articleDateLabel(article) {
+  if (article.date && article.date>state.date)return "Journal date "+formatDate(article.date);
   return (olderEvidence(article, state.date) ? "Earlier publication · " : "Published ") + formatDate(article.date);
 }
 // Signed differences and ratios share one axis per endpoint. Never infer a
@@ -277,9 +278,33 @@ function clinicalPlot(f, article) {
     ${f.quote?'<details><summary>View source statement</summary><p>'+e(f.quote)+'</p></details>':''}</figure>`;
 }
 
-function featureGraphic(article, position) {
+// For source-reported longitudinal outcomes and NNT/NNH, display only
+// explicitly supplied timepoints and estimates. Do not interpolate or
+// derive a treatment threshold from rounded percentages.
+function observedSeries(f,article) {
+  const e=htmlEscape;
+  if(!f.title||!f.note||!f.unit||!f.basis||!f.rows?.length||!sourceLink(article))return "";
+  const counts=f.type==="number-needed";
+  if(!counts && f.type!=="timepoints")return "";
+  if(counts && !["NNT","NNH"].includes(f.unit))return "";
+  if(f.rows.some(r=>!r.label||!r.period||!Number.isFinite(r.value)||(counts&&r.value<1)))return "";
+  const low=Math.min(0,...f.rows.map(r=>r.value)),high=Math.max(0,...f.rows.map(r=>r.value));
+  if(high===low)return "";
+  const pos=v=>100*(v-low)/(high-low);
+  const rows=f.rows.map(r=>`<div class="series-row">
+    <span>${e(r.period)} · ${e(r.label)}${Number.isInteger(r.n)&&r.n>0?' (n = '+r.n+')':''}</span>
+    <strong>${r.value} ${e(f.unit)}</strong>
+    ${counts?'':`<div class="series-scale" aria-hidden="true"><b style="left:${Math.min(pos(0),pos(r.value))}%;width:${Math.abs(pos(0)-pos(r.value))}%"></b></div>`}
+    </div>`).join('');
+  return `<figure class="feature-graphic"><div class="graphic-top">${e(f.basis)}</div><h4>${e(f.title)}</h4>
+    ${rows}${counts?'':`<div class="feature-axis"><span>${low}</span><span>${high}</span></div>`}
+    <figcaption>${e(f.note)} <a href="${e(sourceLink(article))}">Source ↗</a></figcaption></figure>`;
+}
+
+function featureGraphic(article, position, additional) {
   const feature = featureFigures[String(article.pmid || "")];
-  let figure = feature?.figure;
+  let figure = additional || feature?.figure;
+  if (additional && (!Array.isArray(additional.rows)||!additional.rows.length))return "";
   if (!figure || !Array.isArray(figure.rows) || !figure.rows.length) {
     const evidence = editorialVisuals[String(article.pmid || "")];
     const brief = sourceBriefs[String(article.pmid || "")];
@@ -295,12 +320,13 @@ function featureGraphic(article, position) {
     }
   }
   if (["interval","difference"].includes(figure.type)) return clinicalPlot(figure,article);
+  if(["number-needed","timepoints"].includes(figure.type))return observedSeries(figure,article);
   const rows = figure.rows;
   const metric = htmlEscape(figure.unit || "");
   const format = value => htmlEscape(String(value));
   let body = "";
   if (figure.type === "bars" && Number(figure.max)>0 && rows.every(r=>Number.isFinite(r.value)&&r.value>=0&&r.value<=figure.max)) {
-    body = '<div class="feature-bars">'+rows.map((r,i)=>'<div class="feature-row"><div class="feature-row-label"><span>'+htmlEscape(r.label)+'</span><strong>'+format(r.value)+metric+'</strong></div><div class="feature-track"><i style="width:'+((r.value/figure.max)*100).toFixed(2)+'%"></i></div></div>').join("")+'</div><div class="feature-axis"><span>0'+metric+'</span><span>'+format(figure.max)+metric+'</span></div>';
+    body = '<div class="feature-bars">'+rows.map((r,i)=>'<div class="feature-row"><div class="feature-row-label"><span>'+htmlEscape(r.label)+(Number.isInteger(r.n)&&r.n>0?' (n = '+r.n+')':'')+'</span><strong>'+format(r.value)+metric+'</strong></div><div class="feature-track"><i style="width:'+((r.value/figure.max)*100).toFixed(2)+'%"></i></div></div>').join("")+'</div><div class="feature-axis"><span>0'+metric+'</span><span>'+format(figure.max)+metric+'</span></div>';
   } else return "";
   return '<figure class="feature-graphic '+(position===0?'feature-dark':'feature-light')+'"><div class="graphic-top"><span>Study results</span><span>'+htmlEscape(figure.basis || "Abstract data")+'</span></div><h4>'+htmlEscape(figure.title)+'</h4>'+body+'<figcaption>'+htmlEscape(figure.note)+' <a href="'+htmlEscape(sourceLink(article))+'" target="_blank" rel="noopener noreferrer">Source ↗</a></figcaption>'+(figure.quote?'<details class="feature-source-quote"><summary>Quoted abstract statement</summary><p>'+htmlEscape(figure.quote)+'</p></details>':"")+'</figure>';
 }
@@ -375,7 +401,7 @@ function renderSecondary() {
 }
 function renderArticles() {
   const list = featureOrder(filteredArticles(), state.date);
-  byId("results-label").textContent = fmtNumber(list.length) + " studies";
+  byId("results-label").textContent = list.length===allArticles().length?"":fmtNumber(list.length)+" matching";
   byId("article-list").innerHTML = list.length ? makeArticleCard(list[0],0) +
     '<div class="following">'+(list.length>1?'<h2 class="continued">Also in this issue</h2>':'')+
     list.slice(1,state.visible).map((a,i)=>makeArticleCard(a,i+1)).join("")+'</div>'  :

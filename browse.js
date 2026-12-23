@@ -166,6 +166,7 @@ fetch("../catalog.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("H
   const view=qp.get("view");
   if(["topics","designs"].includes(view))buildDirectory(view,studies);
   if(qp.get("search"))$("study-search").focus();
+  if(location.hash==="#browse-form")form.scrollIntoView();
   const type=qp.get("type");if(type&&[...$("study-type").options].some(o=>o.value===type))$("study-type").value=type;
   show();
 }).catch(err=>{console.warn("Study index fetch failed",err);if(qp.get("saved")==="1" || window.PDEReader.savedCount())show();else $("study-result-count").textContent="Search index unavailable; recently indexed studies are listed below.";});

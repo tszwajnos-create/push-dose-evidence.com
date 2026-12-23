@@ -5,6 +5,10 @@
         result=document.getElementById("pdf-results"), form=document.getElementById("pdf-filters");
   if(!root||!date||!query||!availability||!result||!form)return;
   const days=[...root.querySelectorAll(".pdf-day")];
+  for(const card of root.querySelectorAll('.pdf-entry[data-pdf-state="record"]')){
+    const label=card.querySelector('.pdf-state');
+    if(label && label.textContent.includes("Publisher"))label.textContent="Publisher / PubMed · Access unverified";
+  }
   const fields=['journal','topic','study_type'];
   const filters=new Map();
   const records=new Map();
