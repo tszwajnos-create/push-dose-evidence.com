@@ -6,6 +6,7 @@ name: Daily Literature Update
     branches: [main]
     paths:
       - 'update.py'
+      - 'surveillance.py'
       - 'test_update.py'
       - 'evidence_briefs.py'
       - 'enrich_abstracts.py'
@@ -19,6 +20,7 @@ name: Daily Literature Update
 
 permissions:
   contents: write
+  pages: write
 
 concurrency:
   group: push-dose-publishing
@@ -27,7 +29,8 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 70
+    if: github.ref == 'refs/heads/main'
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -44,8 +47,13 @@ jobs:
         run: |
           python -m unittest -v test_update.py test_trials.py test_static.py test_archive.py test_evidence_briefs.py test_reviews.py
           node test_browser.cjs
+          node --check reader.js
+          python -m unittest test_fieldbook
 
       - name: Retrieve and screen literature
+        id: retrieval
+        timeout-minutes: 40
+        continue-on-error: true
         run: python update.py
 
       - name: Refresh Next Dose ClinicalTrials.gov watchlist
@@ -75,6 +83,10 @@ jobs:
       - name: Update permanent issue pages and study-type catalog
         run: python build_archive.py
 
+      - name: Check recalls, publisher feed and publication notices
+        timeout-minutes: 8
+        run: python surveillance.py "${{ steps.retrieval.outcome }}"
+
       - name: Check generated JSON
         run: |
           python -m json.tool reports.json > /dev/null
@@ -82,10 +94,11 @@ jobs:
           if [ -f trials.json ]; then python -m json.tool trials.json > /dev/null; fi
 
       - name: Publish new daily report to repository
+        id: publish
         run: |
           git config user.name "Literature Bot"
           git config user.email "bot@users.noreply.github.com"
-          git add reports.json index.html archive_index.json catalog.json briefs.json archive/ browse/ issues/ pdfs/index.html
+          git add surveillance.json reports.json index.html archive_index.json catalog.json briefs.json archive/ browse/ issues/ pdfs/index.html
           if [ -f data/historical.json ]; then git add data/historical.json; fi
           if [ -f trials.json ]; then git add trials.json; fi
           if git diff --cached --quiet; then
@@ -94,10 +107,31 @@ jobs:
             git commit -m "Daily literature update"
             # Reconcile source/code changes that arrived while searches ran.
             git fetch origin main
-            git -c rebase.autoStash=true rebase -X theirs origin/main
+            git -c rebase.autoStash=true rebase origin/main
             git push origin HEAD:main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Publication note
+      - name: Request a Pages build for bot commits
+        if: steps.publish.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          echo "The report commit updates GitHub data. GitHub Pages deployment must be confirmed independently." >> "$GITHUB_STEP_SUMMARY"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          echo "Requested Pages build for $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Report source failures after publishing status
+        if: always()
+        run: |
+          python - <<'PYTHON'
+          import json
+          state = json.load(open("surveillance.json"))
+          report = json.load(open("reports.json"))["reports"][0]
+          for source, result in state["sources"].items():
+              if result["status"] != "ok":
+                  print(f"::warning::{source} did not refresh")
+          if report.get("failed_topics"):
+              print("::warning::Partial literature coverage")
+          if state["outcome"] != "success":
+              raise SystemExit("Literature retrieval failed. Previous records retained.")
+          PYTHON

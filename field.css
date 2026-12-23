@@ -117,3 +117,13 @@ h1{font-size:clamp(37px,7vw,55px)}.strip a{font-size:12px;padding:7px 0}.strip b
 .paper{padding-top:23px}.paper p:not(.note){font-size:18px}.paper h1{font-size:33px}
 }
 @media print{body,.paper{display:block}.rail,header,.actions,.paper aside,button{display:none}}
+header button,.summary a{white-space:nowrap;flex-shrink:0}
+header input{flex:1}
+.summary a{font-size:13px}
+.row.active .pick strong{text-decoration:underline;text-decoration-color:#f1b2a4;text-decoration-thickness:2px;text-underline-offset:4px}
+#peek h2{margin:18px 0 10px}
+#peek .extract{font-size:18px}
+#peek .links{border-top:1px solid #ccc8bb;padding-top:16px}
+@media(min-width:1080px){.pick:hover .number{color:var(--red)}.row:not(.active) .pick:hover .number{font-size:0}.row:not(.active) .pick:hover .number:after{content:'→';font:18px Arial}}
+@media(max-width:1079px){.row.active .pick strong{text-decoration:none}}
+@media(max-width:520px){.summary{flex-wrap:wrap;gap:5px;padding-bottom:16px}.summary a{margin-right:auto}.tools select{flex:1 1 42%}.chips{gap:6px}.chips button{padding:9px 7px}.row button{height:44px}.work{padding-inline:16px}.pick strong{font-size:22px}.title{padding-top:22px}.label{font-size:11px}}
