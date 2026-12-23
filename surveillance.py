@@ -11,7 +11,7 @@ from update import request_bytes, LOCAL_TIME, error_detail
 
 FILE = Path("surveillance.json")
 FEEDS = {
-    "FDA Drug Safety": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/drug-safety-communications/rss.xml",
+    "FDA drug recalls": "",
     "NEJM contents": "https://www.nejm.org/action/showFeed?jc=nejm&type=etoc&feed=rss",
 }
 NOTICE = {"RetractionIn": "Retracted", "ErratumIn": "Correction",
@@ -65,6 +65,24 @@ def notices(ids):
     return {"checked": len(seen), "flags": flags}
 
 
+def recalls():
+    today = dt.datetime.now(LOCAL_TIME).date()
+    start = today - dt.timedelta(days=13)
+    endpoint = "https://api.fda.gov/drug/enforcement.json?"
+    query = f"search=report_date:[{start:%Y%m%d}+TO+{today:%Y%m%d}]&sort=report_date:desc&limit=100"
+    response = json.loads(request_bytes(endpoint + query))
+    count = response["meta"]["results"]["total"]
+    rows = {}
+    for entry in response["results"]:
+        code = entry["recall_number"]
+        if not re.fullmatch(r"[A-Za-z0-9-]+", code):
+            continue
+        rows[code] = dict(title=entry["product_description"][:220], code=code,
+            url=endpoint+"search=recall_number:%22"+code+"%22",
+            date=dt.datetime.strptime(entry["report_date"], "%Y%m%d").date().isoformat())
+    return {"checked":len(response["results"]), "available":count, "items":list(rows.values())}
+
+
 def refresh(outcome):
     state = json.loads(FILE.read_text()) if FILE.exists() else {}
     now = dt.datetime.now(LOCAL_TIME).isoformat(timespec="seconds")
@@ -78,7 +96,12 @@ def refresh(outcome):
     ids = sorted({str(a['pmid']) for a in json.load(open("catalog.json"))["studies"] if str(a.get("pmid")).isdigit()})
     for name in [*FEEDS, "PubMed notices"]:
         try:
-            result = notices(ids) if name not in FEEDS else parse_feed(request_bytes(FEEDS[name]),name)
+            if name.startswith("FDA"):
+                result = recalls()
+            elif name in FEEDS:
+                result = parse_feed(request_bytes(FEEDS[name]),name)
+            else:
+                result = notices(ids)
             sources[name] = dict(result, asof=now, status="ok")
             print("VERIFY", name, result["checked"], len(result.get("items",result.get("flags",{}))))
         except Exception as exc:
