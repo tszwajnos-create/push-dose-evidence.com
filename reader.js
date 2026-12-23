@@ -27,7 +27,7 @@ const items=r=>[...r.articles,...(r.secondary_articles||[])];
 for(const r of [...issues].reverse())for(const a of items(r)){
  const k=String(a.pmid); byID.set(k,{...byID.get(k),...a,pmid:k,issue:r.date});
 }
-const library=[...byID.values()], sources=health?.sources||{}, flags=sources['PubMed notices']?.flags||{};
+const library=[...byID.values()].sort((a,b)=>(b.issue||'').localeCompare(a.issue||'')||(b.date||'').localeCompare(a.date||'')), sources=health?.sources||{}, flags=sources['PubMed notices']?.flags||{};
 const file=a=>files?.articles?.[a.pmid]||{};
 const blocked=a=>file(a).status==='retracted'||flags[a.pmid]?.some(([s])=>s==='Retracted');
 const stored=a=>!blocked(a)&&file(a).status==='stored'&&file(a).bytes>0&&/^\d+$/.test(a.pmid);
@@ -50,7 +50,13 @@ const saved=get('pde-reading-v1',{}), follows=get('field-follows',[]), previous=
 const pmid=a=>url('study/?pmid='+enc(a.pmid)), pub=a=>'https://pubmed.ncbi.nlm.nih.gov/'+enc(a.pmid)+'/';
 const issueURL=d=>url('issues/'+d+'/');
 const quick=a=>quotes?.briefs?.[a.pmid]||{};
-const result=a=>quick(a).result_quotes?.find(t=>!/^((main )?outcome|methods|objectives?)/i.test(t));
+// Only an explicitly headed results section is automatically labeled as results.
+const result=a=>{
+ const text=a.abstract||'';
+ const section=text.match(/(?:^|\s)(?:RESULTS?|FINDINGS):?\s+([\s\S]+?)(?=\s+(?:CONCLUSIONS?(?: AND RELEVANCE)?|INTERPRETATION|DISCUSSION|LIMITATIONS|FUNDING|TRIAL REGISTRATION):?\s|$)/);
+ if(section)return section[1].trim();
+ return '';
+};
 const cleanLink=x=>/^https:\/\//i.test(x||'')?e(x):'';
 function links(a){
  const f=file(a),full=cleanLink(f.source_pdf||a.pdf_url||a.full_text_url);
@@ -60,7 +66,7 @@ const warning=a=>(flags[a.pmid]||[]).map(([kind,key])=>'<a class="warning" href=
 const state=a=>saved[a.pmid]||{};
 const actions=a=>'<div class="actions"><button data-save="'+a.pmid+'" aria-pressed="'+!!state(a).saved+'">'+icon('saved')+(state(a).saved?'Saved':'Save')+'</button><button data-read="'+a.pmid+'">'+(state(a).read?'✓ Read':'Mark read')+'</button></div>';
 const partial=!!(latest.failed_topics?.length||/incomplete/i.test(latest.search_status));
-const failed=health?.outcome==='failure'&&health.attempt.slice(0,10)>=latest.date;
+const failed=health?.outcome==='failure'&&(health.attempt||'').slice(0,10)>=latest.date;
 const status=failed?'Search failed':partial?'Partial coverage':latest.date!==today?'Last search':'Search complete';
 const header=()=>`<a class="skip" href="#content">Skip to content</a><aside class="rail">
 <a class="logo" href="${root}"><img width="43" height="43" alt="" src="${url('folio.svg')}"><span>Push Dose<br>Evidence</span></a>
@@ -74,7 +80,10 @@ function excerpt(a){
  if(blocked(a))return '';
  const quote=result(a),text=quote||a.abstract||'';
  if(!text)return '<p>No indexed abstract in this record.</p>';
- const part=text.length>680?text.slice(0,680).replace(/\s+\S*$/,'')+'…':text;
+ const sentences=text.split(/(?<=[.!?])\s+(?=[A-Z])/);
+ let part=sentences[0];
+ for(let i=1;i<sentences.length&&part.length+sentences[i].length<680;i++)part+=' '+sentences[i];
+ if(part!==text)part+=' …';
  return '<h3>'+(quote?'Results excerpt':'Abstract excerpt')+'</h3><p class="extract">'+e(part)+'</p>';
 }
 function plot(a){
@@ -92,7 +101,7 @@ function preview(a){
  return `<div class="label">Quick read <span>PMID ${e(a.pmid)}</span></div>${warning(a)}<h2><a href="${pmid(a)}">${e(figures?.[a.pmid]?.headline||a.title)}</a></h2><small>${e(a.journal)} · ${e(journalDate(a))}</small>${plot(a)||excerpt(a)}<a class="primary" href="${pmid(a)}">Read record →</a>${actions(a)}${links(a)}`;
 }
 function row(a,i){
- const extra=stored(a)?' · PDF':'';
+ const extra=(stored(a)?' · PDF':'')+(a.previously_secondary?' · Previously listed':'')+(a.late_indexed?' · Late indexed':'');
  return `<article class="row" data-key="${a.pmid}"><a class="pick" href="${pmid(a)}"><span class="number">${String(i+1).padStart(2,'0')}</span><span><span class="subject">${e(a.topic)} <span> / ${e(design(a))}</span></span><strong>${e(a.title)}</strong><small>${e(a.journal)} · ${e(journalDate(a))}${page!=='inbox'&&a.issue?' · Found '+short(a.issue):''}${extra}${state(a).read?' · Read':''}</small></span></a><button aria-label="Save study ${i+1}" title="Save" aria-pressed="${!!state(a).saved}" data-save="${a.pmid}">${icon('saved')}</button>${warning(a)}</article>`;
 }
 let rows=[],current,limit=30;
@@ -125,6 +134,7 @@ function inbox(){
  }
  all('[data-lane]').forEach(b=>b.onclick=()=>show(b.dataset.lane));
  show('articles');
+ if(!issue.articles.length&&issue.secondary_articles?.length){ const note=document.createElement('p');note.className='note';note.textContent=issue.secondary_articles.length+' broader records are available in the Broader tab.';$('#rows').append(note); }
 }
 function discovery(){
  const term=params.get('q')||'';

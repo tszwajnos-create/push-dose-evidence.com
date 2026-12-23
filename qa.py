@@ -121,3 +121,9 @@ with sync_playwright() as p:
  for fn in [inbox,desk,filt,pdf,mobile,catchup,fail]:check(fn.__name__,fn)
  b.close()
 print('VERIFY 404s',[l[:130] for l in open('/tmp/server.log') if '404' in l][:4])
+
+import ssl,urllib.request
+for host in ['https://push-dose-evidence.com','https://www.push-dose-evidence.com','http://push-dose-evidence.com']:
+ try:
+  with urllib.request.urlopen(host,timeout=15) as r: print('HTTPS',host,r.status,r.url)
+ except Exception as exc: print('HTTPS',host,str(exc))
