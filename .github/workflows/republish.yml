@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   republish:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' || (github.event.workflow_run.name == 'Daily Literature Update' && github.event.workflow_run.conclusion == 'failure') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -32,3 +32,4 @@ jobs:
       - name: Publication note
         run: |
           echo "Requested a Pages rebuild from main." >> "$GITHUB_STEP_SUMMARY"
+

@@ -33,7 +33,8 @@ jobs:
       - name: Test browser startup with actual report
         run: |
           node test_browser.cjs
-          node test_reader.cjs
+          python -m pip install playwright==1.55.0
+          python test_fieldbook_browser.py
       - name: Check website assets
         run: |
           test -s index.html
@@ -51,3 +52,4 @@ jobs:
           python -m json.tool archive_index.json > /dev/null
           python -m json.tool catalog.json > /dev/null
           python -m json.tool briefs.json > /dev/null
+

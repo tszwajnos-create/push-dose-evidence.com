@@ -7,6 +7,8 @@ name: Rebuild editorial presentation
     paths:
       - 'index.html'
       - 'styles.css'
+      - 'field.css'
+      - 'test_fieldbook_browser.py'
       - 'archive.css'
       - 'app.js'
       - 'reader.js'
@@ -54,10 +56,10 @@ jobs:
           node --check study.js
           node --check browse.js
           node test_browser.cjs
-          node test_reader.cjs
           python render_static.py
           python build_archive.py
-          node test_browse.cjs
+          python -m pip install playwright==1.55.0
+          python test_fieldbook_browser.py
       - name: Publish generated presentation
         run: |
           git config user.name "Literature Bot"
@@ -67,3 +69,4 @@ jobs:
             git commit -m "Rebuild editorial issue pages from existing data"
             git push origin HEAD:main
           fi
+
