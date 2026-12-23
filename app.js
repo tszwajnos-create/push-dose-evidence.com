@@ -585,6 +585,27 @@ function renderNextDose(data) {
       (url ? '<a href="' + url + '" target="_blank" rel="noopener noreferrer">View registered trial ↗</a>' : "") +
       '</article>';
   }).join("") : '<div class="empty-state">No selected active medication trials in the current registry snapshot.</div>';
+  if(!studies.length)return;
+  const grid=byId('trial-grid'), rows=[...grid.children];
+  const filters=document.createElement('div');
+  filters.className='registry-tools';
+  filters.innerHTML='<label>Find a trial<input type="search" placeholder="Drug, title or NCT number"></label><label>Recruitment<select><option value="">All statuses</option></select></label><label>Order<select><option>Registry selection</option><option>Primary completion date</option></select></label><output aria-live="polite"></output>';
+  grid.before(filters);
+  const [status,order]=filters.querySelectorAll('select'),term=filters.querySelector('input');
+  for(const v of new Set(studies.map(s=>s.status).filter(Boolean)))status.add(new Option(v.toLowerCase().replaceAll('_',' '),v));
+  function filterTrials(){
+    const indexes=studies.map((_,i)=>i);
+    if(order.selectedIndex)indexes.sort((a,b)=>(studies[a].primary_completion_date||'9999').localeCompare(studies[b].primary_completion_date||'9999'));
+    let count=0;
+    for(const i of indexes){
+      rows[i].hidden=!!((status.value&&studies[i].status!==status.value)||!rows[i].textContent.toLowerCase().includes(term.value.trim().toLowerCase()));
+      if(!rows[i].hidden)count++;
+      grid.append(rows[i]);
+    }
+    filters.querySelector('output').textContent=count+' of '+rows.length+' trials';
+  }
+  filters.oninput=filterTrials;
+  filterTrials();
 }
 if (byId("trial-grid")) fetchJSON("../trials.json").then(renderNextDose).catch(()=>{
   byId("trial-summary").textContent="Registry snapshot unavailable";

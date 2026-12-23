@@ -25,4 +25,118 @@ with sync_playwright() as p:
  t.screenshot(path=out+'/toggle.jpg')
  t.locator('.edition-body').evaluate('e=>e.scrollIntoView()')
  t.screenshot(path=out+'/below.jpg')
+ t.set_default_timeout(3000)
+ def goto(n):
+  t.goto('http://127.0.0.1:8765/'+routes[n])
+  t.wait_for_timeout(300)
+ def check(name,fn):
+  try:
+   fn()
+   print('PASS',name)
+  except Exception as e: print('FAIL',name,str(e)[:300])
+ def verify(x):
+  assert x
+ def home():
+  goto('home')
+  t.click('.lead-study [data-reading-action=save]')
+  t.click('#theme-button')
+  t.screenshot(path=out+'/dark.jpg')
+  t.click('#theme-button')
+  t.click('.issue-filter-panel summary')
+  t.fill('#search','norecordhere')
+  verify(t.is_visible('.empty-state'))
+  t.fill('#search','')
+  t.fill('#issue-calendar','2026-12-16')
+  verify(t.is_visible('.empty-state'))
+  t.fill('#issue-calendar','2026-12-22')
+  t.click('.study-link >> nth=0')
+  t.wait_for_selector('.research-header')
+  t.click('#reading-mode')
+  verify(t.is_visible('.reading-mode'))
+  with t.expect_download() as dl:t.click('#export-ris')
+  verify(dl.value.suggested_filename.endswith('.ris'))
+ def browse():
+  goto('library')
+  t.click('.more-filters summary')
+  t.select_option('#rank','80')
+  verify(t.locator('.browse-item').count()>0)
+  t.click('#study-reset')
+  t.fill('#study-search','sepsis')
+  t.locator('[data-compare]').first.click()
+  t.locator('[data-compare]').nth(1).click()
+  verify(t.is_visible('.compare-table'))
+  t.click('.saved-nav')
+  t.wait_for_selector('.browse-item')
+  verify(t.locator('.browse-item').count()==1)
+ def pdf():
+  goto('pdf')
+  t.select_option('#pdf-date','')
+  t.select_option('#pdf-filters label select >> nth=3',index=1)
+  verify(t.locator('.pdf-entry:visible').count()>0)
+ def arch():
+  goto('archive')
+  t.fill('#archive-date','2026-12-15')
+  t.click('#archive-open')
+  t.wait_for_selector('.static-study')
+ def mobile():
+  t.set_viewport_size(dict(width=390,height=844))
+  goto('home')
+  t.click('.menu')
+  t.click('#sections a[href$="browse/"]'); t.click('.index-links a[href*="view=topics"]')
+  t.wait_for_selector('.directory')
+  t.click('.directory a >> nth=0')
+  t.wait_for_selector('.browse-item')
+ def desk():
+  goto('study')
+  t.fill('#worksheet textarea >> nth=0','appraisal')
+  t.reload()
+  t.wait_for_selector('#worksheet')
+  verify(t.input_value('#worksheet textarea >> nth=0')=='appraisal')
+  with t.expect_download() as dl:t.click('#worksheet button')
+  verify('appraisal' in dl.value.path().read_text())
+  t.click('.lookup')
+  t.fill('dialog input','sepsis')
+  t.press('dialog input','Enter')
+  t.wait_for_selector('.browse-item')
+ def trial():
+  goto('trials')
+  t.fill('.registry-tools input','zzzzz')
+  verify(not t.locator('.trial-card:visible').count())
+  t.fill('.registry-tools input','')
+  t.select_option('.registry-tools select >> nth=1',index=1)
+  verify(t.locator('.trial-card:visible').count()>0)
+ def atlas():
+  goto('atlas')
+  t.locator('.atlas-nav a').nth(2).click()
+  t.wait_for_selector('.browse-item')
+ for fn in [home,browse,pdf,arch,desk,trial,atlas,mobile]:check(fn.__name__,fn)
+ goto('study')
+ t.locator('#outcomes').scroll_into_view_if_needed()
+ t.screenshot(path=out+'/outcomes.jpg')
+ t.set_viewport_size(dict(width=1440,height=960))
+ goto('home')
+ t.locator('.following').scroll_into_view_if_needed()
+ t.screenshot(path=out+'/continued.jpg')
+ t.locator('.following').evaluate("e=>e.scrollIntoView()")
+ t.screenshot(path=out+'/continued.jpg')
+ t.goto('http://127.0.0.1:8765/study/?pmid=42403165')
+ t.wait_for_selector('.research-header')
+ print('PASS historical secondary')
  b.close()
+
+from pathlib import Path
+import re,json,urllib.parse
+missing=set()
+paths=set()
+ids={str(a['pmid']) for a in json.load(open('catalog.json'))['studies']}
+for path in Path('.').rglob('index.html'):
+ for href in re.findall(r'(?:href|src)="([^"]+)"',path.read_text()):
+  u=urllib.parse.urlsplit(href)
+  if u.scheme or not u.path:continue
+  target=path.parent/u.path
+  if target.is_dir():target=target/'index.html'
+  paths.add(target.resolve())
+  if not target.is_file():missing.add(str(target))
+  if 'pmid=' in u.query and u.query.split('pmid=')[-1] not in ids:missing.add(href)
+print('LINKS',len(paths),'missing',len(missing),sorted(missing)[:8])
+

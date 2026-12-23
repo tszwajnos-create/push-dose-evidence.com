@@ -385,3 +385,26 @@ dialog::backdrop{background:#001d2cc9}
 .static-study.lead-study .article-actions{font-size:14px}
 @media(max-width:940px){.plate-switch{display:none}.plate{padding:0}.plate svg{height:100%;top:0}.archive-lead{padding:10px}}
 @media(max-width:670px){.archive-lead{display:none}.static-study.lead-study .article-meta{min-height:0;max-width:100%}.edition-body .following h2{margin-top:26px}.plate{width:100px}}
+.desk .take{padding:0;border:0;margin:12px 0}
+.desk .take h2{display:none}
+.desk .take p{font:clamp(21px,1.9vw,28px)/1.4 var(--serif);letter-spacing:-.025em}
+.desk .context{background:var(--wash);padding:15px 20px;font-size:16px}
+.article-contents h2,.publication-sidebar h2{font:bold 15px var(--sans);letter-spacing:0}
+.article-contents a{border-top:1px solid var(--line);padding-block:10px}
+.reader-section{scroll-margin-top:18px}
+.reader-section h2{margin:20px 0}
+#worksheet label{margin:18px 0;font-size:16px}
+textarea{font:16px/1.55 var(--sans);color:var(--ink);background:var(--paper);border:1px solid var(--muted);width:100%;resize:vertical;padding:12px}
+#worksheet span{font-size:14px;color:var(--muted)}
+.values{border-collapse:collapse;width:100%;margin:18px 0;font-size:14px;text-align:left}
+.values td,.values th{padding:10px 6px;border-bottom:1px solid var(--line);text-align:left}
+.values caption{text-align:left;font-weight:bold}
+.table-switch{font:14px var(--sans);text-decoration:underline}
+@media(max-width:1050px){.article-contents{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap}.article-contents a{border-top:0}}
+@media print{.plate,.plate-switch,.lookup,.menu,.table-switch{display:none}body .lead-study{display:block;box-shadow:none;color:black;background:white}}
+.registry-tools{display:flex;gap:1rem;align-items:end;flex-wrap:wrap;padding:1.3rem 0;border-block:1px solid currentColor;margin:1rem 0}
+.registry-tools label{flex:1 1 200px;font-size:.88rem}
+.registry-tools input,.registry-tools select{display:block;width:100%;margin-top:.3rem;font:inherit;color:inherit;background:transparent;border:1px solid currentColor;padding:.7rem}
+.registry-tools output{padding:.7rem 0}
+.trial-card[hidden]{display:none!important}
+#pdf-results+button{background:none;color:inherit;text-decoration:underline;padding:.6rem 0;border:0;cursor:pointer}
