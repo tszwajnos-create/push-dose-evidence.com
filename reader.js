@@ -20,7 +20,7 @@ themeMedia?.addEventListener?.('change',applyTheme);
 if(!$('link[rel=icon]')){
  const icon=document.createElement('link');icon.rel='icon';icon.href=url('journal/mark.svg');document.head.append(icon)
 }
-const css=document.createElement('link');css.rel='stylesheet';css.href=url('journal/print.css?v=visual1');css.media='print';
+const css=document.createElement('link');css.rel='stylesheet';css.href=url('journal/print.css?v=visual2');css.media='print';
 const ready=new Promise((ok,no)=>{css.onload=ok;css.onerror=no});
 document.head.append(css);
 async function json(name){
@@ -269,9 +269,9 @@ if(page==='calendar'){
  showVolume(location.hash.startsWith('#volume-')?location.hash.slice(8):$('[data-volume]')?.dataset.volume,false);
  main.addEventListener('click',ev=>{const a=ev.target.closest('[data-volume]');if(a){ev.preventDefault();history.replaceState(null,'',a.hash);showVolume(a.dataset.volume,true)}});
 }
-const mobile=matchMedia('(max-width:800px)');
+const mobile=typeof matchMedia==='function'?matchMedia('(max-width:800px)'):null;
 const filters=$('#filter .filters');
-if(filters){const d=document.createElement('details');d.className='mobile-filters';d.open=!mobile.matches;d.innerHTML='<summary>Research filters</summary>';filters.before(d);d.append(filters);mobile.addEventListener?.('change',ev=>{d.open=!ev.matches});}
+if(mobile&&filters?.before){const d=document.createElement('details');d.className='mobile-filters';d.open=!mobile.matches;d.innerHTML='<summary>Research filters</summary>';filters.before(d);d.append(filters);mobile.addEventListener?.('change',ev=>{d.open=!ev.matches});}
 document.addEventListener('click',ev=>{if(!ev.target.closest('header')&&$('#nav').classList.contains('open'))$('#menu').click()});
 main.addEventListener('click',ev=>{
  if(ev.target.dataset.set){
