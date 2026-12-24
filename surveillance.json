@@ -1,5 +1,5 @@
 {
-  "attempt": "2026-12-23T07:54:54-06:00",
+  "attempt": "2026-12-24T07:56:12-06:00",
   "outcome": "success",
   "sources": {
     "FDA drug recalls": {
@@ -181,11 +181,11 @@
           "date": "2026-12-16"
         }
       ],
-      "asof": "2026-12-23T07:54:54-06:00",
+      "asof": "2026-12-24T07:56:12-06:00",
       "status": "ok"
     },
     "NEJM contents": {
-      "checked": 54,
+      "checked": 55,
       "items": [
         {
           "title": "Blinatumomab in Pediatric Acute Lymphoblastic Leukemia",
@@ -230,11 +230,11 @@
           "doi": "10.1056/nejme2608684"
         }
       ],
-      "asof": "2026-12-23T07:54:54-06:00",
+      "asof": "2026-12-24T07:56:12-06:00",
       "status": "ok"
     },
     "PubMed notices": {
-      "checked": 525,
+      "checked": 543,
       "flags": {
         "42149702": [
           [
@@ -267,7 +267,7 @@
           ]
         ]
       },
-      "asof": "2026-12-23T07:54:54-06:00",
+      "asof": "2026-12-24T07:56:12-06:00",
       "status": "ok"
     }
   }
