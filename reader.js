@@ -20,7 +20,7 @@ themeMedia?.addEventListener?.('change',applyTheme);
 if(!$('link[rel=icon]')){
  const icon=document.createElement('link');icon.rel='icon';icon.href=url('journal/mark.svg');document.head.append(icon)
 }
-const css=document.createElement('link');css.rel='stylesheet';css.href=url('journal/print.css?v=mission2');css.media='print';
+const css=document.createElement('link');css.rel='stylesheet';css.href=url('journal/print.css?v=mission3');css.media='print';
 const ready=new Promise((ok,no)=>{css.onload=ok;css.onerror=no});
 document.head.append(css);
 async function json(name){

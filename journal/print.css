@@ -156,3 +156,12 @@ select option{background:var(--paper);color:var(--ink)}
 .publication-intro p{max-width:720px;margin:0 auto 7px}
 .publication-intro .intro-kicker{margin:0 auto 8px}
 @media(max-width:700px){.publication-intro{padding:18px 4px}.publication-intro h2{max-width:25ch}}
+
+/* Approved editorial banner: centered serif typography and flanking rules. */
+.publication-intro{padding:clamp(25px,3.2vw,44px) 0;border-bottom:1px solid var(--line);text-align:center}
+.publication-intro .intro-kicker{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2.5vw,34px);max-width:1100px;margin:0 auto 19px;font:600 clamp(11px,1.15vw,15px)/1.4 Georgia,serif;letter-spacing:.065em;color:var(--red)}
+.publication-intro .intro-kicker::before,.publication-intro .intro-kicker::after{content:"";height:1px;background:var(--gray);flex:1;min-width:12px}
+.publication-intro h2{font:400 clamp(25px,3.2vw,46px)/1.18 Georgia,"Times New Roman",serif;letter-spacing:-.025em;max-width:1200px;margin:0 auto 17px;text-wrap:balance}
+.publication-intro p:not(.intro-kicker){font:400 clamp(16px,1.65vw,23px)/1.4 Georgia,serif;max-width:940px;margin:0 auto 17px;text-wrap:balance}
+.publication-intro a{font:400 clamp(15px,1.4vw,19px)/1.5 Georgia,serif;text-underline-offset:5px}
+@media(max-width:700px){.publication-intro{padding:23px 0}.publication-intro .intro-kicker{gap:9px;margin-bottom:13px;letter-spacing:.035em}.publication-intro h2{max-width:28ch;margin-bottom:12px}.publication-intro p:not(.intro-kicker){margin-bottom:12px}}
