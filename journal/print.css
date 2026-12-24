@@ -165,3 +165,11 @@ select option{background:var(--paper);color:var(--ink)}
 .publication-intro p:not(.intro-kicker){font:400 clamp(16px,1.65vw,23px)/1.4 Georgia,serif;max-width:940px;margin:0 auto 17px;text-wrap:balance}
 .publication-intro a{font:400 clamp(15px,1.4vw,19px)/1.5 Georgia,serif;text-underline-offset:5px}
 @media(max-width:700px){.publication-intro{padding:23px 0}.publication-intro .intro-kicker{gap:9px;margin-bottom:13px;letter-spacing:.035em}.publication-intro h2{max-width:28ch;margin-bottom:12px}.publication-intro p:not(.intro-kicker){margin-bottom:12px}}
+
+/* Quiet editorial marginalia; decorative, never clinical data. */
+.publication-intro{position:relative;isolation:isolate}
+@media screen and (min-width:1200px){
+.publication-intro::before,.publication-intro::after{content:"";position:absolute;top:50%;transform:translateY(-50%);width:min(13%,200px);height:120px;background:currentColor;opacity:.075;pointer-events:none;z-index:-1;mask-repeat:no-repeat;mask-position:center;mask-size:contain}
+.publication-intro::before{left:0;mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 120' fill='none' stroke='black' stroke-width='0.8'%3E%3Cpath d='M0 95 Q45 8 98 42 T200 15 M0 105 Q45 18 98 52 T200 25 M0 115 Q45 28 98 62 T200 35 M0 125 Q45 38 98 72 T200 45 M0 135 Q45 48 98 82 T200 55 M0 145 Q45 58 98 92 T200 65'/%3E%3C/svg%3E")}
+.publication-intro::after{right:0;mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 120' fill='none' stroke='black' stroke-width='1.1' stroke-linejoin='round'%3E%3Cpath d='M0 64 H28 Q34 64 40 57 T52 64 H69 L75 70 83 24 91 92 99 64 H118 Q128 64 137 50 T155 64 H200'/%3E%3C/svg%3E")}
+}
