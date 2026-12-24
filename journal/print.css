@@ -105,3 +105,16 @@ nav:not(.open){display:none}nav.open{grid-template-columns:1fr 1fr;padding:8px}
 footer{flex-wrap:wrap}footer>div:first-child{width:100%}.paper .dateline{flex-wrap:wrap}
 }
 @media(max-width:390px){.utility a:nth-child(2){display:none}.dateline{flex-wrap:wrap}.issueHead>div{gap:10px}}
+.cover h1{letter-spacing:-.058em}
+.jump a{display:block;font-weight:600;padding:13px 0;border-bottom:1px solid var(--line)}
+#abstract,#club,#overview{scroll-margin-top:18px}
+.dates>a[aria-label]{display:inline-grid;place-items:center;min-width:28px;min-height:30px;font:23px/1 Arial}
+@media(max-width:800px){
+.jump{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 22px}
+.jump a{font:600 15px Text;padding:0 0 6px}
+.paper .columns{padding-top:18px}
+.cover .eyebrow,.links,.cite{font-size:13px}
+.cover h1{font-size:clamp(36px,9.6vw,60px)}
+.dateline{padding:9px 0 16px}
+.dates>a[aria-label]{min-width:24px}
+}

@@ -112,9 +112,9 @@ function home(){
  const edition=(t,l,arrow)=>t?`<a href="${issueURL(t.date)}" aria-label="${l} edition" title="${long(t.date)}">${arrow}</a>`:'';
  return `<div class="dateline"><div class="dates">${edition(older,'Previous','←')}<a href="${url(paths.calendar)}">${date(r.date,{weekday:'short',month:'long',day:'numeric',year:'numeric'})}</a>${edition(newer,'Next','→')}</div><a href="${url('editorial/?issue='+r.date)}">${e(h)} ↗</a></div>
  ${a?`<section class="lead ${image?'cover':chart?'quant':'solo'}">
- <div class="story">${label(a)}${warning(a)}
- <h1><a href="${pmid(a)}">${image?'Can thrombolysis help after 4.5 hours?':e(f.headline||a.title)}</a></h1>
- <p>${image?'In acute ischemic stroke, eight trials found better odds of an excellent 90-day outcome with late thrombolysis, alongside more symptomatic intracranial bleeding.':e(f.deck)}</p>
+ <div class="story">${image?label(a).replace("Systematic review / meta-analysis","Meta-analysis"):label(a)}${warning(a)}
+ <h1><a href="${pmid(a)}">${image?'Can thrombolysis help after 4.5&nbsp;hours?':e(f.headline||a.title)}</a></h1>
+ <p>${image?'Across eight trials in selected patients with ischemic stroke, late thrombolysis improved the odds of an excellent 90-day outcome but increased symptomatic intracranial bleeding.':e(f.deck)}</p>
  <div class="tools"><a class="read" href="${pmid(a)}">Read study　↗</a>${actions(a)}</div></div>
  ${image||chart||''}</section><div class="credit">${source(a)}${links(a)}</div>
  ${image&&chart?`<details class="evidence"><summary>View outcomes and confidence intervals</summary>${chart}</details>`:''}`:
@@ -144,7 +144,7 @@ function paper(a){
  <details id="club"><summary>Journal club notes</summary><small>Stored in this browser only. Exclude patient information.</small>
  ${['Population and setting','Intervention and comparison','Outcomes, uncertainty and harms','Limitations and applicability'].map((t,i)=>`<label>${t}<textarea rows="3">${e(notes[i])}</textarea></label>`).join('')}
  <button id="export">Export notes</button></details>`}</section>
- <aside>${!blocked(a)?'<a href="#overview">01　Overview</a><a href="#abstract">02　Abstract</a><a href="#club">03　Journal club</a>':''}<button id="ris">Export citation (RIS)</button><h2>Related research</h2>${related.map(b=>`<a href="${pmid(b)}">${e(b.title)}</a>`).join('')||nav('find')}</aside></div></article>`;
+ <aside>${!blocked(a)?'<div class="jump"><a href="#overview">01 Overview</a><a href="#abstract">02 Abstract</a><a href="#club">03 Journal club</a></div>':''}<button id="ris">Export citation (RIS)</button><h2>Related research</h2>${related.map(b=>`<a href="${pmid(b)}">${e(b.title)}</a>`).join('')||nav('find')}</aside></div></article>`;
 
  const download=(name,txt)=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
@@ -219,6 +219,7 @@ else main.innerHTML=page==='inbox'?home():directory();
 main.insertAdjacentHTML('beforebegin',`<div id="notice" role="status">${failed?'Latest search failed. Showing previously available records. ':latest.date<today?'Latest available edition · '+long(latest.date)+' ':''}${!historyData||!health||!files||!watch?'Some data unavailable. Check original sources.':''}</div>`);
 document.title=main.querySelector('h1').textContent+' | Push Dose Evidence';
 old.forEach(l=>l.remove());css.media='all';
+if(page==='study'&&$('.jump')&&matchMedia('(max-width:800px)').matches)$('#overview').prepend($('.jump'));
 const clubLink=$('a[href="#club"]');
 if(clubLink)clubLink.onclick=()=>{$('#club').open=true};
 $('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',$('#nav').classList.toggle('open'));
