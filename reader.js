@@ -72,7 +72,7 @@ const failed=health?.outcome==='failure'&&(health.attempt||'').slice(0,10)>=late
 const match=(a,q)=>q.toLowerCase().trim().split(/\s+/).every(w=>[a.title,a.abstract,a.topic,a.journal,a.authors,a.pmid,a.doi,design(a)].join(' ').toLowerCase().includes(w));
 
 const icons={saved:'M6 3h12v18l-6-4-6 4z',find:'M10 18a8 8 0 1 0 0-16 8 8 0 1 0 0 16M16 16l6 6'};
-const names={inbox:'Latest',calendar:'Past issues',week:'This week',find:'Research',watch:'Following',saved:'Saved',trials:'Clinical trials',files:'Full text',methods:'Methods',notices:'Safety & updates'};
+const names={inbox:'Daily edition',calendar:'Archive',week:'This week',find:'Research',watch:'Following',saved:'Saved',trials:'Clinical trials',files:'Full text',methods:'Methods',notices:'Safety & updates'};
 const nav=k=>`<a href="${url(paths[k])}" ${page===k?'aria-current="page"':''}>${names[k]}</a>`;
 const long=d=>date(d,{month:'long',day:'numeric',year:'numeric'});
 const coverage=r=>r.issue_type?'Retrospective selection':r===latest&&failed?'Search failed':r.failed_topics?.length||r.capped_searches?.length||r.searches_attempted>r.searches_succeeded?'Partial search':r.search_status||'Coverage unconfirmed';
@@ -85,8 +85,11 @@ const feature=a=>blocked(a)?{}:custom[a.pmid]||figures?.[a.pmid]||{};
 const category=a=>a.pmid==stent?'Observational study':design(a);
 const label=a=>`<div class="eyebrow"><a href="${url('browse/?topic='+enc(a.topic||''))}">${e(a.topic||'Research')}</a>　/　${e(category(a))}</div>`;
 const source=a=>`<div class="cite">${e(a.journal)} · ${e(journalDate(a))}</div>`;
-const row=a=>`<article class="row"><div>${label(a)}${warning(a)}<h3><a href="${pmid(a)}">${e(a.title)}</a></h3>${source(a)}</div><div>${actions(a)}${links(a)}</div></article>`;
-const art=a=>a.pmid==stroke&&!blocked(a)?`<figure class="art"><a href="${pmid(a)}"><img width="1536" height="1024" fetchpriority="high" src="${url('journal/cerebral.webp')}" alt="Illustrated profile of the brain and cerebral vessels"></a><figcaption>Editorial illustration · AI-generated, schematic</figcaption></figure>`:'';
+const row=(a,i=0)=>`<article class="row"><div class="index">${String(i+1).padStart(2,'0')}</div><div>${label(a)}${warning(a)}<h3><a href="${pmid(a)}">${e(a.title)}</a></h3>${source(a)}
+${!blocked(a)&&(feature(a).deck||result(a))?`<details><summary>${feature(a).deck?'Read summary':'Results excerpt'}</summary><p>${e(feature(a).deck||result(a))}</p></details>`:''}</div>
+<div class="access">${actions(a)}${links(a)}</div></article>`;
+const art=a=>a.pmid==stroke&&!blocked(a)?`<figure class="art"><a href="${pmid(a)}"><img width="1536" height="1024" fetchpriority="high" src="${url('journal/window.webp')}" alt="Conceptual illustration of a medication vial casting a shadow across a clock dial"></a><figcaption>AI-generated editorial illustration</figcaption></figure>`:'';
+
 function plot(a,f){
  if(!f?.rows?.length||blocked(a))return '';
  const bars=f.type==='bars',ratio=f.type==='interval',ref=ratio?1:0;
@@ -101,25 +104,25 @@ function plot(a,f){
  <figcaption>${e(f.note)} <a href="${pub(a)}">Source · PMID ${e(a.pmid)}</a></figcaption></figure>`
 }
 function home(){
- const r=issue, [a,...rest]=r.articles.filter(a=>!a.earlier&&!blocked(a)), f=a&&feature(a), image=a&&art(a);
+ const r=issue,[a,...rest]=r.articles.filter(a=>!a.earlier&&!blocked(a)),f=a&&feature(a);
  const other=[...r.articles.filter(a=>a.earlier||blocked(a)),...(r.secondary_articles||[])];
- const h=coverage(r);
- const older=issues[issues.indexOf(r)+1], newer=issues[issues.indexOf(r)-1];
- return `<div class="dateline"><span>${date(r.date,{weekday:'long'})}, ${long(r.date)}</span><a href="${url('editorial/?issue='+r.date)}">${e(h)} ↗</a></div>
- ${a?`<section class="lead ${image?'':'type'}">${image||''}<div>${label(a)}${warning(a)}
- <h1><a href="${pmid(a)}">${e(f.headline||a.title)}</a></h1>
- ${f.deck?`<p>${e(f.deck)}</p>`:''}${source(a)}
- <div class="tools"><a href="${pmid(a)}">Read study　→</a>${actions(a)}</div>${links(a)}</div>
- ${image?'':plot(a,f.figure)||`<aside><h2>In this issue</h2>${[...rest,...other].slice(0,3).map(s=>`<a href="${pmid(s)}">${e(s.title)}</a>`).join('')||nav('calendar')}</aside>`}</section>`:
+ const h=coverage(r),older=issues[issues.indexOf(r)+1], newer=issues[issues.indexOf(r)-1];
+ const image=a&&art(a);
+ const chart=a&&plot(a,f.figure);
+ const edition=(t,l,arrow)=>t?`<a href="${issueURL(t.date)}" aria-label="${l} edition" title="${long(t.date)}">${arrow}</a>`:'';
+ return `<div class="dateline"><div class="dates">${edition(older,'Previous','←')}<a href="${url(paths.calendar)}">${date(r.date,{weekday:'short',month:'long',day:'numeric',year:'numeric'})}</a>${edition(newer,'Next','→')}</div><a href="${url('editorial/?issue='+r.date)}">${e(h)} ↗</a></div>
+ ${a?`<section class="lead ${image?'cover':chart?'quant':'solo'}">
+ <div class="story">${image?label(a).replace("Systematic review / meta-analysis","Meta-analysis"):label(a)}${warning(a)}
+ <h1><a href="${pmid(a)}">${image?'Can thrombolysis help after 4.5&nbsp;hours?':e(f.headline||a.title)}</a></h1>
+ <p>${image?'Across eight trials in selected patients with ischemic stroke, late thrombolysis improved the odds of an excellent 90-day outcome but increased symptomatic intracranial bleeding.':e(f.deck)}</p>
+ <div class="tools"><a class="read" href="${pmid(a)}">Read study　↗</a>${actions(a)}</div></div>
+ ${image||chart||''}</section><div class="credit">${source(a)}${links(a)}</div>
+ ${image&&chart?`<details class="evidence"><summary>View outcomes and confidence intervals</summary>${chart}</details>`:''}`:
  `<h1>${h==='Search completed'&&!other.length?'No eligible studies identified':h==='Partial search'?'Search incomplete':other.length?'Other studies in this edition':'No featured studies available'}</h1><p class="reading">${e(r.note)}</p>`}
- <div class="columns issue"><section><h2>${rest.length?'More in this issue':'Additional research'}</h2>
- ${rest.map(s=>`<article class="second">${label(s)}${warning(s)}<h3><a href="${pmid(s)}">${e(feature(s).headline||s.title)}</a></h3><p>${e(feature(s).deck)}</p>${source(s)}${links(s)}</article>`).join('')}
- ${rest.length&&other.length?'<h2>Additional research</h2>':''}${other.map(row).join('')||(!rest.length?nav('calendar'):'')}</section>
- <aside>${a&&image&&f.figure?`<h2>Study results</h2>${plot(a,f.figure)}`:''}<div class="editions"><h2>Browse editions</h2>
- ${[newer,older].filter(Boolean).map(t=>`<a href="${issueURL(t.date)}">${long(t.date)}　→</a>`).join('')}${nav('calendar')}${nav('week')}</div></aside></div>`
+ <div class="issueHead"><h2>Research index</h2><div><button data-set="all" aria-pressed="true">All (${rest.length+other.length})</button><button data-set="treatment" aria-pressed="false">Treatment (${rest.length})</button><button data-set="more" aria-pressed="false">Broader research (${other.length})</button></div></div>
+ <section id="treatment">${rest.map(row).join('')||'<p>No further treatment studies.</p>'}</section><section id="moreResearch">${other.map((s,i)=>row(s,i+rest.length)).join('')||'<p>No additional studies listed.</p>'}</section>
+ <div class="dates end">${older?`<a href="${issueURL(older.date)}">← ${long(older.date)}</a>`:''}${nav('calendar')}${nav('week')}</div>`;
 }
-
-
 function paper(a){
  if(!a){$('#screen').innerHTML='<h1>Study unavailable</h1>'+nav('find');return}
  const f=feature(a),key='pde-notes-v1:'+id,notes=get(key,[]),brief=quick(a);
@@ -130,18 +133,18 @@ function paper(a){
  $('#screen').innerHTML=`<article class="paper"><div class="dateline"><a href="${a.issue?issueURL(a.issue):url('browse/')}">← ${a.issue?long(a.issue):'Research'}</a>${actions(a)}</div>
  ${label(a)}${warning(a)}<h1>${e(a.title)}</h1>${source(a)}
  <details><summary>Authors & identifiers</summary>${e(a.authors||'See source')}<p>PMID ${e(id)} · ${e(a.doi)}</p></details>
- ${links(a)}<div class="columns"><section>${blocked(a)?'<p>Retracted. Review the notice before citing.</p>':`
- <div class="eyebrow">Automated selection · Abstract level</div>
+ ${links(a)}<div class="columns"><section id="overview">${blocked(a)?'<p>Retracted. Review the notice before citing.</p>':`
+ <div class="eyebrow">Automated summary · Abstract level</div>
  ${f.deck||excerpt?`<p class="deck">${f.deck?e(f.deck):'Results excerpt · “'+e(excerpt)+'”'}</p>`:''}
  ${id===stroke?'<p><strong>Selection matters.</strong> Seven of eight trials used tissue mismatch imaging. Symptomatic intracranial hemorrhage occurred in 3% versus 1.2% of participants. Subgroup analyses were underpowered.</p>':''}
  ${plot(a,f.figure)}${plot(a,f.safety)}
- <h2>Indexed abstract</h2>${text||'<p>Full abstract unavailable here. Consult the original publication.</p>'}
+ <h2 id="abstract">Indexed abstract</h2>${text||'<p>Full abstract unavailable here. Consult the original publication.</p>'}
  ${a.abstract_truncated?'Excerpt only · '+links(a):''}
  ${brief.limitations_quotes?.length?'<h3>Limitations excerpt</h3>'+e(brief.limitations_quotes.join(' ')):''}
  <details id="club"><summary>Journal club notes</summary><small>Stored in this browser only. Exclude patient information.</small>
  ${['Population and setting','Intervention and comparison','Outcomes, uncertainty and harms','Limitations and applicability'].map((t,i)=>`<label>${t}<textarea rows="3">${e(notes[i])}</textarea></label>`).join('')}
  <button id="export">Export notes</button></details>`}</section>
- <aside>${art(a)}<button id="ris">Export citation (RIS)</button><h2>Related research</h2>${related.map(b=>`<a href="${pmid(b)}">${e(b.title)}</a>`).join('')||nav('find')}</aside></div></article>`;
+ <aside>${!blocked(a)?'<div class="jump"><a href="#overview">01 Overview</a><a href="#abstract">02 Abstract</a><a href="#club">03 Journal club</a></div>':''}<button id="ris">Export citation (RIS)</button><h2>Related research</h2>${related.map(b=>`<a href="${pmid(b)}">${e(b.title)}</a>`).join('')||nav('find')}</aside></div></article>`;
 
  const download=(name,txt)=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
@@ -177,7 +180,7 @@ function search(){
  $('#terms').innerHTML=(t?`<button id="toggle">${idx<0?'Follow':'Unfollow'} “${e(t)}”</button>`:'')+(page==='watch'?follows.map(v=>` <a href="?view=atlas&q=${enc(v)}">${e(v)}</a> `).join('')||'Enter a search to follow it on this device.':'');
  if(t)$('#toggle').onclick=()=>{if(idx<0)follows.push(t);else follows.splice(idx,1);put('field-follows',follows);refresh()};
  let count=0;$('#results').innerHTML=`<h2 aria-live="polite">${found.length} ${found.length===1?'study':'studies'}</h2><div id="list"></div><button id="more">Show more</button>`;
- const more=$('#more');more.onclick=()=>{$('#list').insertAdjacentHTML('beforeend',found.slice(count,count+20).map(row).join(''));count+=20;more.hidden=count>=found.length};more.click();
+ const more=$('#more');more.onclick=()=>{$('#list').insertAdjacentHTML('beforeend',found.slice(count,count+20).map((a,i)=>row(a,count+i)).join(''));count+=20;more.hidden=count>=found.length};more.click();
  }
  form.onsubmit=ev=>ev.preventDefault();form.oninput=refresh;refresh();
 }
@@ -185,7 +188,7 @@ function directory(){
  if(page==='calendar'){
  const months=[...new Set(issues.map(r=>r.date.slice(0,7)))];
  return `<h1>Past issues</h1><p>Browse by edition date. Figures count treatment studies. Issues through ${date(historyData?.end)} are retrospective selections.</p>
- ${months.map(m=>`<h2>${date(m+'-01',{month:'long',year:'numeric'})}</h2><div class="month">${issues.filter(r=>r.date.startsWith(m)).reverse().map(r=>`<a href="${issueURL(r.date)}">${short(r.date)} <small>${r.articles.length}</small></a>`).join('')}</div>`).join('')}`
+ ${months.map(m=>`<section class="period"><h2>${date(m+'-01',{month:'long',year:'numeric'})}</h2><div class="month">${issues.filter(r=>r.date.startsWith(m)).reverse().map(r=>`<a href="${issueURL(r.date)}">${short(r.date)} <small>${r.articles.length}</small></a>`).join('')}</div></section>`).join('')}`
  }
  if(page==='trials')return `<h1>Clinical trials</h1><p>Registrations from ClinicalTrials.gov · ${date(watch?.as_of)} · ${watch?.successful_queries||0} of ${watch?.attempted_queries||0} queries successful. Registry entries do not establish efficacy.</p>
  ${watch?.studies?.map(t=>`<article class="second"><div class="eyebrow">${e(t.status.replaceAll('_',' '))}　/　${e(t.nct_id)}</div><h3><a href="https://clinicaltrials.gov/study/${enc(t.nct_id)}">${e(t.title)} ↗</a></h3><p>${e(t.interventions?.map(i=>i.name).join(' · '))}</p><small>Enrollment ${e(t.enrollment||'unspecified')} ${e(t.enrollment_type?.toLowerCase())} · Primary completion ${e(t.primary_completion_date)} ${e(t.primary_completion_date_type?.toLowerCase())}</small></article>`).join('')||'No records available.'}`;
@@ -199,13 +202,15 @@ function directory(){
 }
 
 
-const brand=`<a class="word" href="${root}">Push Dose <em>Evidence</em></a>`;
+const brand=`<a class="word" href="${root}"><img width="39" height="39" src="${url('journal/mark.svg')}" alt="">Push Dose Evidence</a>`;
 const old=all('link[rel=stylesheet]').filter(l=>l!==css);
 document.querySelector('link[rel=icon]').href=url('journal/mark.svg');
-document.body.className='';
-document.body.innerHTML=`<a href="#screen" class="skip">Skip to content</a><header><div class="mast"><button id="menu" aria-expanded="false" aria-controls="nav"><svg width="22" height="18" viewBox="0 0 22 18" aria-hidden="true"><path d="M0 2h22M0 9h22M0 16h22" stroke="currentColor" stroke-width="2"/></svg><span>Sections</span></button>${brand}<div><a href="${url(paths.saved)}" aria-label="Saved">${icon('saved')}</a><a href="${url(paths.find)}" aria-label="Search">${icon('find')}<span>Search</span></a></div></div>
- <nav id="nav">${['inbox','find','calendar','trials','files','notices','methods','saved','watch','week'].map(nav).join('')}</nav></header>
- <main id="screen" tabindex="-1"></main><footer>${brand}<p>Independent literature surveillance for emergency medicine and pharmacotherapy</p>${nav('methods')} · ${nav('calendar')} · ${nav('find')}</footer>`;
+document.body.className=page;
+document.body.innerHTML=`<a href="#screen" class="skip">Skip to content</a><header>${brand}
+ <nav id="nav">${['inbox','calendar','trials','files','methods','find','week','watch','notices','saved'].map(nav).join('')}</nav>
+ <div class="utility"><a aria-label="Search" href="${url(paths.find)}">${icon('find')}</a><a aria-label="Saved" href="${url(paths.saved)}">${icon('saved')}</a>
+ <button id="menu" aria-label="All sections" aria-expanded="false" aria-controls="nav"><svg width="22" height="18" viewBox="0 0 22 18" aria-hidden="true"><path d="M0 4h22M0 13h22" stroke="currentColor" stroke-width="2"/></svg></button></div></header>
+ <main id="screen" tabindex="-1"></main><footer><div>${brand}<p>Emergency medicine and pharmacotherapy<br>Independent literature surveillance</p></div><div>${nav('find')}${nav('saved')}${nav('watch')}</div><div>${nav('methods')}${nav('notices')}${nav('calendar')}</div></footer>`;
 const main=$('#screen');
 if(path.startsWith('issues/')&&path.split('/')[1]!==issue.date)main.innerHTML='<h1>Edition unavailable</h1>'+nav('calendar');
 else if(page==='study')paper(byID.get(id));
@@ -214,9 +219,17 @@ else main.innerHTML=page==='inbox'?home():directory();
 main.insertAdjacentHTML('beforebegin',`<div id="notice" role="status">${failed?'Latest search failed. Showing previously available records. ':latest.date<today?'Latest available edition · '+long(latest.date)+' ':''}${!historyData||!health||!files||!watch?'Some data unavailable. Check original sources.':''}</div>`);
 document.title=main.querySelector('h1').textContent+' | Push Dose Evidence';
 old.forEach(l=>l.remove());css.media='all';
+if(page==='study'&&$('.jump')&&matchMedia('(max-width:800px)').matches)$('#overview').prepend($('.jump'));
+const clubLink=$('a[href="#club"]');
+if(clubLink)clubLink.onclick=()=>{$('#club').open=true};
 $('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',$('#nav').classList.toggle('open'));
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('#nav').classList.contains('open')){$('#menu').click();$('#menu').focus()}});
 main.addEventListener('click',ev=>{
+ if(ev.target.dataset.set){
+  const type=ev.target.dataset.set;
+  all('[data-set]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.set===type));
+  $('#treatment').hidden=type==='more';$('#moreResearch').hidden=type==='treatment';return;
+ }
  const b=ev.target.closest('[data-save],[data-read]');if(!b)return;
  const k=b.dataset.save||b.dataset.read,field=b.dataset.save?'saved':'read';
  saved[k]={...saved[k],[field]:!saved[k]?.[field]};put('pde-reading-v1',saved);
