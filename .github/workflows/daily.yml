@@ -86,6 +86,9 @@ jobs:
         timeout-minutes: 8
         run: python surveillance.py "${{ steps.retrieval.outcome }}"
 
+      - name: Generate search engine sitemap
+        run: python build_sitemap.py
+
       - name: Check generated JSON
         run: |
           python -m json.tool reports.json > /dev/null
@@ -97,7 +100,7 @@ jobs:
         run: |
           git config user.name "Literature Bot"
           git config user.email "bot@users.noreply.github.com"
-          git add surveillance.json reports.json index.html archive_index.json catalog.json briefs.json archive/ browse/ issues/ pdfs/index.html
+          git add sitemap.xml surveillance.json reports.json index.html archive_index.json catalog.json briefs.json archive/ browse/ issues/ pdfs/index.html
           if [ -f data/historical.json ]; then git add data/historical.json; fi
           if [ -f trials.json ]; then git add trials.json; fi
           if git diff --cached --quiet; then
