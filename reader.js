@@ -20,7 +20,7 @@ themeMedia?.addEventListener?.('change',applyTheme);
 if(!$('link[rel=icon]')){
  const icon=document.createElement('link');icon.rel='icon';icon.href=url('journal/mark.svg');document.head.append(icon)
 }
-const css=document.createElement('link');css.rel='stylesheet';css.href=url('journal/print.css?v=night1');css.media='print';
+const css=document.createElement('link');css.rel='stylesheet';css.href=url('journal/print.css?v=mission1');css.media='print';
 const ready=new Promise((ok,no)=>{css.onload=ok;css.onerror=no});
 document.head.append(css);
 async function json(name){
@@ -122,7 +122,7 @@ function home(){
  const image=a&&art(a);
  const chart=a&&plot(a,f.figure);
  const edition=(t,l,arrow)=>t?`<a href="${issueURL(t.date)}" aria-label="${l} edition" title="${long(t.date)}">${arrow}</a>`:'';
- return `<div class="dateline"><div class="dates">${edition(older,'Previous','←')}<a href="${url(paths.calendar)}">${date(r.date,{weekday:'short',month:'long',day:'numeric',year:'numeric'})}</a>${edition(newer,'Next','→')}</div><a href="${url('editorial/?issue='+r.date)}">${e(h)} ↗</a></div>
+ return `${!path&&!params.has("issue")?`<section class="publication-intro" aria-label="About Push Dose Evidence"><div><p class="intro-kicker">Independent medical literature surveillance</p><h2>From emerging research to informed practice.</h2></div><div><p>Daily literature updates in emergency medicine, critical care, toxicology and pharmacotherapy, for healthcare professionals.</p><a href="/editorial/#about">About the publication</a> <span aria-hidden="true">·</span> <a href="/editorial/">Our methodology →</a></div></section>`:""}<div class="dateline"><div class="dates">${edition(older,'Previous','←')}<a href="${url(paths.calendar)}">${date(r.date,{weekday:'short',month:'long',day:'numeric',year:'numeric'})}</a>${edition(newer,'Next','→')}</div><a href="${url('editorial/?issue='+r.date)}">${e(h)} ↗</a></div>
  ${a?`<section class="lead ${image?'cover':chart?'quant':'solo'}">
  <div class="story">${image?label(a).replace("Systematic review / meta-analysis","Meta-analysis"):label(a)}${warning(a)}
  <h1><a href="${pmid(a)}">${image?'Can thrombolysis help after 4.5&nbsp;hours?':e(f.headline||a.title)}</a></h1>
@@ -206,7 +206,7 @@ function directory(){
  ${watch?.studies?.map(t=>`<article class="second"><div class="eyebrow">${e(t.status.replaceAll('_',' '))}　/　${e(t.nct_id)}</div><h3><a href="https://clinicaltrials.gov/study/${enc(t.nct_id)}">${e(t.title)} ↗</a></h3><p>${e(t.interventions?.map(i=>i.name).join(' · '))}</p><small>Enrollment ${e(t.enrollment||'unspecified')} ${e(t.enrollment_type?.toLowerCase())} · Primary completion ${e(t.primary_completion_date)} ${e(t.primary_completion_date_type?.toLowerCase())}</small></article>`).join('')||'No records available.'}`;
  if(page==='notices')return '<h1>Safety & updates</h1><p>Source monitoring · '+e(health?.attempt)+'</p>'+Object.entries(sources).map(([name,s])=>`<h2>${e(name)}</h2>${e(s.error)}${(s.items||[]).map(t=>`<article class="second"><small>${e(t.date)} ${e(t.code)}</small><h3><a href="${cleanLink(t.url)}">${e(t.title)} ↗</a></h3></article>`).join('')}${s.flags?Object.keys(s.flags).map(k=>byID.has(k)?row(byID.get(k)):'').join('')||'No flagged records in this snapshot.':''}`).join('');
  const r=issue;
- return `<h1>Methods</h1><section class="reading"><p class="deck">Push Dose Evidence tracks emergency medicine and acute care pharmacotherapy. Automated screening prioritizes medication studies for daily reading.</p>
+ return `<h1>About &amp; methods</h1><section id="about" class="reading"><h2>About the publication</h2><p>Push Dose Evidence is an independent medical literature surveillance publication dedicated to making emerging acute care research more accessible to healthcare professionals.</p><h3>Our mission</h3><p>To help emergency medicine pharmacists, physicians, critical care clinicians, residents, educators and researchers stay informed through daily literature updates, scientific figures, source-linked evidence summaries and a searchable archive.</p><h3>Editorial transparency</h3><p>Automated searches monitor indexed medical literature, selected publisher feeds, clinical trial registrations and regulatory notices. Coverage is selective, not exhaustive. Automation and artificial intelligence assist with discovery, organization and presentation. Automated content has not undergone independent human peer review and is not a substitute for critical appraisal or clinical judgment.</p></section><section class="reading"><p class="deck">Push Dose Evidence tracks emergency medicine and acute care pharmacotherapy. Automated screening prioritizes medication studies for daily reading.</p>
  <p>Selection is based on titles and abstracts. Summaries are automated, without independent peer review. Check the linked publication for eligibility criteria, outcomes and corrections before applying a finding. PDF availability does not indicate full-text appraisal.</p>
  <h2>${long(r.date)} · ${e(coverage(r))}</h2><p class="reading">${e(r.note)}</p><p>${r.searches_attempted?`${r.searches_succeeded} of ${r.searches_attempted} searches completed. `:''}${r.records_unique??'Unknown'} unique records.</p>
  <details><summary>Source counts and limitations</summary>${Object.entries(r.source_counts||{}).map(([k,v])=>`<p>${e(k)} · ${e(v)}</p>`).join('')}<p>${e(historyData?.search_note)}</p></details>
@@ -230,7 +230,8 @@ else if(page==='study')paper(byID.get(id));
 else if(['saved','files','find','watch','week'].includes(page))search();
 else main.innerHTML=page==='inbox'?home():directory();
 main.insertAdjacentHTML('beforebegin',`<div id="notice" role="status">${failed?'Latest search failed. Showing previously available records. ':latest.date<today?'Latest available edition · '+long(latest.date)+' ':''}${!historyData||!health||!files||!watch?'Some data unavailable. Check original sources.':''}</div>`);
-document.title=main.querySelector('h1').textContent+' | Push Dose Evidence';
+document.title=page==='inbox'&&!path&&!params.has('issue')?'Push Dose Evidence | Emergency Medicine Pharmacotherapy':main.querySelector('h1').textContent+' | Push Dose Evidence';
+if(page==='methods'&&location.hash==='#about')document.getElementById('about')?.scrollIntoView();
 old.forEach(l=>l.remove());css.media='all';
 if(page==='study'&&$('.jump')&&matchMedia('(max-width:800px)').matches)$('#overview').prepend($('.jump'));
 const clubLink=$('a[href="#club"]');
