@@ -1,0 +1,6 @@
+# Publication checkpoint
+Read journal/ASSIGNMENT.md before resuming with Astra Medium. No production approval.
+Base and backup/before-first-edition at 51a43c962e132feba3265240ff6b3af1b5132fd2. Development editorial/first-edition.
+Read-only CI 51502015656 confirmed 525 catalog identifiers, 192 dated pages, ten live editions and all 175 stored PDF checksums. Daily workflow 13 UTC calls update, trial registry, abstract enrichment, review generation, render_static, build_archive and surveillance before committing generated files. PDF sync is separate.
+Design exploration 3aac6451ecd03c7bc36e9c39f24364060d2e07d6 run 51502540932. Run python journal/proofs/render.py for six compositions and twelve snapshots using Chrome. Nature Medicine's clear lead and STAT's varying story density informed hierarchy. Select the blue illustrated review for its distinctive identity, small-screen recognition and quick topic identification. Use the quieter type-led second option for days without artwork. Its print columns crowded long titles. Third option makes comparison fast but overweights one harm and fails without numerical data. Put effect sizes beside context below the article title instead.
+Next build new reader and styling, verify browser, publish private preview. No changes to production.
