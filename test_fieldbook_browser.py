@@ -31,7 +31,7 @@ def run():
             page.locator("#screen h1").wait_for()
             assert page.locator("#screen").is_visible()
         go()
-        assert page.locator(".strip a").count() > 0
+        assert page.locator(".lead a, .dateline a").count() > 0
         catalog = json.loads(Path("catalog.json").read_text())["studies"]
         manifest = json.loads(Path("data/pdf_manifest.json").read_text())["articles"]
         a = next(a for a in catalog if str(a.get("pmid","")).isdigit() and manifest.get(str(a["pmid"]),{}).get("status")!="retracted")
@@ -44,8 +44,10 @@ def run():
         go("study/?pmid="+pmid)
         assert page.locator(".paper").is_visible()
         if page.locator("textarea").count():
+            page.locator("#club summary").click()
             page.locator("textarea").first.fill("Review methods")
             page.reload()
+            page.locator("#club summary").click()
             page.locator("textarea").first.wait_for()
             assert page.locator("textarea").first.input_value()=="Review methods"
         for path in ("?view=week","browse/?view=atlas","archive/","trials/","pdfs/","editorial/","?view=notices"):
