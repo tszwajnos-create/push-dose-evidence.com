@@ -20,7 +20,7 @@ themeMedia?.addEventListener?.('change',applyTheme);
 if(!$('link[rel=icon]')){
  const icon=document.createElement('link');icon.rel='icon';icon.href=url('journal/mark.svg');document.head.append(icon)
 }
-const css=document.createElement('link');css.rel='stylesheet';css.href=url('journal/print.css?v=mission4');css.media='print';
+const css=document.createElement('link');css.rel='stylesheet';css.href=url('journal/print.css?v=mobile1');css.media='print';
 const ready=new Promise((ok,no)=>{css.onload=ok;css.onerror=no});
 document.head.append(css);
 async function json(name){
@@ -199,8 +199,10 @@ function search(){
 function directory(){
  if(page==='calendar'){
  const months=[...new Set(issues.map(r=>r.date.slice(0,7)))];
- return `<h1>Past issues</h1><p>Browse by edition date. Figures count treatment studies. Issues through ${date(historyData?.end)} are retrospective selections.</p>
- ${months.map(m=>`<section class="period"><h2>${date(m+'-01',{month:'long',year:'numeric'})}</h2><div class="month">${issues.filter(r=>r.date.startsWith(m)).reverse().map(r=>`<a href="${issueURL(r.date)}">${short(r.date)} <small>${r.articles.length}</small></a>`).join('')}</div></section>`).join('')}`
+ const years=[...new Set(months.map(m=>m.slice(0,4)))];
+ const palette=['#303b34','#51342e','#303e4b','#625744','#393b39','#45483a'];
+ return `<section class="room-intro"><div class="eyebrow">The permanent collection</div><h1>The Reading Room</h1><p>A record of discovery. A resource for practice.</p><p>Explore past editions of emergency medicine, critical care, toxicology and pharmacotherapy literature.</p></section><p class="room-note">Issues through ${date(historyData?.end)} are retrospective selections. Counts below refer to treatment studies.</p>${years.map(y=>`<section class="room-year"><h2>${y}</h2><div class="room-grid">${months.filter(m=>m.startsWith(y)).map((m,i)=>`<a class="room-volume" href="#volume-${m}" data-volume="${m}"><span class="room-cover" style="--cover:${palette[i%palette.length]}"><span class="room-imprint">Push Dose<br>Evidence</span><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M16 10H32C54 10 54 36 32 36H27" stroke-width="3.5"/><path d="M23 10V18 M14 18H32 M19 18V45H27V18 M23 45V59 M12 10H23" stroke-width="1.5"/><path d="M19 26H23 M19 33H23 M19 40H23" stroke-width=".8"/></g></svg><span class="room-month">${date(m+'-01',{month:'long'})}</span><span class="room-imprint">${y}</span><span class="room-number">Monthly collection · ${m.slice(5)}</span></span><span>${date(m+'-01',{month:'long',year:'numeric'})}</span><small>Explore collection ↗</small></a>`).join('')}</div></section>`).join('')}<div class="room-editions">${months.map((m,i)=>`<section id="volume-${m}" class="room-edition" ${i?'hidden':''}><h2>${date(m+'-01',{month:'long',year:'numeric'})}</h2>${issues.filter(r=>r.date.startsWith(m)).map(r=>`<a href="${issueURL(r.date)}"><span>${long(r.date)}</span><small>${r.articles.length} treatment studies ↗</small></a>`).join('')}</section>`).join('')}</div>`;
+
  }
  if(page==='trials')return `<h1>Clinical trials</h1><p>Registrations from ClinicalTrials.gov · ${date(watch?.as_of)} · ${watch?.successful_queries||0} of ${watch?.attempted_queries||0} queries successful. Registry entries do not establish efficacy.</p>
  ${watch?.studies?.map(t=>`<article class="second"><div class="eyebrow">${e(t.status.replaceAll('_',' '))}　/　${e(t.nct_id)}</div><h3><a href="https://clinicaltrials.gov/study/${enc(t.nct_id)}">${e(t.title)} ↗</a></h3><p>${e(t.interventions?.map(i=>i.name).join(' · '))}</p><small>Enrollment ${e(t.enrollment||'unspecified')} ${e(t.enrollment_type?.toLowerCase())} · Primary completion ${e(t.primary_completion_date)} ${e(t.primary_completion_date_type?.toLowerCase())}</small></article>`).join('')||'No records available.'}`;
@@ -244,6 +246,15 @@ $('#theme-button').onclick=()=>{
 };
 $('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',$('#nav').classList.toggle('open'));
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('#nav').classList.contains('open')){$('#menu').click();$('#menu').focus()}});
+if(page==='calendar'){
+ const showVolume=(m,scroll)=>{const target=document.getElementById('volume-'+m);if(!target)return;all('.room-edition').forEach(el=>el.hidden=el!==target);all('[data-volume]').forEach(el=>{if(el.dataset.volume===m)el.setAttribute('aria-current','true');else el.removeAttribute('aria-current')});if(scroll)target.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})};
+ showVolume(location.hash.startsWith('#volume-')?location.hash.slice(8):$('[data-volume]')?.dataset.volume,false);
+ main.addEventListener('click',ev=>{const a=ev.target.closest('[data-volume]');if(a){ev.preventDefault();history.replaceState(null,'',a.hash);showVolume(a.dataset.volume,true)}});
+}
+const mobile=matchMedia('(max-width:800px)');
+const filters=$('#filter .filters');
+if(filters){const d=document.createElement('details');d.className='mobile-filters';d.open=!mobile.matches;d.innerHTML='<summary>Research filters</summary>';filters.before(d);d.append(filters);mobile.addEventListener?.('change',ev=>{d.open=!ev.matches});}
+document.addEventListener('click',ev=>{if(!ev.target.closest('header')&&$('#nav').classList.contains('open'))$('#menu').click()});
 main.addEventListener('click',ev=>{
  if(ev.target.dataset.set){
   const type=ev.target.dataset.set;
