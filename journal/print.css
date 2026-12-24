@@ -249,3 +249,7 @@ footer a{padding:7px 0}
 }
 @media screen and (max-width:360px){header .utility>a[aria-label="Search"]{display:none}.filters{grid-template-columns:1fr}.room-imprint{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.room-cover{transition:none}}
+
+/* Daily editorial visual: source figures first, conceptual artwork otherwise. */
+.lead.illustrated{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:5%}.lead.illustrated h1{font-size:clamp(32px,3.6vw,58px);line-height:1.08}.lead .story>p:empty{display:none}.editorial-art{background:var(--figure,#ebeae1);color:var(--red);padding:clamp(12px,2vw,28px);border:1px solid var(--line);margin:0;align-self:center}.editorial-art svg{display:block;width:100%;height:auto}.editorial-art figcaption{border-top:1px solid var(--line);padding-top:10px;font-size:12px;color:var(--gray)}
+@media(max-width:800px){.lead.illustrated{display:flex;flex-direction:column;align-items:stretch;gap:18px}.lead.illustrated .story{display:contents}.lead.illustrated h1{font-size:clamp(30px,8vw,48px);margin:0}.lead.illustrated .editorial-art{order:1;width:100%}.lead.illustrated .story>p{order:2;margin:0}.lead.illustrated .tools{order:3;margin-top:0}}

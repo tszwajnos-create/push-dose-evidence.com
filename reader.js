@@ -20,7 +20,7 @@ themeMedia?.addEventListener?.('change',applyTheme);
 if(!$('link[rel=icon]')){
  const icon=document.createElement('link');icon.rel='icon';icon.href=url('journal/mark.svg');document.head.append(icon)
 }
-const css=document.createElement('link');css.rel='stylesheet';css.href=url('journal/print.css?v=mobile1');css.media='print';
+const css=document.createElement('link');css.rel='stylesheet';css.href=url('journal/print.css?v=visual1');css.media='print';
 const ready=new Promise((ok,no)=>{css.onload=ok;css.onerror=no});
 document.head.append(css);
 async function json(name){
@@ -115,22 +115,40 @@ function plot(a,f){
  ${f.rows.map(r=>`<div class="metric"><span>${e(r.label)}</span><div class="track ${bars?'bar':''}" aria-hidden="true"><i style="left:${bars?0:x(r.low)}%;width:${bars?x(r.value):x(r.high)-x(r.low)}%"></i>${bars?'':`<b style="left:${x(r.value)}%"></b>`}</div><strong>${r.value}${bars?e(f.unit):` (${r.low} to ${r.high})`}</strong></div>`).join('')}
  <figcaption>${e(f.note)} <a href="${pub(a)}">Source · PMID ${e(a.pmid)}</a></figcaption></figure>`
 }
+
+// Conceptual line illustrations, never patient traces or measured results.
+function editorialArt(a){
+ const topic=String(a?.topic||'Daily literature'), key=topic.toLowerCase();
+ const motifs=[
+ [/sedat|rsi|airway|intubat/,'Airway and sedation','<path d="M150 45C112 45 90 72 90 110c0 24 14 40 33 52v42h49v-45c22-11 35-32 35-58 0-32-22-56-57-56Z"/><path d="M108 112h37q25 0 25 26v83m-13-83h26m-26 13h26m-26 13h26"/><path d="M62 105h65q29 0 29 32v84" stroke-width="5"/><path d="M45 94v22m0-11h17"/>'],
+ [/card|arrhythm|resusc|shock|hemodyn/,'Cardiovascular medicine','<path d="M150 210C110 179 65 143 65 99c0-51 61-63 85-18 24-45 85-33 85 18 0 44-45 80-85 111Z"/><path d="M42 130h63l14-23 20 52 22-76 17 47h80"/>'],
+ [/neuro|stroke|migraine|seiz/,'Neurologic medicine','<path d="M150 57c-31-29-67-4-67 24-34 8-41 51-17 69-8 36 35 60 61 40 10 22 23 18 23 18V57Zm0 0c31-29 67-4 67 24 34 8 41 51 17 69 8 36-35 60-61 40-10 22-23 18-23 18"/><path d="M83 81q35-8 43 23m-60 46q24-24 56-7m95-62q-35-8-43 23m60 46q-24-24-56-7"/>'],
+ [/infect|sepsis|antibiot/,'Infectious disease','<g transform="rotate(-35 150 130)"><rect x="75" y="90" width="150" height="80" rx="40"/><path d="M150 90v80"/><path d="M90 130h45m-22-22v44"/></g><circle cx="230" cy="62" r="15"/><circle cx="65" cy="202" r="11"/>'],
+ [/toxic|overdose|poison/,'Toxicology','<path d="M125 45h50m-40 0v65l-65 90q-8 14 10 14h140q18 0 10-14l-65-90V45"/><path d="M100 165h100"/><circle cx="139" cy="184" r="7"/><circle cx="166" cy="197" r="4"/>'],
+ [/pulm|respir|asthma/,'Respiratory medicine','<path d="M150 45v68m0-20-35 35m35-35 35 35M130 80C95 55 50 120 50 177q0 36 40 25l40-20Zm40 0c35-25 80 40 80 97q0 36-40 25l-40-20Z"/>']
+ ];
+ const match=motifs.find(([re])=>re.test(key));
+ const drawing=match?.[2]||'<rect x="111" y="49" width="78" height="26" rx="3"/><path d="M120 75v24l-22 24v83q0 12 12 12h80q12 0 12-12v-83l-22-24V75M98 145h104M98 187h104"/><path d="M137 166h26m-13-13v26"/>';
+ return `<figure class="editorial-art"><svg viewBox="0 0 480 320" role="img" aria-label="${e(match?.[1]||'Pharmacotherapy')} conceptual illustration"><g fill="none" stroke="currentColor" opacity=".16" stroke-width=".7"><circle cx="240" cy="150" r="118"/><circle cx="240" cy="150" r="105"/><path d="M30 150h420M240 22v256"/><path d="M35 35h30m-30 0v30m410-30h-30m30 0v30M35 270h30m-30 0v-30m410 30h-30m30 0v-30"/></g><g transform="translate(90 20)" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">${drawing}</g><text x="35" y="300" fill="currentColor" font-size="9" letter-spacing="2">PUSH DOSE EVIDENCE / EDITORIAL STUDIES</text></svg><figcaption>${e(match?.[1]||topic)} · Conceptual illustration, not study data</figcaption></figure>`;
+}
+
 function home(){
  const r=issue,[a,...rest]=r.articles.filter(a=>!a.earlier&&!blocked(a)),f=a&&feature(a);
  const other=[...r.articles.filter(a=>a.earlier||blocked(a)),...(r.secondary_articles||[])];
  const h=coverage(r),older=issues[issues.indexOf(r)+1], newer=issues[issues.indexOf(r)-1];
  const image=a&&art(a);
  const chart=a&&plot(a,f.figure);
+ const illustration=!image&&!chart?editorialArt(a):'';
  const edition=(t,l,arrow)=>t?`<a href="${issueURL(t.date)}" aria-label="${l} edition" title="${long(t.date)}">${arrow}</a>`:'';
  return `${!path&&!params.has("issue")?`<section class="publication-intro" aria-label="About Push Dose Evidence"><div><p class="intro-kicker">Independent medical literature surveillance</p><h2>From emerging research to informed practice.</h2></div><div><p>Daily literature updates in emergency medicine, critical care, toxicology and pharmacotherapy, for healthcare professionals.</p><a href="/editorial/#about">About the publication</a> <span aria-hidden="true">·</span> <a href="/editorial/">Our methodology →</a></div></section>`:""}<div class="dateline"><div class="dates">${edition(older,'Previous','←')}<a href="${url(paths.calendar)}">${date(r.date,{weekday:'short',month:'long',day:'numeric',year:'numeric'})}</a>${edition(newer,'Next','→')}</div><a href="${url('editorial/?issue='+r.date)}">${e(h)} ↗</a></div>
- ${a?`<section class="lead ${image?'cover':chart?'quant':'solo'}">
+ ${a?`<section class="lead ${image?'cover':chart?'quant':'illustrated'}">
  <div class="story">${image?label(a).replace("Systematic review / meta-analysis","Meta-analysis"):label(a)}${warning(a)}
  <h1><a href="${pmid(a)}">${image?'Can thrombolysis help after 4.5&nbsp;hours?':e(f.headline||a.title)}</a></h1>
- <p>${image?'Across eight trials in selected patients with ischemic stroke, late thrombolysis improved the odds of an excellent 90-day outcome but increased symptomatic intracranial bleeding.':e(f.deck)}</p>
+ <p>${image?'Across eight trials in selected patients with ischemic stroke, late thrombolysis improved the odds of an excellent 90-day outcome but increased symptomatic intracranial bleeding.':e(f.deck||result(a))}</p>
  <div class="tools"><a class="read" href="${pmid(a)}">Read study　↗</a>${actions(a)}</div></div>
- ${image||chart||''}</section><div class="credit">${source(a)}${links(a)}</div>
+ ${image||chart||illustration}</section><div class="credit">${source(a)}${links(a)}</div>
  ${image&&chart?`<details class="evidence"><summary>View outcomes and confidence intervals</summary>${chart}</details>`:''}`:
- `<h1>${h==='Search completed'&&!other.length?'No eligible studies identified':h==='Partial search'?'Search incomplete':other.length?'Other studies in this edition':'No featured studies available'}</h1><p class="reading">${e(r.note)}</p>`}
+ `<section class="lead illustrated"><div><h1>${h==='Search completed'&&!other.length?'No eligible studies identified':h==='Partial search'?'Search incomplete':other.length?'Other studies in this edition':'No featured studies available'}</h1><p class="reading">${e(r.note)}</p></div>${illustration}</section>`}
  <div class="issueHead"><h2>Research index</h2><div><button data-set="all" aria-pressed="true">All (${rest.length+other.length})</button><button data-set="treatment" aria-pressed="false">Treatment (${rest.length})</button><button data-set="more" aria-pressed="false">Broader research (${other.length})</button></div></div>
  <section id="treatment">${rest.map(row).join('')||'<p>No further treatment studies.</p>'}</section><section id="moreResearch">${other.map((s,i)=>row(s,i+rest.length)).join('')||'<p>No additional studies listed.</p>'}</section>
  <div class="dates end">${older?`<a href="${issueURL(older.date)}">← ${long(older.date)}</a>`:''}${nav('calendar')}${nav('week')}</div>`;
