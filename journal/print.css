@@ -149,3 +149,10 @@ select option{background:var(--paper);color:var(--ink)}
 .publication-intro a{font-size:15px;color:var(--red);text-decoration:underline;text-underline-offset:3px}
 #about{scroll-margin-top:20px;margin-bottom:32px}
 @media(max-width:700px){.publication-intro{grid-template-columns:1fr;gap:9px;padding:15px 0}.publication-intro p{font-size:16px}}
+
+/* Centered editorial introduction */
+.publication-intro{display:block;text-align:center;padding:24px 12px 22px}
+.publication-intro h2{font-size:clamp(23px,2.5vw,34px);margin:0 auto 9px;max-width:1000px}
+.publication-intro p{max-width:720px;margin:0 auto 7px}
+.publication-intro .intro-kicker{margin:0 auto 8px}
+@media(max-width:700px){.publication-intro{padding:18px 4px}.publication-intro h2{max-width:25ch}}
