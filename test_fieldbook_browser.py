@@ -30,7 +30,18 @@ def run():
             page.goto(root+path)
             page.locator("#screen h1").wait_for()
             assert page.locator("#screen").is_visible()
+        page.emulate_media(color_scheme="dark")
         go()
+        theme=page.get_by_role("button", name="Dark mode")
+        assert theme.get_attribute("aria-pressed")=="true"
+        assert page.locator("html").get_attribute("data-theme")=="dark"
+        theme.click()
+        assert page.locator("html").get_attribute("data-theme")=="light"
+        page.reload()
+        theme.wait_for()
+        assert theme.get_attribute("aria-pressed")=="false"
+        theme.click()
+        assert theme.get_attribute("aria-pressed")=="true"
         assert page.locator(".lead a, .dateline a").count() > 0
         catalog = json.loads(Path("catalog.json").read_text())["studies"]
         manifest = json.loads(Path("data/pdf_manifest.json").read_text())["articles"]
@@ -43,6 +54,8 @@ def run():
         assert page.locator(".row").count()==1
         go("study/?pmid="+pmid)
         assert page.locator(".paper").is_visible()
+        assert page.locator("html").get_attribute("data-theme")=="dark"
+        assert page.get_by_role("button", name="Dark mode").get_attribute("aria-pressed")=="true"
         if page.locator("textarea").count():
             page.locator("#club summary").click()
             page.locator("textarea").first.fill("Review methods")
@@ -55,6 +68,9 @@ def run():
         page.set_viewport_size({"width":390,"height":844})
         go()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert page.get_by_role("button",name="Dark mode").is_visible()
+        page.get_by_role("button",name="Dark mode").click()
+        assert page.locator("html").get_attribute("data-theme")=="light"
         page.locator("#menu").click()
         page.locator("#nav a[href$='archive/']").click()
         page.locator("#screen h1").wait_for()

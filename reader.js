@@ -5,10 +5,22 @@ const root=new URL('./',document.currentScript.src), path=location.pathname.slic
 const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s));
 const e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const enc=encodeURIComponent, params=new URLSearchParams(location.search);
+const themeKey='pde-interval-theme';
+let themeChoice=null;
+try{const v=localStorage.getItem(themeKey);if(v==='light'||v==='dark')themeChoice=v}catch{}
+const themeMedia=typeof matchMedia==='function'?matchMedia('(prefers-color-scheme: dark)'):null;
+function applyTheme(){
+ const dark=(themeChoice||(themeMedia?.matches?'dark':'light'))==='dark';
+ if(document.documentElement)document.documentElement.dataset.theme=dark?'dark':'light';
+ const toggle=$('#theme-button');
+ if(toggle?.setAttribute){toggle.setAttribute('aria-pressed',String(dark));toggle.title=dark?'Switch to light mode':'Switch to dark mode'}
+}
+applyTheme();
+themeMedia?.addEventListener?.('change',applyTheme);
 if(!$('link[rel=icon]')){
  const icon=document.createElement('link');icon.rel='icon';icon.href=url('journal/mark.svg');document.head.append(icon)
 }
-const css=document.createElement('link');css.rel='stylesheet';css.href=url('journal/print.css?v=1');css.media='print';
+const css=document.createElement('link');css.rel='stylesheet';css.href=url('journal/print.css?v=night1');css.media='print';
 const ready=new Promise((ok,no)=>{css.onload=ok;css.onerror=no});
 document.head.append(css);
 async function json(name){
@@ -209,6 +221,7 @@ document.body.className=page;
 document.body.innerHTML=`<a href="#screen" class="skip">Skip to content</a><header>${brand}
  <nav id="nav">${['inbox','calendar','trials','files','methods','find','week','watch','notices','saved'].map(nav).join('')}</nav>
  <div class="utility"><a aria-label="Search" href="${url(paths.find)}">${icon('find')}</a><a aria-label="Saved" href="${url(paths.saved)}">${icon('saved')}</a>
+ <button type="button" id="theme-button" aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14A9 9 0 0 1 10 3.2 9.2 9.2 0 1 0 20.8 14Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button>
  <button id="menu" aria-label="All sections" aria-expanded="false" aria-controls="nav"><svg width="22" height="18" viewBox="0 0 22 18" aria-hidden="true"><path d="M0 4h22M0 13h22" stroke="currentColor" stroke-width="2"/></svg></button></div></header>
  <main id="screen" tabindex="-1"></main><footer><div>${brand}<p>Emergency medicine and pharmacotherapy<br>Independent literature surveillance</p></div><div>${nav('find')}${nav('saved')}${nav('watch')}</div><div>${nav('methods')}${nav('notices')}${nav('calendar')}</div></footer>`;
 const main=$('#screen');
@@ -222,6 +235,12 @@ old.forEach(l=>l.remove());css.media='all';
 if(page==='study'&&$('.jump')&&matchMedia('(max-width:800px)').matches)$('#overview').prepend($('.jump'));
 const clubLink=$('a[href="#club"]');
 if(clubLink)clubLink.onclick=()=>{$('#club').open=true};
+applyTheme();
+$('#theme-button').onclick=()=>{
+ themeChoice=document.documentElement.dataset.theme==='dark'?'light':'dark';
+ try{localStorage.setItem(themeKey,themeChoice)}catch{}
+ applyTheme();
+};
 $('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',$('#nav').classList.toggle('open'));
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('#nav').classList.contains('open')){$('#menu').click();$('#menu').focus()}});
 main.addEventListener('click',ev=>{
