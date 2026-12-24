@@ -1,0 +1,23 @@
+name: Publication proof
+on:
+  push:
+    branches: [proof/first-edition]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          mkdir proofs
+          python -m pip install playwright==1.55.0
+          python verify.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: proofs
+          path: proofs/
