@@ -3264,11 +3264,48 @@
       "bytes": 426054,
       "sha256": "c32001104c499b5fc6e8030fef9caca5c741ad7952b9fe89c7bd179850921547",
       "downloaded_at": "2026-12-23T17:17:29.519632+00:00"
+    },
+    "43236482": {
+      "status": "stored",
+      "pmcid": "PMC13897221",
+      "version": "PMC13897221.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13897221.1/PMC13897221.1.pdf?md5=7d3abba56f06f4df4d198483dfed37d4",
+      "md5": "7d3abba56f06f4df4d198483dfed37d4",
+      "manuscript": false,
+      "checked_at": "2026-12-24T17:12:12.932700+00:00",
+      "bytes": 7061281,
+      "sha256": "bb612e3d6f27f506986b7d5600e01ee114d5d10075977c031fb66fbe8a507191",
+      "downloaded_at": "2026-12-24T17:12:12.932700+00:00"
+    },
+    "43218410": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13891367",
+      "license": "CC-BY-NC-ND",
+      "source_checked": true,
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13891367.1/PMC13891367.1.pdf?md5=7762c58cc1d0c64792ccb2b369701c95",
+      "checked_at": "2026-12-24T17:12:12.932700+00:00"
+    },
+    "43236910": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13898931",
+      "license": "CC-BY-NC-ND",
+      "source_checked": true,
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13898931.1/PMC13898931.1.pdf?md5=09426c034b881cbebe4727c3830daa58",
+      "checked_at": "2026-12-24T17:12:12.932700+00:00"
+    },
+    "43218530": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13891411",
+      "license": "CC-BY-NC-ND",
+      "source_checked": true,
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13891411.1/PMC13891411.1.pdf?md5=8db2da818652bc62c0719bbdb87db130",
+      "checked_at": "2026-12-24T17:12:12.932700+00:00"
     }
   },
-  "last_attempt": "2026-12-23T17:17:29.519632+00:00",
+  "last_attempt": "2026-12-24T17:12:12.932700+00:00",
   "last_run": {
-    "checked": 3,
+    "checked": 4,
     "new_pdfs": 1,
     "errors": 0,
     "pending_checks": 0
