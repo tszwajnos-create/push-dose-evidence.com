@@ -182,3 +182,7 @@ The Morning Bolus opens with The Signal: one prominently typeset lead study, fol
 The study library has a browser-local watchlist, keyword-based population filters, saved/read state, and side-by-side comparison of up to three records and available source quotations. The study reader includes an AMA-style citation (verify absent bibliographic details), RIS export, printing, reading mode, and an original-publication DOI link when supplied. Press slash outside a text field to focus literature search. No account or cross-device sync is claimed.
 
 Screening version 6 excludes or moves explicitly non-drug interventions, device/procedure studies and trial protocols into the broader-research lane; papers more than 30 days old in the indexing window are not featured as new treatment evidence. Original publication dates remain visible. Same-day reruns retain missed records without restoring disqualified lead items. Cross-issue checks use normalized title, DOI and PMID. Historical issues are preserved. All evidence remains automated unless explicitly documented as independently reviewed.
+
+## Reading appearance
+
+Use the moon or sun in the header to switch between the original light edition and the dark reading edition. The site follows the device preference on a first visit and remembers an explicit choice in local browser storage. Figures retain their original data and scales. The daily literature and PDF workflows are unchanged.
