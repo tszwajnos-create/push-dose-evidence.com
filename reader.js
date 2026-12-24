@@ -6,7 +6,7 @@ const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAl
 const e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const enc=encodeURIComponent, params=new URLSearchParams(location.search);
 if(!$('link[rel=icon]')){
- const icon=document.createElement('link');icon.rel='icon';icon.href=url('folio.svg');document.head.append(icon)
+ const icon=document.createElement('link');icon.rel='icon';icon.href=url('journal/mark.svg');document.head.append(icon)
 }
 const css=document.createElement('link');css.rel='stylesheet';css.href=url('journal/print.css?v=1');css.media='print';
 const ready=new Promise((ok,no)=>{css.onload=ok;css.onerror=no});
@@ -21,6 +21,13 @@ const [live,historyData,catalog,files,quotes,watch,health,figures]=await Promise
  json('reports'),optional('data/historical'),json('catalog'),optional('data/pdf_manifest'),optional('briefs'),optional('trials'),optional('surveillance'),optional('feature_figures'),ready
 ]);
 const issues=[...live.reports,...(historyData?.days||[])].sort((a,b)=>b.date.localeCompare(a.date));
+const firstSeen=new Map();
+for(const r of [...issues].reverse())for(const a of [...r.articles,...(r.secondary_articles||[])]){
+ const keys=['pmid:'+a.pmid,...(a.doi?['doi:'+a.doi.toLowerCase()]:[])];
+ const prior=keys.map(k=>firstSeen.get(k)).find(Boolean);
+ if(prior&&prior<r.date)a.earlier=prior;
+ keys.forEach(k=>firstSeen.set(k,prior||r.date));
+}
 const latest=live.reports[0], byID=new Map(catalog.studies.map(a=>[String(a.pmid),{...a}]));
 const items=r=>[...r.articles,...(r.secondary_articles||[])];
 for(const r of [...issues].reverse())for(const a of items(r)){
@@ -33,10 +40,10 @@ const stored=a=>!blocked(a)&&file(a).status==='stored'&&file(a).bytes>0&&/^\d+$/
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Chicago'}).format(new Date());
 const date=(d,opt={month:'short',day:'numeric',year:'numeric'})=>/^\d{4}-\d\d-\d\d$/.test(d)?new Date(d+'T12:00').toLocaleDateString('en-US',opt):d||'Date unavailable';
 const day=d=>date(d,{weekday:'short'}), short=d=>date(d,{month:'short',day:'numeric'});
-const design=a=>a.design||a.study_type||'Study';
+const design=a=>String(a.pmid)==='43009305'?'Observational study':a.design||a.study_type||'Study';
 const journalDate=a=>a.date&&a.date>a.issue?'Journal date '+date(a.date):date(a.date);
 const issue=issues.find(r=>r.date===(path.split('/')[1]||params.get('issue')||location.hash.slice(6)))||latest;
-const id=params.get('pmid'), view=params.get('view');
+const id=params.get('pmid')||location.hash.match(/^#pmid-(\d+)$/)?.[1], view=params.get('view');
 const page=id?'study':path.startsWith('trials')?'trials':path.startsWith('editorial')?'methods':path.startsWith('archive')?'calendar':path.startsWith('pdfs')?'files':params.has('saved')?'saved':view==='atlas'?'watch':view==='week'?'week':view==='notices'?'notices':path.startsWith('browse')?'find':'inbox';
 const paths={inbox:'',week:'?view=week',watch:'browse/?view=atlas',find:'browse/',calendar:'archive/',saved:'browse/?saved=1',files:'pdfs/',trials:'trials/',methods:'editorial/',notices:'?view=notices'};
 const icon=k=>'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+icons[k]+'"/></svg>';
@@ -56,9 +63,9 @@ const result=a=>{
 const cleanLink=x=>/^https:\/\//i.test(x||'')?e(x):'';
 function links(a){
  const f=file(a),full=cleanLink(f.source_pdf||a.pdf_url||a.full_text_url);
- return '<div class="links"><a href="'+pub(a)+'">PubMed ↗</a>'+(a.doi?'<a href="https://doi.org/'+e(encodeURI(a.doi))+'">DOI ↗</a>':'')+(blocked(a)?'':stored(a)?'<a href="'+url('https://push-dose-evidence.com/pdfs/files/'+a.pmid+'.pdf')+'">PDF ↗</a>':full?'<a href="'+full+'">Source text ↗</a>':'')+'</div>';
+ return '<div class="links"><a href="'+pub(a)+'">PubMed ↗</a>'+(a.doi?'<a href="https://doi.org/'+e(encodeURI(a.doi))+'">DOI ↗</a>':'')+(blocked(a)?'':stored(a)?'<a href="'+url('https://push-dose-evidence.com/pdfs/files/'+a.pmid+'.pdf')+'">PDF ↗</a>':full?'<a href="'+full+'">'+(f.source_pdf||a.pdf_url?'Source PDF':'Full text')+' ↗</a>':'')+'</div>';
 }
-const warning=a=>(flags[a.pmid]||[]).map(([kind,key])=>'<a class="warning" href="https://pubmed.ncbi.nlm.nih.gov/'+enc(key)+'/">'+e(kind)+' · See PubMed notice ↗</a>').join('')||(blocked(a)?'<strong class="warning">Retracted</strong>':'');
+const warning=a=>(a.earlier?'<a class="warning" href="'+issueURL(a.earlier)+'">Previously covered · '+date(a.earlier)+'</a>':'')+((flags[a.pmid]||[]).map(([kind,key])=>'<a class="warning" href="https://pubmed.ncbi.nlm.nih.gov/'+enc(key)+'/">'+e(kind)+' · See PubMed notice ↗</a>').join('')||(blocked(a)?'<strong class="warning">Retracted</strong>':''));
 const state=a=>saved[a.pmid]||{};
 const actions=a=>'<div class="actions"><button data-save="'+a.pmid+'" aria-pressed="'+!!state(a).saved+'">'+icon('saved')+(state(a).saved?'Saved':'Save')+'</button><button data-read="'+a.pmid+'">'+(state(a).read?'✓ Read':'Mark read')+'</button></div>';
 const failed=health?.outcome==='failure'&&(health.attempt||'').slice(0,10)>=latest.date;
@@ -94,8 +101,8 @@ function plot(a,f){
  <figcaption>${e(f.note)} <a href="${pub(a)}">Source · PMID ${e(a.pmid)}</a></figcaption></figure>`
 }
 function home(){
- const r=issue, [a,...rest]=r.articles, f=a&&feature(a), image=a&&art(a);
- const other=r.secondary_articles||[];
+ const r=issue, [a,...rest]=r.articles.filter(a=>!a.earlier&&!blocked(a)), f=a&&feature(a), image=a&&art(a);
+ const other=[...r.articles.filter(a=>a.earlier||blocked(a)),...(r.secondary_articles||[])];
  const h=coverage(r);
  const older=issues[issues.indexOf(r)+1], newer=issues[issues.indexOf(r)-1];
  return `<div class="dateline"><span>${date(r.date,{weekday:'long'})}, ${long(r.date)}</span><a href="${url('editorial/?issue='+r.date)}">${e(h)} ↗</a></div>
@@ -104,12 +111,12 @@ function home(){
  ${f.deck?`<p>${e(f.deck)}</p>`:''}${source(a)}
  <div class="tools"><a href="${pmid(a)}">Read study　→</a>${actions(a)}</div>${links(a)}</div>
  ${image?'':plot(a,f.figure)||`<aside><h2>In this issue</h2>${[...rest,...other].slice(0,3).map(s=>`<a href="${pmid(s)}">${e(s.title)}</a>`).join('')||nav('calendar')}</aside>`}</section>`:
- `<h1>${h==='Search completed'&&!other.length?'No eligible studies identified':other.length?'Additional research':'No featured studies available'}</h1><p>${e(r.note)}</p>`}
- <div class="columns"><section><h2>${rest.length?'More in this issue':'Additional research'}</h2>
+ `<h1>${h==='Search completed'&&!other.length?'No eligible studies identified':h==='Partial search'?'Search incomplete':other.length?'Other studies in this edition':'No featured studies available'}</h1><p class="reading">${e(r.note)}</p>`}
+ <div class="columns issue"><section><h2>${rest.length?'More in this issue':'Additional research'}</h2>
  ${rest.map(s=>`<article class="second">${label(s)}${warning(s)}<h3><a href="${pmid(s)}">${e(feature(s).headline||s.title)}</a></h3><p>${e(feature(s).deck)}</p>${source(s)}${links(s)}</article>`).join('')}
  ${rest.length&&other.length?'<h2>Additional research</h2>':''}${other.map(row).join('')||(!rest.length?nav('calendar'):'')}</section>
- <aside>${a&&image&&f.figure?`<h2>Study results</h2>${plot(a,f.figure)}`:''}<h2>Browse editions</h2>
- ${[newer,older].filter(Boolean).map(t=>`<a href="${issueURL(t.date)}">${long(t.date)}　→</a>`).join('')}${nav('calendar')}${nav('week')}</aside></div>`
+ <aside>${a&&image&&f.figure?`<h2>Study results</h2>${plot(a,f.figure)}`:''}<div class="editions"><h2>Browse editions</h2>
+ ${[newer,older].filter(Boolean).map(t=>`<a href="${issueURL(t.date)}">${long(t.date)}　→</a>`).join('')}${nav('calendar')}${nav('week')}</div></aside></div>`
 }
 
 
@@ -186,7 +193,7 @@ function directory(){
  const r=issue;
  return `<h1>Methods</h1><section class="reading"><p class="deck">Push Dose Evidence tracks emergency medicine and acute care pharmacotherapy. Automated screening prioritizes medication studies for daily reading.</p>
  <p>Selection is based on titles and abstracts. Summaries are automated, without independent peer review. Check the linked publication for eligibility criteria, outcomes and corrections before applying a finding. PDF availability does not indicate full-text appraisal.</p>
- <h2>${long(r.date)} · ${e(coverage(r))}</h2><p>${e(r.note)}</p><p>${r.searches_attempted?`${r.searches_succeeded} of ${r.searches_attempted} searches completed. `:''}${r.records_unique??'Unknown'} unique records.</p>
+ <h2>${long(r.date)} · ${e(coverage(r))}</h2><p class="reading">${e(r.note)}</p><p>${r.searches_attempted?`${r.searches_succeeded} of ${r.searches_attempted} searches completed. `:''}${r.records_unique??'Unknown'} unique records.</p>
  <details><summary>Source counts and limitations</summary>${Object.entries(r.source_counts||{}).map(([k,v])=>`<p>${e(k)} · ${e(v)}</p>`).join('')}<p>${e(historyData?.search_note)}</p></details>
  <h2>Other sources</h2><p>Trial registrations, journal contents and FDA recall records are monitored separately. Follow source links for current status. Notice checks are limited to monitored records.</p>${nav('notices')} · ${nav('trials')} · <a href="https://github.com/tszwajnos-create/push-dose-evidence.com/blob/main/update.py">Search code ↗</a></section>`;
 }
@@ -200,7 +207,8 @@ document.body.innerHTML=`<a href="#screen" class="skip">Skip to content</a><head
  <nav id="nav">${['inbox','find','calendar','trials','files','notices','methods','saved','watch','week'].map(nav).join('')}</nav></header>
  <main id="screen" tabindex="-1"></main><footer>${brand}<p>Independent literature surveillance for emergency medicine and pharmacotherapy</p>${nav('methods')} · ${nav('calendar')} · ${nav('find')}</footer>`;
 const main=$('#screen');
-if(page==='study')paper(byID.get(id));
+if(path.startsWith('issues/')&&path.split('/')[1]!==issue.date)main.innerHTML='<h1>Edition unavailable</h1>'+nav('calendar');
+else if(page==='study')paper(byID.get(id));
 else if(['saved','files','find','watch','week'].includes(page))search();
 else main.innerHTML=page==='inbox'?home():directory();
 main.insertAdjacentHTML('beforebegin',`<div id="notice" role="status">${failed?'Latest search failed. Showing previously available records. ':latest.date<today?'Latest available edition · '+long(latest.date)+' ':''}${!historyData||!health||!files||!watch?'Some data unavailable. Check original sources.':''}</div>`);

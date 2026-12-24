@@ -24,7 +24,7 @@ with smoke.server() as root,sync_playwright() as p:
   errors=[]
   tab.on('pageerror',lambda e:errors.append(str(e)))
   tab.on('console',lambda msg:errors.append(msg.text) if msg.type=='error' else None)
-  for k,route in dict(home='',article='study/?pmid=43051983',archive='archive/',history='issues/2026-11-04/',empty='issues/2026-12-16/',search='browse/?q=magnesium',topic='browse/?topic=Neurology',design='browse/?type=Systematic%20review%20%2F%20meta-analysis',files='pdfs/',trials='trials/',methods='editorial/',updates='?view=notices',figure='study/?pmid=43222190').items():
+  for k,route in dict(home='',article='study/?pmid=43051983',archive='archive/',history='issues/2026-12-22/',sparse='issues/2026-11-04/',empty='issues/2026-12-16/',search='browse/?q=magnesium',topic='browse/?topic=Neurology',design='browse/?type=Systematic%20review%20%2F%20meta-analysis',files='pdfs/',trials='trials/',methods='editorial/',updates='?view=notices',figure='study/?pmid=43222190').items():
    tab.goto(root+route)
    try:tab.wait_for_selector('#screen h1',timeout=3500)
    except:print('FAIL',route,errors,tab.locator('body').inner_text()[:160],flush=True);raise
@@ -34,4 +34,21 @@ with smoke.server() as root,sync_playwright() as p:
     tab.screenshot(path=f'proofs/{k}-{w}.png',clip=dict(x=0,y=0,width=w,height=min(tab.evaluate("document.documentElement.scrollHeight"),2450 if w==390 else 1800)),full_page=True)
   print('VERIFY',w,errors[:3],flush=True)
   tab.close()
+ t=b.new_page()
+ t.goto(root+'pdfs/')
+ t.wait_for_selector('.row')
+ link=t.locator('.row a[href*="pdfs/files"]').first.get_attribute('href')
+ from urllib.parse import urlsplit
+ path=urlsplit(link).path
+ assert t.request.get(root+path.lstrip('/')).body().startswith(b'%PDF')
+ import urllib.request
+ try:
+  res=urllib.request.urlopen(link,timeout=15)
+  print('VERIFY production PDF',res.status,res.read(5).startswith(b'%PDF'),path,flush=True)
+ except Exception as err: print('VERIFY external',str(err)[:115])
+ t.route('**/surveillance.json',lambda route:route.fulfill(json={'outcome':'failure','attempt':'2099-01-01'}))
+ t.goto(root)
+ t.wait_for_selector('#notice')
+ assert 'failed' in t.locator('#notice').inner_text()
+ print('PASS failure message and stored PDF')
 smoke.run()
