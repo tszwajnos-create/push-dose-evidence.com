@@ -3301,12 +3301,28 @@
       "source_checked": true,
       "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13891411.1/PMC13891411.1.pdf?md5=8db2da818652bc62c0719bbdb87db130",
       "checked_at": "2026-12-24T17:12:12.932700+00:00"
+    },
+    "43236918": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13898927",
+      "license": "CC-BY-NC-ND",
+      "source_checked": true,
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13898927.1/PMC13898927.1.pdf?md5=3e66ca1a57dbd1c6dd707c85897fc003",
+      "checked_at": "2026-12-25T17:07:46.411654+00:00"
+    },
+    "43236927": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13898932",
+      "license": "CC-BY-NC-ND",
+      "source_checked": true,
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13898932.1/PMC13898932.1.pdf?md5=0bbb2ca4b70c15fd3af54b29bc859e2b",
+      "checked_at": "2026-12-25T17:07:46.411654+00:00"
     }
   },
-  "last_attempt": "2026-12-24T17:12:12.932700+00:00",
+  "last_attempt": "2026-12-25T17:07:46.411654+00:00",
   "last_run": {
-    "checked": 4,
-    "new_pdfs": 1,
+    "checked": 2,
+    "new_pdfs": 0,
     "errors": 0,
     "pending_checks": 0
   }
