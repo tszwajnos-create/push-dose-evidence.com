@@ -3319,9 +3319,9 @@
       "checked_at": "2026-12-25T17:07:46.411654+00:00"
     }
   },
-  "last_attempt": "2026-12-25T17:07:46.411654+00:00",
+  "last_attempt": "2026-12-26T17:00:36.850774+00:00",
   "last_run": {
-    "checked": 2,
+    "checked": 0,
     "new_pdfs": 0,
     "errors": 0,
     "pending_checks": 0
