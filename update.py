@@ -220,7 +220,7 @@ def score_article(record: dict) -> dict | None:
         return None
     pubtypes = record.get("pubTypeList") or {}
     types = " ".join(pubtypes.get("pubType", [])).lower()
-    if LOW_VALUE_TYPES.search(types):
+    if LOW_VALUE_TYPES.search(types) or "book chapter" in types:
         return None
 
     title_med = bool(PHARM_TITLE.search(title))
@@ -480,6 +480,24 @@ def parse_pubmed(raw: bytes) -> list[dict]:
             ),
             "firstPublicationDate": electronic or issue_date,
             "pubTypeList": {"pubType": [x.text or "" for x in article.findall("PublicationTypeList/PublicationType")]},
+            "_source": "PubMed / NCBI",
+        })
+    # EFetch can return book records alongside journal articles. Account for
+    # their identifiers even though books are excluded from article triage.
+    for node in root.findall("PubmedBookArticle"):
+        doc = node.find("BookDocument")
+        if doc is None:
+            continue
+        title_node = doc.find("ArticleTitle")
+        if title_node is None:
+            title_node = doc.find("Book/BookTitle")
+        ids = {x.get("IdType"): x.text for x in node.findall(".//ArticleIdList/ArticleId")}
+        out.append({
+            "pmid": doc.findtext("PMID", ""), "doi": ids.get("doi") or "",
+            "title": "".join(title_node.itertext()) if title_node is not None else "",
+            "abstractText": "", "journalTitle": doc.findtext("Book/BookTitle", ""),
+            "firstPublicationDate": pubmed_date(doc.find("Book/PubDate")),
+            "pubTypeList": {"pubType": ["Book Chapter"]},
             "_source": "PubMed / NCBI",
         })
     return out

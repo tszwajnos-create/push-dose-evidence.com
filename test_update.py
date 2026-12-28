@@ -408,5 +408,15 @@ class ScreeningTests(unittest.TestCase):
         self.assertTrue(any("FIRST_IDATE" in query and update.ED_TERMS not in query for query in calls))
 
 
+    def test_pubmed_book_records_are_accounted_for_but_not_ranked(self):
+        xml = b"""<PubmedArticleSet><PubmedBookArticle><BookDocument>
+        <PMID>123</PMID><ArticleTitle>Emergency treatment</ArticleTitle>
+        <Book><BookTitle>Clinical book</BookTitle><PubDate><Year>2026</Year></PubDate></Book>
+        </BookDocument></PubmedBookArticle></PubmedArticleSet>"""
+        records = update.parse_pubmed(xml)
+        self.assertEqual(records[0]["pmid"], "123")
+        self.assertIsNone(update.score_article(records[0]))
+
+
 if __name__ == "__main__":
     unittest.main()
