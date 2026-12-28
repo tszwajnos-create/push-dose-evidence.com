@@ -325,7 +325,7 @@ PUBMED_BATCH_SIZE = 150
 PUBMED_UID_LIMIT = 10000  # NCBI ESearch limit per query, not a local screening cap.
 _REQUEST_LOCK = threading.Lock()
 _LAST_REQUEST: dict[str, float] = {}
-_MIN_INTERVAL = {"eutils.ncbi.nlm.nih.gov": 0.36, "www.ebi.ac.uk": 0.25}
+_MIN_INTERVAL = {"eutils.ncbi.nlm.nih.gov": 0.36, "www.ebi.ac.uk": 0.8}
 ED_TERMS = "emergency OR critical care OR intensive care OR acute OR prehospital OR critically ill"
 MED_TERMS = ("drug OR pharmacotherapy OR treatment OR medication OR randomized OR randomised "
              "OR therapy OR guideline OR dosing OR vasopressor OR antiviral OR anticoagulant")
@@ -629,7 +629,22 @@ def build_report(existing: dict, today: dt.date, include_pubmed: bool = False) -
     def fetch(job, fn):
         name, query = job
         try:
-            return name, fn(query), ""
+            rows = fn(query)
+            # Europe PMC can reject complex Solr queries under load. Retry
+            # failed first pages with a shorter, broader query. Clinical
+            # relevance is still assessed by the local screening rules.
+            if (name.startswith("Europe PMC/") and not rows
+                    and getattr(rows, "issues", None)):
+                suffix = f" AND ({ED_TERMS}) AND ({MED_TERMS})"
+                if suffix in query:
+                    simpler = query.replace(suffix, "", 1)
+                    recovered = fn(simpler)
+                    if not getattr(recovered, "issues", []):
+                        print(f"{name}: recovered using broader query", flush=True)
+                        rows = recovered
+                    elif recovered:
+                        rows = recovered
+            return name, rows, ""
         except Exception as exc:
             return name, SearchResults(issues=[error_detail(exc)]), ""
 
@@ -667,7 +682,7 @@ def build_report(existing: dict, today: dt.date, include_pubmed: bool = False) -
             else:
                 records[key] = row
 
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=2) as pool:
         for result in pool.map(lambda job: fetch(job, search_europe_pmc), europe):
             consume(result)
 

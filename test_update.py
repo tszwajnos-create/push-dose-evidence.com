@@ -394,5 +394,19 @@ class ScreeningTests(unittest.TestCase):
             update.search_europe_pmc = previous
 
 
+    def test_europe_pmc_failed_complex_query_uses_broader_fallback(self):
+        calls = []
+        def search(query):
+            calls.append(query)
+            if " AND (" + update.ED_TERMS + ")" in query:
+                return update.SearchResults(issues=["Page 1: HTTP 503"])
+            return update.SearchResults([], matched=0, pages=1)
+        with patch.object(update, "search_europe_pmc", side_effect=search):
+            report = update.build_report({"reports": []}, update.dt.date(2026, 12, 18))["reports"][0]
+        self.assertEqual(report["search_status"], "No eligible treatment articles")
+        self.assertGreater(len(calls), len(update.TOPIC_SEARCHES) * 2)
+        self.assertTrue(any("FIRST_IDATE" in query and update.ED_TERMS not in query for query in calls))
+
+
 if __name__ == "__main__":
     unittest.main()
