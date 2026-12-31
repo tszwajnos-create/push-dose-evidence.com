@@ -3505,12 +3505,59 @@
       "bytes": 454885,
       "sha256": "f3204040d1eab3e340d16996a6c8f938c22a2e456cf2aef1cf1718f29ab353d3",
       "downloaded_at": "2026-12-30T17:14:39.641342+00:00"
+    },
+    "43249558": {
+      "status": "stored",
+      "pmcid": "PMC13915606",
+      "version": "PMC13915606.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13915606.1/PMC13915606.1.pdf?md5=dc09bfbc9cde2c14277e63b6b38c04d7",
+      "md5": "dc09bfbc9cde2c14277e63b6b38c04d7",
+      "manuscript": false,
+      "checked_at": "2026-12-31T17:14:45.764424+00:00",
+      "bytes": 2313293,
+      "sha256": "89c03916a41322df555023ffcb4144accdff51527f0c6853d4704a95576fefe0",
+      "downloaded_at": "2026-12-31T17:14:45.764424+00:00"
+    },
+    "43255418": {
+      "status": "stored",
+      "pmcid": "PMC13917315",
+      "version": "PMC13917315.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13917315.1/PMC13917315.1.pdf?md5=2d64a6a5f9341617fc59ddc5a07238a3",
+      "md5": "2d64a6a5f9341617fc59ddc5a07238a3",
+      "manuscript": false,
+      "checked_at": "2026-12-31T17:14:45.764424+00:00",
+      "bytes": 3812976,
+      "sha256": "5afb6bb5bd319d104b4d0dc6668cb2092eafaa6f1311eaa4179f31bd5513dd73",
+      "downloaded_at": "2026-12-31T17:14:45.764424+00:00"
+    },
+    "43255998": {
+      "status": "stored",
+      "pmcid": "PMC13918235",
+      "version": "PMC13918235.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13918235.1/PMC13918235.1.pdf?md5=ffbd5d24231a5ce4d51c1037faa4c369",
+      "md5": "ffbd5d24231a5ce4d51c1037faa4c369",
+      "manuscript": false,
+      "checked_at": "2026-12-31T17:14:45.764424+00:00",
+      "bytes": 619535,
+      "sha256": "fc9a871da24cbde8aa4ee536d72b82961a7888a7fc123be2799584f0b2500d5d",
+      "downloaded_at": "2026-12-31T17:14:45.764424+00:00"
+    },
+    "43245159": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13919627",
+      "license": "CC-BY-NC",
+      "source_checked": true,
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13919627.1/PMC13919627.1.pdf?md5=6f2338655c3d23f2e6aff6a363810fa7",
+      "checked_at": "2026-12-31T17:14:45.764424+00:00"
     }
   },
-  "last_attempt": "2026-12-30T17:14:39.641342+00:00",
+  "last_attempt": "2026-12-31T17:14:45.764424+00:00",
   "last_run": {
-    "checked": 2,
-    "new_pdfs": 2,
+    "checked": 4,
+    "new_pdfs": 3,
     "errors": 0,
     "pending_checks": 0
   }
