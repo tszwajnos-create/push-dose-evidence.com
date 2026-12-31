@@ -1,5 +1,5 @@
 {
-  "attempt": "2026-12-30T07:55:00-06:00",
+  "attempt": "2026-12-31T07:56:00-06:00",
   "outcome": "success",
   "sources": {
     "FDA drug recalls": {
@@ -185,31 +185,25 @@
       "status": "unavailable"
     },
     "NEJM contents": {
-      "checked": 59,
+      "checked": 49,
       "items": [
         {
-          "title": "Blinatumomab in Pediatric Acute Lymphoblastic Leukemia",
-          "url": "https://www.nejm.org/doi/full/10.1056/NEJMc2613618?af=R&rss=currentIssue",
-          "date": "2026-12-16",
-          "doi": "10.1056/nejmc2613618"
+          "title": "Community and EMS Interventions to Improve Survival in Cardiac Arrest",
+          "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa2612757?af=R&rss=currentIssue",
+          "date": "2026-11-08",
+          "doi": "10.1056/nejmoa2612757"
         },
         {
-          "title": "Case 36-2026: A 70-Year-Old Man with Hypertension and Acute Kidney Injury",
-          "url": "https://www.nejm.org/doi/full/10.1056/NEJMcpc2603187?af=R&rss=currentIssue",
-          "date": "2026-12-16",
-          "doi": "10.1056/nejmcpc2603187"
+          "title": "Anticoagulation for Atrial Fibrillation with Intermediate Stroke Risk",
+          "url": "https://www.nejm.org/doi/full/10.1056/NEJMc2613881?af=R&rss=currentIssue",
+          "date": "2026-12-30",
+          "doi": "10.1056/nejmc2613881"
         },
         {
           "title": "Intensive Blood-Pressure Control in Patients with Previous Ischemic Stroke",
           "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa2612924?af=R&rss=currentIssue",
           "date": "2026-11-07",
           "doi": "10.1056/nejmoa2612924"
-        },
-        {
-          "title": "Community and EMS Interventions to Improve Survival in Cardiac Arrest",
-          "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa2612757?af=R&rss=currentIssue",
-          "date": "2026-11-08",
-          "doi": "10.1056/nejmoa2612757"
         },
         {
           "title": "Ivosidenib and Intensive Chemotherapy in IDH1-Mutant Acute Myeloid Leukemia",
@@ -230,11 +224,11 @@
           "doi": "10.1056/nejme2608684"
         }
       ],
-      "asof": "2026-12-30T07:55:00-06:00",
+      "asof": "2026-12-31T07:56:00-06:00",
       "status": "ok"
     },
     "PubMed notices": {
-      "checked": 603,
+      "checked": 611,
       "flags": {
         "42149702": [
           [
@@ -267,7 +261,7 @@
           ]
         ]
       },
-      "asof": "2026-12-30T07:55:00-06:00",
+      "asof": "2026-12-31T07:56:00-06:00",
       "status": "ok"
     }
   }
