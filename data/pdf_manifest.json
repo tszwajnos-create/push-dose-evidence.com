@@ -3552,9 +3552,56 @@
       "source_checked": true,
       "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13919627.1/PMC13919627.1.pdf?md5=6f2338655c3d23f2e6aff6a363810fa7",
       "checked_at": "2026-12-31T17:14:45.764424+00:00"
+    },
+    "43261566": {
+      "status": "not_redistributable",
+      "pmcid": "PMC13926704",
+      "license": "CC-BY-NC-SA",
+      "source_checked": true,
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13926704.1/PMC13926704.1.pdf?md5=bd042798d50998e66844bba3fb561444",
+      "checked_at": "2027-01-01T17:10:36.395511+00:00"
+    },
+    "43259864": {
+      "status": "stored",
+      "pmcid": "PMC13919744",
+      "version": "PMC13919744.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13919744.1/PMC13919744.1.pdf?md5=a0aa645597c769e948e4e2c06e7640e3",
+      "md5": "a0aa645597c769e948e4e2c06e7640e3",
+      "manuscript": false,
+      "checked_at": "2027-01-01T17:10:36.395511+00:00",
+      "bytes": 2077701,
+      "sha256": "68dc8f71fe49e2e53334b4db22ea12bb2272e0f028b94b617de97e35eaff0c81",
+      "downloaded_at": "2027-01-01T17:10:36.395511+00:00"
+    },
+    "43262529": {
+      "status": "stored",
+      "pmcid": "PMC13932206",
+      "version": "PMC13932206.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13932206.1/PMC13932206.1.pdf?md5=afc6bf506f620e25fe436c73edfb887c",
+      "md5": "afc6bf506f620e25fe436c73edfb887c",
+      "manuscript": false,
+      "checked_at": "2027-01-01T17:10:36.395511+00:00",
+      "bytes": 1335732,
+      "sha256": "15de316c1d64927b0770decad68578c554d3ef6b42c72d6be04d0bc533b90951",
+      "downloaded_at": "2027-01-01T17:10:36.395511+00:00"
+    },
+    "43263128": {
+      "status": "stored",
+      "pmcid": "PMC13932365",
+      "version": "PMC13932365.1",
+      "license": "CC-BY",
+      "source_pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13932365.1/PMC13932365.1.pdf?md5=d00436cf800793180a3f04b17c9380a6",
+      "md5": "d00436cf800793180a3f04b17c9380a6",
+      "manuscript": false,
+      "checked_at": "2027-01-01T17:10:36.395511+00:00",
+      "bytes": 1105431,
+      "sha256": "c46dd3122738e36129d88c652af291db037194c997b27fa129de21a1c554e002",
+      "downloaded_at": "2027-01-01T17:10:36.395511+00:00"
     }
   },
-  "last_attempt": "2026-12-31T17:14:45.764424+00:00",
+  "last_attempt": "2027-01-01T17:10:36.395511+00:00",
   "last_run": {
     "checked": 4,
     "new_pdfs": 3,
